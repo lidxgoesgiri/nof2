@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { once } from "node:events";
+import { createServer, type AddressInfo } from "node:net";
 import { after, before, test } from "node:test";
+import { makePool } from "../src/platform/db.ts";
 import { SITE_IDS } from "../src/platform/directory.ts";
 import { LIMITS } from "../src/platform/limits.ts";
 import { startSites, type Sites } from "./harness.ts";
@@ -157,6 +160,18 @@ test("a mistake in our own code answers 500, and the log keeps where it happened
     assert.match(error.stack, /^ {4}at .*platform\.test\.ts/);
     assert.doesNotMatch(line, /secret detail|second line/);
   } finally { await broken.stop(); }
+});
+
+test("a connection asks for nothing that the pooler before the online databases refuses", async () => {
+  // PgBouncer turns a connection away that brings along any other setting: https://neon.com/docs/connect/connection-errors
+  const lets = ["user", "database", "client_encoding", "datestyle", "timezone", "standard_conforming_strings", "application_name"], asked = Promise.withResolvers<string[]>();
+  const pooler = createServer(socket => socket.once("data", first => { asked.resolve(first.subarray(8).toString().split("\0").filter((name, n) => name && n % 2 === 0)); socket.destroy(); })).listen(0, "127.0.0.1");
+  await once(pooler, "listening");
+  const pool = makePool({ databaseUrl: `postgres://somebody:secret@127.0.0.1:${(pooler.address() as AddressInfo).port}/site`, environment: "local" });
+  await assert.rejects(pool.query("SELECT 1"));
+  assert.deepEqual((await asked.promise).filter(name => !lets.includes(name)), []);
+  await pool.end();
+  pooler.close();
 });
 
 test("a database that is not there answers 503", async () => {

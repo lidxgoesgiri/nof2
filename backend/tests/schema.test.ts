@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
 import { randomUUID as id } from "node:crypto";
 import { after, before, test } from "node:test";
-import type pg from "pg";
+import pg from "pg";
+import { limitTime } from "../scripts/lib/migrate.ts";
+import { makePool } from "../src/platform/db.ts";
 import { startSites, type Sites } from "./harness.ts";
 
 // The rules the product relies on are kept by the database itself, not only by the code in front of it.
@@ -134,6 +136,19 @@ test("every reference to another table can be followed quickly", async () => {
       WHERE c.contype = 'f' AND c.connamespace = current_schema()::regnamespace AND NOT EXISTS (SELECT 1 FROM pg_index i WHERE i.indrelid = c.conrelid AND i.indpred IS NULL AND i.indkey[0] = c.conkey[1])`);
     assert.deepEqual(rows, []);
   }
+});
+
+test("a statement that takes longer than fifteen seconds is stopped, and the database itself sees to that", async () => {
+  const name = `t_${id().slice(0, 8)}`, url = new URL(sites.sites["home-a"].site.config.databaseUrl);
+  url.pathname = `/${name}`;
+  await home.query(`CREATE DATABASE ${name}`);
+  try {
+    const owner = new pg.Pool({ connectionString: url.href, max: 1 }), pool = makePool({ databaseUrl: url.href, environment: "local" });
+    await limitTime(owner);
+    await owner.end();
+    assert.deepEqual((await pool.query("SHOW statement_timeout")).rows, [{ statement_timeout: "15s" }]);
+    await pool.end();
+  } finally { await home.query(`DROP DATABASE ${name} WITH (FORCE)`); }
 });
 
 test("running the migrations again changes nothing", async () => {

@@ -4,6 +4,9 @@ import { transaction } from "../../src/platform/db.ts";
 
 const FOLDER = new URL("../../migrations/", import.meta.url);
 
+/** Stops a statement after fifteen seconds. The database keeps this itself, because the pooler before the online ones refuses a connection that asks for it. */
+export const limitTime = (pool: pg.Pool) => pool.query("DO $$ BEGIN EXECUTE format('ALTER DATABASE %I SET statement_timeout = %L', current_database(), '15s'); END $$");
+
 /** Runs the migrations of one kind of site that its database has not seen yet, each in its own transaction. */
 export const migrate = async (pool: pg.Pool, kind: "home" | "registry"): Promise<string[]> => {
   await pool.query("CREATE TABLE IF NOT EXISTS schema_migrations (name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())");
