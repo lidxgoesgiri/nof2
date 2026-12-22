@@ -8,7 +8,7 @@ import { test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { promisify } from "node:util";
 import { DIRECTORY, REGISTRY_IDS } from "../../backend/src/platform/directory.ts";
-import { newRegistry, policiesFile } from "./registry-kit.ts";
+import { newRegistry, policiesFile, textOf } from "./registry-kit.ts";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url)), EXAMPLE = readFileSync(new URL("example.csv", import.meta.url), "utf8");
 /** The demo as it is published, whatever somebody has added to this copy of it. */
@@ -57,6 +57,25 @@ Row 6: "Autosomal recessive inheritance" is not a sign of the body`);
   assert.equal(refusal(`pmid,signs\n1,Ptosis`), "The first row has to name the columns pmid, title, diagnosis and signs. Missing: title, diagnosis");
   assert.equal(refusal(`pmid,title,diagnosis,signs\n`), "There is no child on this list");
   assert.equal(refusal(`pmid,title,diagnosis,signs\n1,"A title,x,Ptosis; Ataxia; Scoliosis\n`), "Row 2: a quotation mark is missing or in the wrong place");
+});
+
+test("a text that a comma has cut in two is refused, and empty cells at the end of a row are not", () => {
+  const head = "pmid,title,diagnosis,signs\n", signs = "Scoliosis; Ptosis; Ataxia";
+  assert.equal(refusal(`${head}11506412,A title, with a comma,OMIM:620727 Ullrich disease,${signs}\n${PAPER},${signs}; Weakness, muscular; Tremor\n`), `Nothing was written, because of this list:
+Row 2: this row has more cells than the first row. A text with "," in it needs quotation marks around it
+Row 3: this row has more cells than the first row. A text with "," in it needs quotation marks around it`);
+  assert.equal(refusal(`${head}${PAPER},${signs},,\n`), "accepted");
+});
+
+test("two children with exactly the same signs are refused, because each would hide the other at the desk", () => {
+  assert.equal(refusal(`pmid,title,diagnosis,signs\n${PAPER},Scoliosis; Ptosis; Ataxia\n${PAPER},Scoliosis; Ptosis; Ataxia; Tremor\n30847374,Another title,OMIM:620542 Neuronopathy,Spastic ataxia; HP:0002650; Drooping upper eyelid\n`), `Nothing was written, because of this list:
+Row 4: these are exactly the signs of row 2. The desk shows the closest child, and of two such children neither is the closest`);
+});
+
+test("a list that is not saved as UTF-8 is refused, because its letters would be lost", () => {
+  const list = "pmid,title,diagnosis,signs\n1,Le syndrome de l'épileptique,OMIM:620542 Épilepsie,Ptosis; Ataxia; Scoliosis\n";
+  assert.equal(textOf(Buffer.from(`\uFEFF${list}`)), list);
+  for (const kind of ["latin1", "utf16le"] as const) assert.throws(() => textOf(Buffer.from(`\uFEFF${list}`.slice(kind === "latin1" ? 1 : 0), kind)), { message: `This list is not saved as UTF-8, so letters such as é would be lost. Save it again as "CSV UTF-8"` });
 });
 
 test("a name is one new word, because the registry's agent is called after it", () => {
