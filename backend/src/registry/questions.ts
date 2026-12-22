@@ -1,4 +1,5 @@
 import { createRoute, z } from "@hono/zod-openapi";
+import { setTimeout as wait } from "node:timers/promises";
 import { isHomeId } from "../platform/directory.ts";
 import { transaction, type Queryable } from "../platform/db.ts";
 import { answer, body, refusals, router } from "../platform/http.ts";
@@ -72,6 +73,12 @@ const forget = (site: Site, home: string, id: string): Promise<string[]> => tran
   return doors;
 });
 
+/**
+ * A question goes back after this time, whatever there was to do. An open contact is a little more work, and an asking home could read that from the clock.
+ * shortcut: it hides that work only while the database needs less than this for all of it; raise it when `npm run leak` finds a difference.
+ */
+export const EVEN_MS = 100;
+
 export const questionRoutes = (site: Site) => {
   const app = router(), route = { path: "/questions/{question_id}", tags: ["Registries, for homes"], middleware: signedBy(site, isHomeId) }, params = z.strictObject({ question_id: Id });
   return app.openapi(createRoute({
@@ -89,8 +96,8 @@ export const questionRoutes = (site: Site) => {
       ...route, method: "delete", summary: "Take a question back", request: { params },
       responses: { 204: { description: "Not here, whether or not it ever was" }, ...refusals("bad-signature", "rate-limited") },
     }), async c => {
-      // Never waited for: a slower answer would tell the asking home that a contact had been opened.
-      closeBehind(site, c.get("requestId"), await forget(site, c.get("caller"), c.req.valid("param").question_id));
+      // The doors are never waited for either: the other family's home may be slow.
+      await Promise.all([wait(EVEN_MS), forget(site, c.get("caller"), c.req.valid("param").question_id).then(doors => closeBehind(site, c.get("requestId"), doors))]);
       return c.body(null, 204);
     });
 };

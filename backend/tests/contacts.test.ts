@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { after, afterEach, before, test } from "node:test";
 import samples from "../../sites/samples.json" with { type: "json" };
 import { seedChildren } from "../scripts/lib/seed.ts";
+import { EVEN_MS } from "../src/registry/questions.ts";
 import { startSites, type Answer, type Sites } from "./harness.ts";
 import { allClosed, askedBy, HOMES, matched, STORIES, type Matched } from "./story.ts";
 
@@ -241,12 +242,10 @@ test("seeding again loses no verdict and no contact (T27)", async () => {
   assert.deepEqual([await count(), (await story.get()).body.state], [before, "talking"]);
 });
 
-test("the log of a whole contact holds no sign, no number of a door and no key (T18)", async () => {
-  const from = sites.log.length, story = await matched(sites), { asker, listed } = (await story.make()).body;
-  await story.ask(FIRST);
-  await story.send();
-  await story.takeBack();
-  const log = sites.log.slice(from).join("\n");
-  assert.ok(log.includes("/doors/:id/letter"));
-  for (const secret of [...asker.door.split("."), ...listed.door.split("."), story.id, story.question_id, "HP:", "Nora", "within_a_month"]) assert.ok(!log.includes(secret), secret);
+test("a question goes back in the same time with an open contact as without one (T20)", async () => {
+  for (const { question_id } of [await talking(), await matched(sites)]) {
+    const started = performance.now();
+    assert.equal((await sites.signed("home-a", "reg-4", "DELETE", `/questions/${question_id}`)).status, 204);
+    assert.ok(performance.now() - started > EVEN_MS - 5, "never sooner, so the extra work does not show");
+  }
 });

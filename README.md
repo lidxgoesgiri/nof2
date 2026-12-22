@@ -27,6 +27,7 @@ npm run setup   # installs, starts a local Postgres, creates and fills eight dat
 npm run dev     # http://localhost:4101 to http://localhost:4108
 npm test        # the rules, the servers and the agents' actions
 npm run e2e     # whole stories in Chrome, with buttons and with agents
+npm run leak    # does an answer give away that there is a match?
 ```
 
 Licensed under [Apache-2.0](LICENSE).

@@ -36,3 +36,5 @@ jobs:
       - run: npm run e2e
       - name: The data files are what the scripts write
         run: npm run reference && npm run measure && git diff --exit-code
+      # Compares what a family can see when there is a match and when there is none.
+      - run: npm run leak
