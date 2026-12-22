@@ -29,12 +29,5 @@ jobs:
             backend/package-lock.json
             e2e/package-lock.json
       - run: npm ci --prefix backend && npm ci --prefix e2e
-      - run: npm run typecheck
-      - run: npm test
-      - run: npm run reset
-      # Starts the eight sites itself and uses the Chrome that this machine already has.
-      - run: npm run e2e
-      - name: The data files are what the scripts write
-        run: npm run reference && npm run measure && git diff --exit-code
-      # Compares what a family can see when there is a match and when there is none.
-      - run: npm run leak
+      # The same command as on your own computer. It uses the Chrome that this machine already has.
+      - run: npm run verify

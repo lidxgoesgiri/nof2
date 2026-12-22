@@ -7,14 +7,18 @@
   "scripts": {
     "setup": "npm ci --prefix backend && npm ci --prefix e2e && docker compose up -d --wait && npm run reset",
     "dev": "node --env-file-if-exists=.env backend/scripts/dev.ts",
-    "reset": "node backend/scripts/reset.ts",
+    "reset": "node --env-file-if-exists=.env backend/scripts/reset.ts",
     "migrate": "node backend/scripts/migrate.ts",
     "seed": "node backend/scripts/seed.ts",
     "reference": "node backend/scripts/reference.ts",
     "measure": "node backend/scripts/measure.ts",
+    "contract": "node backend/scripts/contract.ts",
+    "verify": "node backend/scripts/verify.ts",
     "typecheck": "node backend/node_modules/typescript/bin/tsc -p backend && node backend/node_modules/typescript/bin/tsc -p e2e",
-    "test": "node --test --test-isolation=none \"backend/src/**/*.test.ts\" \"backend/tests/**/*.test.ts\" \"agents/**/*.test.ts\" \"tools/**/*.test.ts\"",
+    "test": "node --env-file-if-exists=.env --test --test-isolation=none \"backend/src/**/*.test.ts\" \"backend/tests/**/*.test.ts\" \"agents/**/*.test.ts\" \"tools/**/*.test.ts\"",
+    "smoke": "node backend/scripts/smoke.ts",
     "e2e": "npm test --prefix e2e",
-    "leak": "node tools/leak-check/leak-check.mjs backend/scripts/leak.ts --out evidence/leak.json"
+    "conformance": "node e2e/conformance.ts",
+    "leak": "node --env-file-if-exists=.env tools/leak-check/leak-check.mjs backend/scripts/leak.ts"
   }
 }

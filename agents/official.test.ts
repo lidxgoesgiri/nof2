@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
+import official from "./official.json" with { type: "json" };
 
 /** Git's own fingerprint of a folder, so anybody can compare it with `git rev-parse <commit>:<folder>` in the contest repository. */
 const fingerprint = (folder: URL): Buffer => {
@@ -12,11 +13,6 @@ const fingerprint = (folder: URL): Buffer => {
   return object("tree", Buffer.concat(entries.sort((a, b) => (a.order < b.order ? -1 : 1)).flatMap(({ line, hash }) => [Buffer.from(line), hash])));
 };
 
-const COMMIT = "a54a1e499ad0f8166752795cb13210b87b4eb0e9";
-for (const [folder, official, expected] of [
-  ["runtime/", "skills/agentify-website/runtime", "cb76ee16cd5887ab0f977158beb9ca48a5bcd48b"],
-  ["builder/scripts/", "skills/agentify-website/scripts", "3c325e1b6443e6be6b31c74db298badb987ccf90"],
-  ["builder/templates/", "skills/agentify-website/templates", "a121c092985167fdcc103bfc5d5447bd5b680f90"],
-] as const) test(`agents/${folder} is ${official} at ${COMMIT.slice(0, 7)}, unchanged`, () => {
-  assert.equal(fingerprint(new URL(folder, import.meta.url)).toString("hex"), expected);
+for (const [folder, copy] of Object.entries(official.copies)) test(`agents/${folder} is ${copy.of} at ${official.commit.slice(0, 7)}, unchanged`, () => {
+  assert.equal(fingerprint(new URL(folder, import.meta.url)).toString("hex"), copy.fingerprint);
 });

@@ -3,6 +3,7 @@ backend/data/** linguist-generated
 sites/reg-*/children.json linguist-generated
 sites/reg-1/review.json linguist-generated
 agents/page/vocabulary.json linguist-generated
+contract/*.json linguist-generated
 # Copied from the contest repository byte for byte: agents/official.test.ts compares them with it.
 agents/runtime/** -text linguist-vendored
 agents/builder/** -text linguist-vendored

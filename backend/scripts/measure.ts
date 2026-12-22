@@ -1,9 +1,9 @@
 // Measures how often the matching rule is right and how often it is wrong, and writes the numbers the coordinator is shown.
-// Papers ask about papers: two reports of the same disease are a true pair, everything else is a wrong one.
-import { writeFileSync } from "node:fs";
+// Papers ask about papers: two reports of the same disease are a true pair, everything else is a wrong one. With --check it only compares.
 import { REFERENCE } from "../src/reference/data.ts";
 import { picture, similarity } from "../src/reference/match.ts";
 import { askInPlainWords, deal, dealer, readOntology, readPapers, weigh, REGISTRIES } from "./lib/cohort.ts";
+import { keep } from "./lib/keep.ts";
 
 /**
  * An assumption, not a measurement: how many askers really have another child in one of the lists.
@@ -50,10 +50,10 @@ const shares = main.map(run => +run.true_pairs_flagged.toFixed(2)), round = (val
 const rule = { true_pairs_flagged: [Math.min(...shares), Math.max(...shares)], wrong_per_question: round(mean(main.map(run => run.wrong_per_question)), 1), wrong_per_right: Math.round(mean(main.map(run => run.wrong_per_right))) };
 
 const rounded = runs.map(run => ({ ...run, true_pairs_flagged: round(run.true_pairs_flagged, 3), wrong_per_question: round(run.wrong_per_question, 3), wrong_per_question_without_match: round(run.wrong_per_question_without_match, 3), wrong_per_right: round(run.wrong_per_right, 1) }));
-writeFileSync(new URL("../data/measure.json", import.meta.url), `${JSON.stringify({ reference_version: REFERENCE.version, assumed_share_with_a_match: HAVE_A_MATCH, rule, runs: rounded }, null, 1)}\n`);
+keep("backend/data/measure.json", `${JSON.stringify({ reference_version: REFERENCE.version, assumed_share_with_a_match: HAVE_A_MATCH, rule, runs: rounded }, null, 1)}\n`);
 
 const percent = (share: number) => `${Math.round(100 * share)}%`;
-writeFileSync(new URL("../../evidence/matching.md", import.meta.url), `# How often the matching rule is right
+keep("evidence/matching.md", `# How often the matching rule is right
 
 Written by \`npm run measure\`. Do not edit.
 
