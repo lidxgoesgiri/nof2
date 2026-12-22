@@ -1,0 +1,62 @@
+{
+  "language": "es",
+  "min_signs": 4,
+  "facts": {
+    "keeps_question_days": 180,
+    "readers": ["coordinators"],
+    "research_use": "never",
+    "shares_outside": "never"
+  },
+  "sections": [
+    {
+      "id": "D1",
+      "title": "Cuánto tiempo la guardamos",
+      "text": "Aceptamos una pregunta a partir de 4 signos. La guardamos 180 días, o hasta que la familia la retire.",
+      "title_en": "How long we keep it",
+      "text_en": "We accept a question with at least 4 signs. We keep it for 180 days, or until the family takes it back."
+    },
+    {
+      "id": "D2",
+      "title": "Quién la lee",
+      "text": "Solo nuestro equipo de coordinación lee las preguntas.",
+      "title_en": "Who reads it",
+      "text_en": "Only our coordinators read questions."
+    },
+    {
+      "id": "D3",
+      "title": "Investigación",
+      "text": "Nunca usamos las preguntas para investigar.",
+      "title_en": "Research",
+      "text_en": "We never use questions in research."
+    },
+    {
+      "id": "D4",
+      "title": "Compartir",
+      "text": "No compartimos las preguntas con nadie fuera de este registro.",
+      "title_en": "Sharing",
+      "text_en": "We share questions with nobody outside this registry."
+    },
+    {
+      "id": "D5",
+      "title": "Contacto",
+      "text": "Abrimos un contacto solo después de que alguien de coordinación haya leído la pareja y haya decidido mirarla más de cerca, y solo con condiciones que acepten ambas familias.",
+      "title_en": "Contact",
+      "text_en": "We open a contact only after a coordinator has read the pair and decided to look closer, and only on terms that both families accept."
+    },
+    {
+      "id": "D6",
+      "title": "Retirar una pregunta",
+      "text": "Cuando usted retira una pregunta, la borramos de inmediato. Una carta ya enviada se queda con las familias.",
+      "title_en": "Taking a question back",
+      "text_en": "When you take a question back, we delete it at once. A letter that was already sent stays with the families."
+    }
+  ],
+  "contact_options": {
+    "language": ["en", "es", "interpreter"],
+    "channel": ["letters", "voice", "video"],
+    "companion": ["coordinator_present", "coordinator_on_call"],
+    "first_share": ["first_names", "shared_signs"],
+    "photos": ["after_first_contact", "never"],
+    "pace": ["within_a_month", "no_deadline"]
+  }
+}

@@ -124,7 +124,8 @@ test("one line per request, with the route and never the address asked for", asy
   const line = JSON.parse(sites.log[0]!);
   assert.equal(line.request_id, "seen");
   assert.equal(line.site, "reg-3");
-  assert.equal(line.status, 404);
+  assert.equal(line.route, "/api/v1/questions/:question_id");
+  assert.equal(line.status, 401);
   assert.equal(typeof line.ms, "number");
   assert.doesNotMatch(sites.log[0]!, /0190f3a2|HP:/);
 });

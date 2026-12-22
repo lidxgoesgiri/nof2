@@ -1,0 +1,62 @@
+{
+  "language": "fr",
+  "min_signs": 4,
+  "facts": {
+    "keeps_question_days": 365,
+    "readers": ["coordinators"],
+    "research_use": "never",
+    "shares_outside": "never"
+  },
+  "sections": [
+    {
+      "id": "C1",
+      "title": "Combien de temps nous la gardons",
+      "text": "Nous acceptons une question à partir de 4 signes. Nous la gardons un an (365 jours), ou jusqu'à ce que la famille la retire.",
+      "title_en": "How long we keep it",
+      "text_en": "We accept a question with at least 4 signs. We keep it for one year (365 days), or until the family takes it back."
+    },
+    {
+      "id": "C2",
+      "title": "Qui la lit",
+      "text": "Seule notre équipe de coordination lit les questions.",
+      "title_en": "Who reads it",
+      "text_en": "Only our coordinators read questions."
+    },
+    {
+      "id": "C3",
+      "title": "Recherche",
+      "text": "Nous n'utilisons jamais les questions pour la recherche.",
+      "title_en": "Research",
+      "text_en": "We never use questions in research."
+    },
+    {
+      "id": "C4",
+      "title": "Partage",
+      "text": "Nous ne transmettons les questions à personne en dehors de ce registre.",
+      "title_en": "Sharing",
+      "text_en": "We share questions with nobody outside this registry."
+    },
+    {
+      "id": "C5",
+      "title": "Contact",
+      "text": "Nous ouvrons un contact seulement après qu'une personne de la coordination a lu la paire et décidé de l'examiner de plus près, et seulement à des conditions que les deux familles acceptent.",
+      "title_en": "Contact",
+      "text_en": "We open a contact only after a coordinator has read the pair and decided to look closer, and only on terms that both families accept."
+    },
+    {
+      "id": "C6",
+      "title": "Retirer une question",
+      "text": "Quand vous retirez une question, nous la supprimons aussitôt. Une lettre déjà envoyée reste chez les familles.",
+      "title_en": "Taking a question back",
+      "text_en": "When you take a question back, we delete it at once. A letter that was already sent stays with the families."
+    }
+  ],
+  "contact_options": {
+    "language": ["en", "es", "fr", "id", "interpreter"],
+    "channel": ["letters", "voice", "video"],
+    "companion": ["coordinator_present", "coordinator_on_call", "families_alone"],
+    "first_share": ["shared_signs", "first_names", "first_names_and_country"],
+    "photos": ["never", "after_first_contact", "from_the_start"],
+    "pace": ["no_deadline", "within_a_month", "within_a_week"]
+  }
+}

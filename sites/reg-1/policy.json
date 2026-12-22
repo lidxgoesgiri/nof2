@@ -1,0 +1,50 @@
+{
+  "language": "en",
+  "min_signs": 4,
+  "facts": {
+    "keeps_question_days": 1825,
+    "readers": ["coordinators", "researchers"],
+    "research_use": "included",
+    "shares_outside": "companies"
+  },
+  "sections": [
+    {
+      "id": "A1",
+      "title": "How long we keep it",
+      "text": "We accept a question with at least 4 signs. We keep it for five years (1825 days), or until the family takes it back."
+    },
+    {
+      "id": "A2",
+      "title": "Who reads it",
+      "text": "Our coordinators and our research team can read every question."
+    },
+    {
+      "id": "A3",
+      "title": "Research",
+      "text": "When you ask us, you agree that we use your question in our research. We do not ask again."
+    },
+    {
+      "id": "A4",
+      "title": "Sharing",
+      "text": "We share questions with partner companies that develop medicines. A question never holds a name."
+    },
+    {
+      "id": "A5",
+      "title": "Contact",
+      "text": "We open a contact only after a coordinator has read the pair and decided to look closer, and only on terms that both families accept."
+    },
+    {
+      "id": "A6",
+      "title": "Taking a question back",
+      "text": "When you take a question back, we delete it at once. A letter that was already sent stays with the families."
+    }
+  ],
+  "contact_options": {
+    "language": ["en", "es", "fr", "id", "interpreter"],
+    "channel": ["letters", "voice", "video"],
+    "companion": ["coordinator_present", "coordinator_on_call", "families_alone"],
+    "first_share": ["shared_signs", "first_names", "first_names_and_country"],
+    "photos": ["never", "after_first_contact", "from_the_start"],
+    "pace": ["no_deadline", "within_a_month", "within_a_week"]
+  }
+}

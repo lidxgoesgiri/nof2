@@ -1,0 +1,50 @@
+{
+  "language": "en",
+  "min_signs": 4,
+  "facts": {
+    "keeps_question_days": 90,
+    "readers": ["coordinators"],
+    "research_use": "asks_first",
+    "shares_outside": "never"
+  },
+  "sections": [
+    {
+      "id": "B1",
+      "title": "How long we keep it",
+      "text": "We accept a question with at least 4 signs. We keep it for 90 days, or until the family takes it back."
+    },
+    {
+      "id": "B2",
+      "title": "Who reads it",
+      "text": "Only our coordinators read questions."
+    },
+    {
+      "id": "B3",
+      "title": "Research",
+      "text": "We ask the family first before we use a question in research."
+    },
+    {
+      "id": "B4",
+      "title": "Sharing",
+      "text": "We share questions with nobody outside this registry."
+    },
+    {
+      "id": "B5",
+      "title": "Contact",
+      "text": "We open a contact only after a coordinator has read the pair and decided to look closer, and only on terms that both families accept."
+    },
+    {
+      "id": "B6",
+      "title": "Taking a question back",
+      "text": "When you take a question back, we delete it at once. A letter that was already sent stays with the families."
+    }
+  ],
+  "contact_options": {
+    "language": ["en", "es", "fr", "id", "interpreter"],
+    "channel": ["letters", "voice", "video"],
+    "companion": ["coordinator_present", "coordinator_on_call", "families_alone"],
+    "first_share": ["shared_signs", "first_names", "first_names_and_country"],
+    "photos": ["never", "after_first_contact", "from_the_start"],
+    "pace": ["no_deadline", "within_a_month", "within_a_week"]
+  }
+}
