@@ -13,7 +13,8 @@
     "reference": "node backend/scripts/reference.ts",
     "measure": "node backend/scripts/measure.ts",
     "typecheck": "node backend/node_modules/typescript/bin/tsc -p backend && node backend/node_modules/typescript/bin/tsc -p e2e",
-    "test": "node --test --test-isolation=none \"backend/src/**/*.test.ts\" \"backend/tests/**/*.test.ts\" \"agents/**/*.test.ts\"",
-    "e2e": "npm test --prefix e2e"
+    "test": "node --test --test-isolation=none \"backend/src/**/*.test.ts\" \"backend/tests/**/*.test.ts\" \"agents/**/*.test.ts\" \"tools/**/*.test.ts\"",
+    "e2e": "npm test --prefix e2e",
+    "leak": "node tools/leak-check/leak-check.mjs backend/scripts/leak.ts --out evidence/leak.json"
   }
 }

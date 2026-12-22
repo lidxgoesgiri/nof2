@@ -1,0 +1,65 @@
+{
+  "measured_at": "2026-12-22T09:57:37.210Z",
+  "reference_version": "hp-2026-12-09+panel-347+r1",
+  "where": "on one computer, over HTTP, signed by a home",
+  "checks": [
+    {
+      "name": "Leaving a question, with and without a close child in the list",
+      "requests": 400,
+      "differences": [],
+      "p": [
+        0.77
+      ],
+      "guessed_right": 0.492,
+      "median_ms": {
+        "match": 2.52,
+        "none": 2.54
+      },
+      "leak": false
+    },
+    {
+      "name": "The same, at a registry that writes a match down while it answers",
+      "control": true,
+      "requests": 800,
+      "differences": [],
+      "p": [
+        2e-16,
+        1.1e-22
+      ],
+      "guessed_right": 0.783,
+      "median_ms": {
+        "match": 2.45,
+        "none": 2.18
+      },
+      "leak": true
+    },
+    {
+      "name": "Reading a question back, with and without an open contact",
+      "requests": 300,
+      "differences": [],
+      "p": [
+        0.53
+      ],
+      "guessed_right": 0.521,
+      "median_ms": {
+        "match": 1.2,
+        "none": 1.2
+      },
+      "leak": false
+    },
+    {
+      "name": "Taking a question back, with and without an open contact and a second home that is slow",
+      "requests": 300,
+      "differences": [],
+      "p": [
+        0.41
+      ],
+      "guessed_right": 0.472,
+      "median_ms": {
+        "match": 109,
+        "none": 110
+      },
+      "leak": false
+    }
+  ]
+}
