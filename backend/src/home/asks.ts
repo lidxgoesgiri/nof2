@@ -9,14 +9,15 @@ import { seated } from "../platform/seats.ts";
 import { Id, PolicyVersion, Signs, Source } from "../platform/shapes.ts";
 import type { Site } from "../platform/site.ts";
 import { HeldShape } from "../registry/questions.ts";
-import { sampleOf } from "./samples.ts";
+import { shut } from "./doors.ts";
+import { SampleId, sampleOf } from "./samples.ts";
 
 const REFUSALS = ["policy-changed", "not-accepted"] as const;
 
 /** Registries together with the version of the rules the family saw. */
 const Chosen = z.array(z.strictObject({ id: z.enum(REGISTRY_IDS), policy_version: PolicyVersion })).min(1).max(REGISTRY_IDS.length)
   .refine(list => new Set(list.map(({ id }) => id)).size === list.length, "names the same registry twice");
-const AskedShape = z.strictObject({ sample_id: z.string().regex(/^[a-z][0-9]$/), signs: Signs, registries: Chosen });
+const AskedShape = z.strictObject({ sample_id: SampleId, signs: Signs, registries: Chosen });
 type Asked = z.infer<typeof AskedShape>;
 
 /** What a family sees of its request. Nothing here may ever tell that a registry has found somebody. */
@@ -110,11 +111,16 @@ const writeDown = async (site: Site, world: string, id: string, { sample_id, sig
   }
 };
 
-/** Marks a request as taken back, once. What was already refused is asked back too: nobody should have to trust a refusal. */
+/**
+ * Marks a request as taken back, once. What was already refused is asked back too: nobody should have to trust a refusal.
+ * Every talk about it ends here at the same moment. A letter that is already open stays: only its registry knows whether both homes have it.
+ */
 const takeBack = (site: Site, world: string, id: string) => transaction(site.db, async tx => {
   const { rowCount } = await tx.query("UPDATE asks SET taken_back_at = now() WHERE id = $1 AND world_id = $2 AND taken_back_at IS NULL", [id, world]);
-  if (rowCount) await tx.query("UPDATE envelopes SET state = 'taking_back', refusal = NULL, changed_at = now() WHERE ask_id = $1", [id]);
-  return rowCount === 1;
+  if (!rowCount) return false;
+  await tx.query("UPDATE envelopes SET state = 'taking_back', refusal = NULL, changed_at = now() WHERE ask_id = $1", [id]);
+  await shut(tx, "state <> 'opened' AND question_id IN (SELECT question_id FROM envelopes WHERE ask_id = $1)", [id]);
+  return true;
 });
 
 const seenBy = async (site: Site, id: string, requestId: string) => {

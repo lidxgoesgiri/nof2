@@ -33,6 +33,8 @@ export const startSites = async <Id extends SiteId>(ids: readonly Id[], change: 
   const run = `t_${randomBytes(5).toString("hex")}`, sites = {} as Record<Id, { site: Site; app: ReturnType<typeof createApp> }>;
   const down = new Set<SiteId>(), log: string[] = [], wire = { before: async (_to: SiteId, _request: Request): Promise<void> => {}, after: async (_to: SiteId, _request: Request): Promise<void> => {} };
 
+  // Nothing else holds on to a request that hangs in here. Collected as garbage, it would never reach its time limit.
+  const underway = new Set<Request>();
   const network: typeof fetch = async (input, init) => {
     const request = new Request(input as string, init), origin = new URL(request.url).origin;
     const to = Object.entries(DIRECTORY.local).find(([, site]) => site.origin === origin)?.[0];
@@ -40,11 +42,14 @@ export const startSites = async <Id extends SiteId>(ids: readonly Id[], change: 
     request.signal.throwIfAborted();
     const gaveUp = new Promise<never>((_, reject) => request.signal.addEventListener("abort", () => reject(request.signal.reason), { once: true }));
     gaveUp.catch(() => {});
-    await Promise.race([wire.before(to, request.clone()), gaveUp]);
-    const response = await sites[to as Id].app.fetch(request.clone());
-    await Promise.race([wire.after(to, request), gaveUp]);
-    if (request.redirect === "error" && response.status >= 300 && response.status < 400) throw new TypeError("unexpected redirect");
-    return response;
+    underway.add(request);
+    try {
+      await Promise.race([wire.before(to, request.clone()), gaveUp]);
+      const response = await sites[to as Id].app.fetch(request.clone());
+      await Promise.race([wire.after(to, request), gaveUp]);
+      if (request.redirect === "error" && response.status >= 300 && response.status < 400) throw new TypeError("unexpected redirect");
+      return response;
+    } finally { underway.delete(request); }
   };
 
   await Promise.all(ids.map(async id => {

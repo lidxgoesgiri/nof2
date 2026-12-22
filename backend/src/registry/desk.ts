@@ -5,15 +5,14 @@ import { transaction } from "../platform/db.ts";
 import { answer, body, refusals, router } from "../platform/http.ts";
 import { Problem } from "../platform/problem.ts";
 import { seated } from "../platform/seats.ts";
-import { Id, Source } from "../platform/shapes.ts";
+import { Id, SignShape, Source } from "../platform/shapes.ts";
 import type { Site } from "../platform/site.ts";
 import type { World } from "../platform/worlds.ts";
 import { REFERENCE } from "../reference/data.ts";
 import { sideBySide } from "../reference/match.ts";
-import { CLOSE_REASONS, CONTACT_STATES, lookAt, VERDICTS, type Pair } from "./pairs.ts";
+import { catchUp } from "./doors.ts";
+import { ChildId, CLOSE_REASONS, CONTACT_STATES, findPair, lookAt, VERDICTS, type Pair } from "./pairs.ts";
 
-const ChildId = z.string().regex(/^[a-z0-9-]{3,40}$/);
-const SignShape = z.object({ id: z.string(), name: z.string(), plain: z.string().nullable() }).openapi("Sign");
 const VerdictShape = z.object({ verdict: z.enum(VERDICTS), comment: z.string().nullable(), decided_at: z.iso.datetime() }).openapi("Verdict");
 const ContactStateShape = z.object({ id: Id, state: z.enum(CONTACT_STATES), close_reason: z.enum(CLOSE_REASONS).nullable() }).openapi("ContactState");
 const PaperShape = z.object({ pmid: z.string(), title: z.string(), diagnosis: z.string() }).openapi("Paper");
@@ -51,11 +50,10 @@ const papersOf = ({ question, child }: Pair) => {
 };
 
 const pairOf = async (site: Site, world: World, questionId: string, childId: string) => {
-  const { questions, pairs } = await lookAt(site.db, world), pair = pairs.find(({ question, child }) => question.id === questionId && child.id === childId);
-  if (!pair) throw new Problem("not-found");
+  const look = await lookAt(site.db, world), pair = findPair(look, questionId, childId);
   const { question, child, decided } = pair, { signs, only_listed } = sideBySide(REFERENCE, question.signs, child.signs), { sign } = REFERENCE;
   // A blind review stays blind until its last pair: one opened paper would teach the reviewer something about the next.
-  const mayRead = world.kind === "review" ? questions.every(one => one.decided.length) : decided !== null;
+  const mayRead = world.kind === "review" ? look.questions.every(one => one.decided.length) : decided !== null;
   return {
     question_id: question.id, child_id: child.id, question: { source: question.source, received_at: question.received_at.toISOString() }, child: { source: child.source, label: child.label },
     signs: signs.map(row => ({ ...row, asked: sign(row.asked), listed: sign(row.listed), common: row.common === null ? null : sign(row.common) })),
@@ -67,8 +65,7 @@ const pairOf = async (site: Site, world: World, questionId: string, childId: str
 const decide = (site: Site, world: World, questionId: string, childId: string, verdict: string, comment: string | null) => transaction(site.db, async tx => {
   // Another verdict on this question, and the opening of a contact, wait here for each other.
   await tx.query("SELECT 1 FROM questions WHERE id = $1 AND world_id = $2 FOR UPDATE", [questionId, world.id]);
-  const pair = (await lookAt(tx, world)).pairs.find(({ question, child }) => question.id === questionId && child.id === childId);
-  if (!pair) throw new Problem("not-found");
+  const pair = findPair(await lookAt(tx, world), questionId, childId);
   if (pair.decided?.verdict === verdict && pair.decided.comment === comment) return;
   if (pair.decided && world.kind === "review") throw new Problem("already-decided");
   if (pair.decided?.contact) throw new Problem("contact-exists");
@@ -90,7 +87,9 @@ export const deskRoutes = (site: Site) => {
     method: "get", path: "/desk", tags, summary: "The pairs that need a look, and how many questions stay sealed", middleware: seated(site, "seated", { reviewers: true }),
     responses: { 200: answer(DeskShape, "The desk of this visit"), ...refusals("no-seat", "rate-limited") },
   }), async c => {
-    const { world } = c.get("seat"), { children, later, questions, pairs } = await lookAt(site.db, world);
+    const { world } = c.get("seat");
+    await catchUp(site, world, c.get("requestId"));
+    const { children, later, questions, pairs } = await lookAt(site.db, world);
     return c.json({
       registry: { id: site.id, name: site.name }, children: children.length, reference_version: REFERENCE.version, rule: measured.rule,
       sealed: questions.length - new Set(pairs.map(({ question }) => question.id)).size,
