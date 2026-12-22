@@ -1,1 +1,21 @@
-# nof2
+# N of 2
+
+**Helps parents of a child without a diagnosis ask many patient registries at once: is there another child like mine?**
+
+> Status: in development. Nothing here runs yet.
+
+## The name
+
+Geneticists call a condition seen in only one patient an ["N of 1"](https://pmc.ncbi.nlm.nih.gov/articles/PMC9674964/). One more unrelated patient, with a damaging variant in the same gene and overlapping signs, [can be enough for a diagnosis](https://pmc.ncbi.nlm.nih.gov/articles/PMC4610002/). N of 2 helps parents look for that second patient.
+
+## Who it is for
+
+- Parents of a child without a diagnosis.
+- Coordinators who run patient registries and decide which families to put in touch.
+
+## What it does not do
+
+- It does not diagnose.
+- It uses no private patient data. The sample registries are built from published case reports. The families in the demo stories are fictional and labelled as such.
+
+Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
