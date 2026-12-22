@@ -1,5 +1,5 @@
 {
-  "measured_at": "2026-12-22T09:57:37.210Z",
+  "measured_at": "2026-12-22T12:53:46.785Z",
   "reference_version": "hp-2026-12-09+panel-347+r1",
   "where": "on one computer, over HTTP, signed by a home",
   "checks": [
@@ -8,12 +8,12 @@
       "requests": 400,
       "differences": [],
       "p": [
-        0.77
+        0.049
       ],
-      "guessed_right": 0.492,
+      "guessed_right": 0.443,
       "median_ms": {
-        "match": 2.52,
-        "none": 2.54
+        "match": 2.69,
+        "none": 2.79
       },
       "leak": false
     },
@@ -23,13 +23,13 @@
       "requests": 800,
       "differences": [],
       "p": [
-        2e-16,
-        1.1e-22
+        3.2e-14,
+        6e-9
       ],
-      "guessed_right": 0.783,
+      "guessed_right": 0.668,
       "median_ms": {
-        "match": 2.45,
-        "none": 2.18
+        "match": 2.4,
+        "none": 2.2
       },
       "leak": true
     },
@@ -38,12 +38,12 @@
       "requests": 300,
       "differences": [],
       "p": [
-        0.53
+        0.68
       ],
-      "guessed_right": 0.521,
+      "guessed_right": 0.486,
       "median_ms": {
-        "match": 1.2,
-        "none": 1.2
+        "match": 1.42,
+        "none": 1.42
       },
       "leak": false
     },
@@ -52,12 +52,12 @@
       "requests": 300,
       "differences": [],
       "p": [
-        0.41
+        0.68
       ],
-      "guessed_right": 0.472,
+      "guessed_right": 0.514,
       "median_ms": {
         "match": 109,
-        "none": 110
+        "none": 109
       },
       "leak": false
     }
