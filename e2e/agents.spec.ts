@@ -47,6 +47,21 @@ test("the helper reads the story, asks the ticked registries, and takes the ques
   await expect(page.getByText(/ deleted it\.$/)).toHaveCount(6);
 });
 
+/** What the contest's checker takes for the way to start a chat: START_WORDS and LAUNCHER_WORDS in its driver_scripts.mjs. */
+const LIKE_A_START = /\b(run|start|ask|generate|analy[sz]e|audit|plan|try|check|go|begin|search|chat|assistant|help|talk|support)\b/i;
+
+test("before the chat has loaded, nothing on a page looks like the way to start it", async ({ page }) => {
+  // Once the checker sees such a button, it gives the chat one more second. After that it believes that the page takes no AI key, and presses the button.
+  await page.route("**/runtime/**", route => route.abort());
+  for (const url of ["/", "http://localhost:4102/", "http://localhost:4103/", "http://localhost:4103/desk/"]) {
+    await page.goto(url);
+    await expect(page.getByText("The assistant could not load.")).toBeVisible();
+    const controls = await page.locator("button:visible:enabled, a:visible, summary:visible").allTextContents();
+    expect(controls.length).toBeGreaterThan(0);
+    expect(controls.filter(words => LIKE_A_START.test(words)), url).toEqual([]);
+  }
+});
+
 test("without a key the page says that a script answers, suggests what it knows, and does not pretend to know more", async ({ page }) => {
   await page.goto("/");
   await ready(page);
