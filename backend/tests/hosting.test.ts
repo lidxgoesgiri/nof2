@@ -13,12 +13,12 @@ test("every file gets exactly one content policy, whichever folder it is in", ()
   assert.equal(csp("/api/v1/health").length, 1);
 });
 
-test("a page talks to our eight sites and to the providers a visitor can choose, and to nobody else", () => {
+test("a page talks to the sites of the directory and to the providers a visitor can choose, and to nobody else", () => {
   for (const page of PAGES) {
     const { "connect-src": connect, "frame-src": frame, "script-src": script, "frame-ancestors": ancestors } = rules(page);
     assert.deepEqual(frame, ONLINE, page);
-    assert.deepEqual(connect!.slice(0, 9), ["'self'", ...ONLINE]);
-    assert.ok(connect!.slice(9).every(origin => /^https:\/\/(eu\.)?(api\.(otari\.ai|groq\.com|openai\.com|anthropic\.com)|openrouter\.ai|generativelanguage\.googleapis\.com)$/.test(origin.replace("eu.api", "api"))), connect!.join(" "));
+    assert.deepEqual(connect!.slice(0, ONLINE.length + 1), ["'self'", ...ONLINE]);
+    assert.ok(connect!.slice(ONLINE.length + 1).every(origin => /^https:\/\/(eu\.)?(api\.(otari\.ai|groq\.com|openai\.com|anthropic\.com)|openrouter\.ai|generativelanguage\.googleapis\.com)$/.test(origin.replace("eu.api", "api"))), connect!.join(" "));
     assert.deepEqual([script, ancestors], [["'self'"], ["'none'"]]);
   }
 });

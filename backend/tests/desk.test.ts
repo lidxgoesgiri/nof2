@@ -32,7 +32,7 @@ const reviewer = async (): Promise<Desk> => {
 };
 
 test("a new desk shows the pairs the rule lets through, and for the other questions only how many there are", async () => {
-  for (const [n, id] of REGISTRY_IDS.entries()) {
+  for (const [n, id] of REGISTRY_IDS.slice(0, 6).entries()) {
     const { status, body, text } = await (await coordinator(id)).get("/desk"), expected = PUBLISHED.map(sample => golden.samples[sample].today[n].candidate).filter(Boolean);
     assert.equal(status, 200);
     assert.deepEqual(body.pairs.map((pair: any) => pair.child_id), expected, id);

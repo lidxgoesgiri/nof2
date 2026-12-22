@@ -1,4 +1,4 @@
-/** A registry's rules in short, so that six of them can be compared. @param {Record<string, any>} facts @param {number} min_signs */
+/** A registry's rules in short, so that several can be compared. @param {Record<string, any>} facts @param {number} min_signs */
 export const factsInWords = ({ keeps_question_days, readers, research_use, shares_outside }, min_signs) => [
   `Needs at least ${min_signs} signs`,
   `Keeps a question for ${keeps_question_days} days`,

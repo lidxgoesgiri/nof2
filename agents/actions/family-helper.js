@@ -72,7 +72,7 @@ export const actionsOf = home => {
       },
     }, {
       name: "show_asks", effect: "read", inputSchema: NOTHING,
-      description: "Show what is ticked on this page, under ready, the six registries with their addresses, and what happened to each question. Call it before you ask the registries or take a question back. Changes nothing.",
+      description: "Show what is ticked on this page, under ready, the registries with their addresses, and what happened to each question. Call it before you ask the registries or take a question back. Changes nothing.",
       execute: async () => {
         const answer = await home.refresh();
         if (!answer.ok) return failed(answer);

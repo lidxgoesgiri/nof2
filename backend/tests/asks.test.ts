@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { after, afterEach, before, test } from "node:test";
 import samples from "../../sites/samples.json" with { type: "json" };
-import { REGISTRY_IDS, SITE_IDS } from "../src/platform/directory.ts";
+import { DIRECTORY, REGISTRY_IDS, SITE_IDS } from "../src/platform/directory.ts";
 import { startSites, type Answer, type Sites } from "./harness.ts";
 
 let sites: Sites, versions: Record<string, string>;
@@ -22,12 +22,12 @@ const problem = ({ status, body }: Answer) => [status, body?.type?.replace("/pro
 /** What a registry really holds from a home, straight from its database. */
 const kept = async (id: (typeof REGISTRY_IDS)[number]) => (await sites.db(id).query("SELECT signs FROM questions WHERE home_id <> 'home-z'")).rows.length;
 
-test("a home shows the rules of all six registries, and one that does not answer can not be chosen", async () => {
+test("a home shows the rules of every registry, and one that does not answer can not be chosen", async () => {
   const visitor = await family();
   sites.down.add("reg-3");
   const { status, body } = await visitor.get("/registries?fresh=1");
   assert.equal(status, 200);
-  assert.deepEqual(body.registries.map((r: any) => [r.id, r.name, r.demo, r.reachable]), REGISTRY_IDS.map((id, n) => [id, ["Aster", "Birch", "Cedar", "Dahlia", "Elm", "Fern"][n], true, id !== "reg-3"]));
+  assert.deepEqual(body.registries.map((r: any) => [r.id, r.name, r.demo, r.reachable]), REGISTRY_IDS.map(id => [id, DIRECTORY.sites[id].name, true, id !== "reg-3"]));
   assert.equal(body.registries[2].policy, null);
   assert.equal(body.registries[0].agent, "http://localhost:4103/aster_front");
   assert.equal(body.registries[0].origin, "http://localhost:4103");

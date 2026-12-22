@@ -4,7 +4,7 @@ import { Engine } from "../runtime/engine.js";
 import { AgentNetwork } from "../runtime/kernel.js";
 import { raiseLimits } from "./limits.js";
 
-test("one message may ask all six registries, or settle terms in four rounds, within three minutes", async () => {
+test("one message may ask every registry there is room for, or settle terms in four rounds, within three minutes", async () => {
   const engine: any = new Engine({ originUrl: "http://localhost:4103/desk" }), seen: any[] = [];
   raiseLimits(engine);
   const make = engine._makeCtx;
@@ -13,7 +13,7 @@ test("one message may ask all six registries, or settle terms in four rounds, wi
   engine.top = { base: "http://localhost:4103/desk", manifest: {}, llm, network: new AgentNetwork({ tools: [{ name: "clerk", function: { description: "Helps." }, instructions: "Help.", tools: [] }] }, "desk") };
   assert.equal((await engine.runTurn("Settle the terms.")).text, "Done.");
   const [first] = seen, { deadline } = first;
-  assert.deepEqual([first.maxRemoteCalls, first.maxCallsPerPeer], [8, 4]);
+  assert.deepEqual([first.maxRemoteCalls, first.maxCallsPerPeer], [9, 4]);
   assert.ok(first.left > 175_000 && first.left <= 180_000, `${first.left} ms left`);
 
   // A partner network shares the message's limits. It must not get more time again and again.

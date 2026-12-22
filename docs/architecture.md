@@ -7,7 +7,7 @@ One code base runs as eight sites: two family homes and six sample patient regis
 | Family home | The parent's requests, the copy each registry got, the family's wishes for a first contact, and its letters |
 | Registry | Its own list of children, the questions it received, and what its coordinator decided |
 
-`SITE_ID` decides which of the eight a copy of the code is. [`sites/directory.json`](../sites/directory.json) holds the address and the public key of each one. The agents of each site are described in [`agents/README.md`](../agents/README.md).
+`SITE_ID` decides which of the eight a copy of the code is. [`sites/directory.json`](../sites/directory.json) holds the address and the public key of each one. [`registry-kit`](../tools/registry-kit/README.md) adds one more registry to a copy of the project, from a list of published children. The agents of each site are described in [`agents/README.md`](../agents/README.md).
 
 ## What happens to a question
 

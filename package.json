@@ -13,6 +13,7 @@
     "reference": "node backend/scripts/reference.ts",
     "measure": "node backend/scripts/measure.ts",
     "contract": "node backend/scripts/contract.ts",
+    "registry": "node tools/registry-kit/registry-kit.ts",
     "verify": "node backend/scripts/verify.ts",
     "typecheck": "node backend/node_modules/typescript/bin/tsc -p backend && node backend/node_modules/typescript/bin/tsc -p e2e",
     "test": "node --env-file-if-exists=.env --test --test-isolation=none \"backend/src/**/*.test.ts\" \"backend/tests/**/*.test.ts\" \"agents/**/*.test.ts\" \"tools/**/*.test.ts\"",

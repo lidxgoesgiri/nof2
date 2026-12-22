@@ -2,8 +2,9 @@
 // It needs the Postgres of compose.yaml and Chrome. Only a check that fails shows what it printed.
 import { spawn, type ChildProcess } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { DIRECTORY } from "../src/platform/directory.ts";
 
-const ROOT = fileURLToPath(new URL("../../", import.meta.url)), LAST_SITE = "http://localhost:4108/api/v1/health";
+const ROOT = fileURLToPath(new URL("../../", import.meta.url)), LAST_SITE = `${Object.values(DIRECTORY.local).at(-1)!.origin}/api/v1/health`;
 const seconds = (since: number) => `${((performance.now() - since) / 1000).toFixed(0)} s`;
 const answers = () => fetch(LAST_SITE).then(({ ok }) => ok, () => false);
 const output = (child: ChildProcess) => { let text = ""; for (const stream of [child.stdout, child.stderr]) stream?.on("data", part => { text += part; }); return () => text; };
@@ -26,7 +27,7 @@ try {
     check("tests", "npm test"),
     check("the data files and the contract are what the scripts write", "npm run reference -- --check && npm run measure -- --check && npm run contract -- --check"),
   );
-  await all(check("eight empty databases", "npm run reset"));
+  await all(check("an empty database for every site", "npm run reset"));
   // Without a key a script answers instead of a model, so every run sees the same answers.
   sites = spawn(process.execPath, ["--env-file-if-exists=.env", "backend/scripts/dev.ts"], { cwd: ROOT, env: { ...process.env, LLM_API_KEY: "" } });
   const printed = output(sites);
