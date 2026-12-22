@@ -5,10 +5,15 @@ import { askFirst } from "./panel.js";
 
 const inChat = () => { if (!document.activeElement || document.activeElement === document.body) /** @type {HTMLElement | null} */ (document.querySelector("#ns-input"))?.focus(); };
 
-/** A card asks before an agent of another site is called. It has no role of its own, so this names it and moves the focus there, unless somebody is busy elsewhere on the page. */
-const showCard = () => {
-  const card = [...document.querySelectorAll("#ns-msgs .ns-consent")].at(-1), title = /** @type {HTMLElement | null | undefined} */ (card?.querySelector(".ns-consent-title"));
+/**
+ * A card asks before an agent of another site is called. It has no role of its own, so this names it and moves the focus there, unless somebody is busy elsewhere on the page.
+ * The runtime cuts a long request off without a sign. Nobody can say yes to what they do not see, so this puts all of it on the card.
+ * @param {string} [request]
+ */
+const showCard = request => {
+  const card = [...document.querySelectorAll("#ns-msgs .ns-consent")].at(-1), title = /** @type {HTMLElement | null | undefined} */ (card?.querySelector(".ns-consent-title")), words = card?.querySelector(".ns-consent-req");
   if (!card || !title) return;
+  if (words) words.textContent = `“${request}”`;
   card.setAttribute("role", "group");
   card.setAttribute("aria-label", title.textContent ?? "");
   const at = document.activeElement;
@@ -37,7 +42,7 @@ export const startAssistant = async (greeting, dialogs = {}) => {
     };
     engine.onConsent = async (/** @type {any} */ info) => {
       const answer = consent(info);
-      showCard();
+      showCard(info.requestText);
       const decision = await answer;
       inChat();
       return decision;
