@@ -6,4 +6,5 @@ dist/
 .vercel/
 *.tsbuildinfo
 coverage/
+test-results/
 .DS_Store

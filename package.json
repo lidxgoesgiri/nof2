@@ -5,14 +5,15 @@
   "license": "Apache-2.0",
   "engines": { "node": "24.x" },
   "scripts": {
-    "setup": "npm ci --prefix backend && docker compose up -d --wait && npm run reset",
+    "setup": "npm ci --prefix backend && npm ci --prefix e2e && docker compose up -d --wait && npm run reset",
     "dev": "node --env-file-if-exists=.env backend/scripts/dev.ts",
     "reset": "node backend/scripts/reset.ts",
     "migrate": "node backend/scripts/migrate.ts",
     "seed": "node backend/scripts/seed.ts",
     "reference": "node backend/scripts/reference.ts",
     "measure": "node backend/scripts/measure.ts",
-    "typecheck": "node backend/node_modules/typescript/bin/tsc -p backend",
-    "test": "node --test --test-isolation=none \"backend/src/**/*.test.ts\" \"backend/tests/**/*.test.ts\" \"agents/**/*.test.ts\""
+    "typecheck": "node backend/node_modules/typescript/bin/tsc -p backend && node backend/node_modules/typescript/bin/tsc -p e2e",
+    "test": "node --test --test-isolation=none \"backend/src/**/*.test.ts\" \"backend/tests/**/*.test.ts\" \"agents/**/*.test.ts\"",
+    "e2e": "npm test --prefix e2e"
   }
 }
