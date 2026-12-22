@@ -31,6 +31,8 @@ test("a family asks six registries, one coordinator looks closer, and both famil
 
   await press(page, "Go to the desk of Dahlia");
   await expect(page).toHaveURL("http://localhost:4106/desk/");
+  // The numbers were measured over six lists together, so the page may not claim them for this one.
+  await expect(page.getByText("How far to trust")).toHaveText("How far to trust this list: in a test with published cases, one question to six registries found 34% to 37% of the real pairs, and brought about 1.1 wrong ones to all six desks together. If 15% of the families who ask have a match on one of the six lists, that is 22 wrong pairs for each right one.");
   await press(page, "Open P1");
   await expect(page.getByRole("table", { name: "The two children, sign by sign" }).getByRole("cell", { name: "same", exact: true })).toHaveCount(6);
   await press(page, "Look closer");
