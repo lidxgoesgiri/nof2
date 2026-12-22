@@ -1,0 +1,197 @@
+import assert from "node:assert/strict";
+import { after, afterEach, before, test } from "node:test";
+import { startSites, type Sites } from "../../backend/tests/harness.ts";
+import samples from "../../sites/samples.json" with { type: "json" };
+import { createHome } from "../page/home.js";
+import { browserAt, use } from "../tests/browser.ts";
+import { actionsOf, dialogsOf } from "./family-helper.js";
+
+let sites: Sites<"home-a" | "home-b" | "reg-1" | "reg-4">;
+before(async () => { sites = await startSites(["home-a", "home-b", "reg-1", "reg-4"]); });
+afterEach(() => { sites.down.clear(); });
+after(() => sites.stop());
+
+/** The family page of one browser, just loaded. */
+const opened = async (browser = browserAt(sites, "home-a")) => {
+  const home = createHome(browser), actions = actionsOf(home);
+  await home.start();
+  return { home, browser, act: (name: string, args?: object) => use(actions, name, args) };
+};
+const QUOTES = { "HP:0000966": "her skin stays dry", "HP:0002046": "she goes red and floppy within minutes", "HP:0000508": "Her eyelids have always hung low", "HP:0001337": "her hands shake", "HP:0002360": "she is awake until two" };
+const drafted = Object.entries(QUOTES).map(([id, quote]) => ({ id, quote }));
+/** A page whose parent let the story be read and ticked the first four signs, for Aster and Dahlia. */
+const ticked = async () => {
+  const page = await opened();
+  await page.act("draft_signs", { signs: drafted });
+  for (const id of Object.keys(QUOTES).slice(0, 4)) page.home.tick(id, true);
+  return page;
+};
+const READY = { signs: ["Decreased ability to sweat", "Heat intolerance", "Drooping upper eyelid", "Tremor"], registries: ["Aster", "Dahlia"] };
+
+test("the page opens with a story, no sign ticked, and every registry that answers chosen", async () => {
+  const { home, act } = await opened(), { seat, sample, registries, chosen } = home.get();
+  assert.deepEqual([seat.is_new, sample], [true, "f1"]);
+  assert.deepEqual(registries.map(({ name, reachable }) => [name, reachable]), [["Aster", true], ["Birch", false], ["Cedar", false], ["Dahlia", true], ["Elm", false], ["Fern", false]]);
+  assert.deepEqual(chosen, ["reg-1", "reg-4"]);
+  home.choose("reg-2", true);
+  assert.deepEqual(home.ready().registries, READY.registries, "a registry whose rules nobody could read is not asked");
+  assert.deepEqual(await act("read_story"), { ok: true, sample: "f1", story: samples.f1.story });
+  assert.deepEqual(await act("show_asks"), { ok: true, ready: { signs: [], registries: READY.registries }, registries: registries.map(({ name, origin }) => ({ name, url: origin })), asks: [] });
+});
+
+test("a phrase leads to at most five signs, and a sign is marked only with words that stand in the story", async () => {
+  const { act, home } = await opened(), { results } = await act("find_signs", { phrases: ["does not sweat", "qqqq"] });
+  assert.deepEqual(results.map(({ phrase, signs }: { phrase: string; signs: object[] }) => [phrase, signs.length]), [["does not sweat", 5], ["qqqq", 0]]);
+  assert.deepEqual(Object.keys(results[0].signs[0]), ["id", "name", "plain"]);
+  assert.deepEqual(await act("draft_signs", { signs: [
+    { id: "HP:0000966", quote: "HER SKIN  stays\ndry" }, { id: "HP:0002046", quote: "she sweats a lot" }, { id: "HP:0000155", quote: "her hands shake" }, { id: "HP:9999999", quote: "her hands shake" },
+  ] }), {
+    ok: true, kept: [{ id: "HP:0000966", plain: "Decreased ability to sweat", quote: "HER SKIN  stays\ndry" }],
+    left_out: [{ id: "HP:0002046", reason: "quote_not_in_story" }, { id: "HP:0000155", reason: "not_offered_for_this_sample" }, { id: "HP:9999999", reason: "unknown_sign" }],
+  });
+  assert.deepEqual(home.signs().filter(({ quote }) => quote).map(({ id, ticked }) => [id, ticked]), [["HP:0000966", false]]);
+});
+
+test("reading the story again keeps every tick and every other sign", async () => {
+  const { act, home } = await ticked();
+  await act("draft_signs", { signs: [{ id: "HP:0000966", quote: "on warm days" }] });
+  const marked = home.signs().filter(({ quote }) => quote);
+  assert.deepEqual(marked.map(({ id, quote, ticked }) => [id, quote, ticked]), drafted.map(({ id, quote }, n) => [id, n ? quote : "on warm days", n < 4]));
+});
+
+test("only what the page shows is ever sent, and a question keeps its short name", async () => {
+  const { act, home, browser } = await ticked(), writes = () => browser.sent.filter(({ method, path }) => method !== "GET" && path !== "/seats").length;
+  assert.deepEqual((await act("show_asks")).ready, READY);
+  for (const wrong of [{ ...READY, registries: ["Aster"] }, { ...READY, registries: ["Aster", "Aster"] }, { ...READY, registries: ["Aster", "Birch"] }, { ...READY, signs: [...READY.signs, "Tremor"] }, { ...READY, signs: [...READY.signs.slice(1), "Insomnia"] }]) {
+    assert.deepEqual(await act("ask_registries", wrong), { ok: false, reason: "differs_from_page", ready: READY });
+  }
+  assert.equal(writes(), 0);
+  const envelopes = [{ registry: "Aster", state: "sealed" }, { registry: "Dahlia", state: "sealed" }];
+  assert.deepEqual(await act("ask_registries", { signs: READY.signs.toReversed(), registries: ["Dahlia", "Aster"] }), { ok: true, ask: "A1", envelopes });
+  assert.deepEqual(home.get().asks[0]!.signs, Object.keys(QUOTES).slice(0, 4));
+
+  assert.equal((await act("ask_registries", READY)).reason, "already-asked");
+  assert.deepEqual(await act("take_back", { ask: "A1", registries: ["Aster"] }), { ok: false, reason: "differs_from_page", registries: ["Aster", "Dahlia"] });
+  assert.deepEqual(await act("take_back", { ask: "A7", registries: ["Aster"] }), { ok: false, reason: "no_such_question" });
+  assert.equal(writes(), 2);
+  assert.deepEqual(await act("take_back", { ask: "A1", registries: ["Dahlia", "Aster"] }), { ok: true, ask: "A1", envelopes: envelopes.map(envelope => ({ ...envelope, state: "taken_back" })) });
+
+  assert.equal((await act("ask_registries", READY)).ask, "A2");
+  const { asks } = await act("show_asks");
+  assert.deepEqual(asks.map(({ ask, envelopes: [first] }: any) => [ask, first.state]), [["A2", "sealed"], ["A1", "taken_back"]]);
+  assert.ok(Math.abs(Date.parse(asks[0].sent_at) - Date.now()) < 10_000);
+});
+
+test("the parent reads exactly what the agent wrote before anything is sent, and a warning when the page says something else", async () => {
+  const { act, home } = await ticked(), { ask_registries, take_back } = dialogsOf(home), words = (dialog: object) => JSON.stringify(dialog), warning = /nothing will be sent/;
+  const right = ask_registries({ registries: [...READY.registries].reverse(), signs: READY.signs }), wrong = ask_registries({ registries: ["Aster"], signs: [...READY.signs, "Seizures"] });
+  for (const word of [...READY.registries, ...READY.signs]) assert.ok(words(right).includes(word), word);
+  assert.doesNotMatch(words(right), warning);
+  assert.ok(words(wrong).includes("Seizures") && !words(wrong).includes("Dahlia"));
+  assert.match(words(wrong), warning);
+
+  const { ask } = await act("ask_registries", READY), back = take_back({ ask, registries: READY.registries });
+  for (const word of ["A1", ...READY.registries]) assert.ok(words(back).includes(word), word);
+  assert.doesNotMatch(words(back), /nothing will/);
+  for (const args of [{ ask: "A7", registries: READY.registries }, { ask, registries: ["Aster"] }]) assert.match(words(take_back(args)), /nothing will be taken back/);
+});
+
+test("a page that is loaded again shows the ticks, the registries and the same numbers from what was asked", async () => {
+  const { act, home, browser } = await ticked();
+  home.choose("reg-1", false);
+  await act("ask_registries", { ...READY, registries: ["Dahlia"] });
+  await act("take_back", { ask: "A1", registries: ["Dahlia"] });
+  home.pick("p3");
+  for (const { id } of home.signs().slice(0, 5)) home.tick(id, true);
+  assert.equal((await act("ask_registries", (await act("show_asks")).ready)).ask, "A2");
+  const { act: again, home: later } = await opened(browser);
+  assert.deepEqual([later.get().seat.is_new, later.get().sample, later.get().chosen], [false, "p3", ["reg-4"]]);
+  assert.equal((await again("show_asks")).ready.signs.length, 5);
+  assert.deepEqual((await again("show_asks")).asks.map(({ ask, envelopes: [{ state }] }: any) => [ask, state]), [["A2", "sealed"], ["A1", "taken_back"]]);
+});
+
+test("a child from a paper has no story to read and no family with wishes", async () => {
+  const { act, home } = await opened();
+  home.pick("p3");
+  const read = await act("read_story");
+  assert.deepEqual([read.ok, read.story, read.signs.length, Object.keys(read.signs[0])], [true, null, 8, ["id", "plain"]]);
+  assert.deepEqual(await act("draft_signs", { signs: drafted }), { ok: false, reason: "no_story" });
+  assert.deepEqual(await act("draft_contact_terms", { language: ["en"] }), { ok: false, reason: "no_family" });
+});
+
+test("wishes for a first contact change only the terms that were named, and only once the parent keeps them", async () => {
+  const { act, home, browser } = await opened(), before = samples.f1.contact_terms;
+  assert.deepEqual(home.get().terms.f1!.kept, before);
+  assert.deepEqual(await act("draft_contact_terms", { language: ["es"], pace: ["within_a_week", "no_deadline"] }), { ok: true, shown: true });
+  assert.deepEqual(home.get().terms.f1, { kept: before, draft: { ...before, language: ["es"], pace: ["within_a_week", "no_deadline"] } });
+  await act("draft_contact_terms", { language: ["fr", "fr"] });
+  assert.ok(!browser.sent.some(({ method, path }) => method === "PUT" && path.startsWith("/contact-terms")));
+  assert.equal((await home.keepTerms()).ok, true);
+  const kept = { ...before, language: ["fr"], pace: ["within_a_week", "no_deadline"] };
+  assert.deepEqual(home.get().terms.f1, { kept, draft: null });
+  assert.deepEqual((await browser.visitor.get("/contact-terms/f1")).body.terms, kept);
+});
+
+test("when the answer to a question gets lost, asking again does not ask twice", async () => {
+  const { act, browser } = await ticked();
+  browser.wire.loseAnswer = true;
+  assert.deepEqual(await act("ask_registries", READY), { ok: false, reason: "offline" });
+  browser.wire.loseAnswer = false;
+  assert.equal((await act("ask_registries", READY)).ok, true);
+  assert.equal((await act("show_asks")).asks.length, 1);
+});
+
+test("a question that got through unseen shows up when the next one is turned down because of it", async () => {
+  const { act, home, browser } = await ticked();
+  browser.wire.loseAnswer = true;
+  await act("ask_registries", READY);
+  browser.wire.loseAnswer = false;
+  home.tick("HP:0002360", true);
+  assert.equal((await act("ask_registries", { ...READY, signs: [...READY.signs, "Difficulty sleeping"] })).reason, "already-asked");
+  assert.deepEqual(home.get().asks.map(({ name, signs }) => [name, signs.length]), [["A1", 4]]);
+});
+
+test("without a connection every action says so and none throws", async () => {
+  const { act, browser, home } = await ticked(), { ask } = await act("ask_registries", READY);
+  browser.wire.cut = true;
+  for (const [name, args] of [["find_signs", { phrases: ["tremor"] }], ["show_asks", {}], ["take_back", { ask, registries: READY.registries }]] as const) assert.deepEqual(await act(name, args), { ok: false, reason: "offline" }, name);
+  const away = createHome(browser);
+  await away.start();
+  assert.deepEqual([away.get().trouble, home.get().asks.length], ["offline", 1]);
+});
+
+test("a link that no longer works still opens the page, and says so", async () => {
+  const home = createHome(browserAt(sites, "home-a"));
+  await home.start("not.a-pass");
+  assert.deepEqual([home.get().trouble, home.get().seat.is_new, home.get().sample], ["pass-not-valid", true, "f1"]);
+});
+
+test("the second family's page has no question to ask, only its wishes and its letters", async () => {
+  const { home, act } = await opened(browserAt(sites, "home-b"));
+  assert.deepEqual([home.get().sample, Object.keys(home.get().samples)], ["b1", ["b1", "b2"]]);
+  assert.deepEqual(home.get().terms.b1!.kept, samples.b1.contact_terms);
+  assert.deepEqual(home.signs().length, 9);
+  assert.equal(JSON.stringify(home.get().samples).includes("Lucía"), false, "a page never holds a family's name");
+  assert.equal((await act("show_asks")).asks.length, 0);
+});
+
+test("a registry that changed its rules asks for a new yes, and gets the question once the parent agrees", async () => {
+  const { act, home } = await ticked();
+  // The family saw older rules than the ones the registry has now.
+  home.set({ registries: home.get().registries.map(registry => registry.id === "reg-4" ? { ...registry, policy: { ...registry.policy!, version: "00000000" } } : registry) });
+  const asked = await act("ask_registries", READY);
+  assert.deepEqual(asked.envelopes, [{ registry: "Aster", state: "sealed" }, { registry: "Dahlia", state: "refused" }]);
+  assert.equal((await home.agree(home.get().asks[0]!.id, "reg-4")).ok, true);
+  assert.deepEqual(home.get().asks[0]!.envelopes.map(({ state }) => state), ["sealed", "sealed"]);
+});
+
+test("the family can read back what each registry holds, and nothing after it took the question back", async () => {
+  const { act, home } = await ticked();
+  await act("ask_registries", READY);
+  const { id } = home.get().asks[0]!;
+  await home.look(id);
+  assert.deepEqual(home.get().seen[id]!.map(({ registry_id, answer, row }) => [registry_id, answer, row?.signs?.length]), [["reg-1", "holds", 4], ["reg-4", "holds", 4]]);
+  await act("take_back", { ask: "A1", registries: READY.registries });
+  await home.look(id);
+  assert.deepEqual(home.get().seen[id]!.map(({ answer }) => answer), ["holds_nothing", "holds_nothing"]);
+});

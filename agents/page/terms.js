@@ -1,0 +1,9 @@
+/** The six things two families settle before their first contact, in the words a person reads. */
+export const TERMS = {
+  language: { label: "Language", options: { en: "English", es: "Spanish", fr: "French", id: "Indonesian", interpreter: "Any, through an interpreter" } },
+  channel: { label: "How", options: { letters: "Letters", voice: "Voice call", video: "Video call" } },
+  companion: { label: "Who is with them", options: { coordinator_present: "A coordinator joins", coordinator_on_call: "A coordinator can be called", families_alone: "The families alone" } },
+  first_share: { label: "What they tell first", options: { shared_signs: "Only the signs the children share", first_names: "First names too", first_names_and_country: "First names and country too" } },
+  photos: { label: "Photos", options: { never: "No photos", after_first_contact: "After the first contact", from_the_start: "From the start" } },
+  pace: { label: "When to answer", options: { no_deadline: "No deadline", within_a_month: "Within a month", within_a_week: "Within a week" } },
+};

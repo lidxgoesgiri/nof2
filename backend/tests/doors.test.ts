@@ -139,7 +139,8 @@ test("without its secret a door does not exist, and guessing is counted (T12)", 
   await door.make();
   for (const answer of [await door.check(AGREED, nowhere.secret), await door.check(AGREED, ""), await door.check(AGREED, `${door.secret}x`), await nowhere.check(AGREED), await sites.send("home-a", "GET", `/doors/${door.id}/check?${new URLSearchParams(AGREED)}`), await sites.send("home-a", "GET", "/doors/me/check", undefined, { "X-Door-Token": door.secret })]) assert.deepEqual(problem(answer), [404, "not-found"]);
   assert.equal((await door.check(AGREED)).body.proposals_left, 5, "a wrong guess costs the family nothing");
-  sites.sites["home-a"].site.config.limits = { ...LOCAL_LIMITS, refused: { max: 1, seconds: 600 }, doorChecks: { max: 3, seconds: 600 } };
+  await sites.db("home-a").query("DELETE FROM rate_counters"); // counts from above could fall into the windows below
+  sites.sites["home-a"].site.config.limits = { ...LOCAL_LIMITS, refused: { max: 1, seconds: 600 }, doorChecks: { max: 2, seconds: 600 } };
   const [first, guess] = [await door.check(AGREED, nowhere.secret), await door.check(AGREED, nowhere.secret)];
   assert.deepEqual([problem(first), problem(guess)], [[404, "not-found"], [429, "rate-limited"]]);
   assert.ok(Number(guess.headers.get("retry-after")) > 0);

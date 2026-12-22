@@ -2,7 +2,7 @@
 
 **Helps parents of a child without a diagnosis ask many patient registries at once: is there another child like mine?**
 
-> Status: in development. The servers can ask registries, read back what each one holds, and take a question back. Coordinators can compare a question with a listed child, decide, settle the terms of a first contact with both homes, and send one letter that both families can read. There are no agents and no pages yet.
+> Status: in development. All eight sites work on your own computer. A family can ask six registries, see what each one holds, and take the question back. A coordinator can compare the question with a listed child, decide, settle the terms of a first contact with both homes, and send one letter that both families can read. Every step has a button, and [the agents](agents/README.md) can help with most of them. The pages have no design yet, and nothing is online yet.
 
 ## The name
 
@@ -20,12 +20,13 @@ Geneticists call a condition seen in only one patient an ["N of 1"](https://pmc.
 
 ## Run it
 
-One code base runs as eight separate sites: two family homes and six sample registries. Each has its own address, database and keys. You need Node 24 and Docker. No model key is needed: without one, a script answers in the chat instead of a model.
+One code base runs as eight separate sites: two family homes and six sample registries. Each has its own address, database and keys. You need Node 24, Docker, and Chrome for the browser tests. No model key is needed: without one, a script answers in the chat instead of a model.
 
 ```sh
 npm run setup   # installs, starts a local Postgres, creates and fills eight databases
 npm run dev     # http://localhost:4101 to http://localhost:4108
-npm test
+npm test        # the rules, the servers and the agents' actions
+npm run e2e     # whole stories in Chrome, with buttons and with agents
 ```
 
 Licensed under [Apache-2.0](LICENSE).

@@ -1,0 +1,98 @@
+import assert from "node:assert/strict";
+import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
+import { mkdtemp } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { after, before, test } from "node:test";
+import samples from "../sites/samples.json" with { type: "json" };
+import { DIRECTORY, HOME_IDS, REGISTRY_IDS, SITE_IDS, type SiteId } from "../backend/src/platform/directory.ts";
+import { build, networksOf, writeFolder } from "./build.mjs";
+import { ActionRegistry } from "./runtime/actions.js";
+import { AgentNetwork } from "./runtime/kernel.js";
+import { buildToolTable } from "./runtime/runner.js";
+
+let out: string;
+before(async () => { out = await mkdtemp(path.join(tmpdir(), "nof2-")); await Promise.all(SITE_IDS.map(id => build(id, "local", path.join(out, id)))); });
+after(() => { rmSync(out, { recursive: true, force: true }); });
+
+const FOLDERS = SITE_IDS.flatMap(id => [[id, ""], [id, DIRECTORY.sites[id].kind === "home" ? "door" : "desk"]] as [SiteId, string][]);
+const at = (id: string, ...parts: string[]) => path.join(out, id, ...parts);
+const json = (id: string, ...parts: string[]) => JSON.parse(readFileSync(at(id, ...parts), "utf8"));
+const origin = (id: SiteId) => DIRECTORY.local[id].origin;
+const files = (dir: string): string[] => readdirSync(dir, { recursive: true, withFileTypes: true }).filter(entry => entry.isFile()).map(entry => path.join(entry.parentPath, entry.name));
+
+test("every site publishes two folders, each with one network that has a name of its own", () => {
+  const names = FOLDERS.map(([id, folder]) => { const { networks } = json(id, folder, "agent-manifest.json"); assert.equal(networks.length, 1); return networks[0].name; });
+  assert.deepEqual([...new Set(names)].sort(), ["aster_front", "birch_front", "cedar_front", "coordinator_desk", "dahlia_front", "elm_front", "family_door", "family_helper", "fern_front"]);
+  for (const [id, folder] of FOLDERS) for (const file of ["index.html", "links.json", "agent-mcp.json", ".well-known/nsdeploy.json", "bridge/action-bridge.html", "runtime/index.js", "site-actions.js"]) assert.ok(existsSync(at(id, folder, file)), `${id}/${folder}/${file}`);
+});
+
+test("an agent only reaches the sites its job needs", () => {
+  const peers = (id: SiteId, folder = "") => json(id, folder, "agent-manifest.json").allowed_peers;
+  for (const id of HOME_IDS) assert.deepEqual([peers(id), peers(id, "door")], [REGISTRY_IDS.map(origin), []], id);
+  for (const id of REGISTRY_IDS) assert.deepEqual([peers(id), peers(id, "desk")], [[], HOME_IDS.map(origin)], id);
+  for (const [id, folder] of FOLDERS) assert.equal(json(id, folder, "agent-manifest.json").peer_policy.mode, "closed");
+});
+
+test("each courier carries the key to one door and brings one home's answer back", () => {
+  const { tools } = json("reg-4", "desk", "coordinator_desk.network.json"), rules = (name: string) => { const { allow, tools: [door] } = tools.find((agent: { name: string }) => agent.name === name); return { allow, door }; };
+  assert.deepEqual(rules("courier_asker"), { door: `${origin("home-a")}/door/family_door`, allow: { to_downstream: { sly_data: { asker_door: "door_ref", package: "package" } }, from_downstream: { sly_data: { door_answer: "asker_answer" } } } });
+  assert.deepEqual(rules("courier_listed"), { door: `${origin("home-b")}/door/family_door`, allow: { to_downstream: { sly_data: { listed_door: "door_ref", package: "package" } }, from_downstream: { sly_data: { door_answer: "listed_answer" } } } });
+  const others = tools.filter(({ name }: { name: string }) => !name.startsWith("courier_"));
+  assert.ok(others.every((agent: { allow?: object }) => !agent.allow), "no other agent sends anything private anywhere");
+  assert.deepEqual(json("home-a", "door", "family_door.network.json").tools[0].allow, { to_upstream: { sly_data: ["door_answer"] } });
+});
+
+test("the visitor's own key goes to the provider, and the site's proxy only serves who has none", async () => {
+  const router = (dir: string) => JSON.parse(readFileSync(path.join(dir, "agent-manifest.json"), "utf8")).llm_router, online = path.join(out, "online");
+  assert.deepEqual(router(at("reg-4", "desk")), { base_url: `${origin("reg-4")}/api/llm/v1`, mock: false, publisher_funded: true, byok_router: "https://api.otari.ai/api/v1" });
+  await build("home-a", "production", online);
+  assert.equal(DIRECTORY.site_pays.production, false, "once the sites pay online, the lines below change");
+  assert.deepEqual(router(online), { base_url: "https://api.otari.ai/api/v1", mock: false, byok_router: "https://api.otari.ai/api/v1" });
+  assert.ok(!files(online).some(file => !file.includes(`${path.sep}runtime${path.sep}`) && readFileSync(file, "utf8").includes("localhost")), "nothing online points at this computer");
+});
+
+test("two partners whose networks share a name stop the build", async () => {
+  const helper = networksOf("home-a", "local")[0]!, twin = { ...JSON.parse(JSON.stringify(helper).replaceAll("birch_front", "aster_front")) };
+  await assert.rejects(writeFolder(path.join(out, "twin"), twin), /both become the tool aster_front/);
+});
+
+test("the instructions stay short enough for the visitor to pay for them on every call", async () => {
+  for (const [id, folder] of FOLDERS) {
+    const dir = at(id, folder), manifest = json(id, folder, "agent-manifest.json"), [{ name }] = manifest.networks, network = new AgentNetwork(json(id, folder, `${name}.network.json`), name), registry = new ActionRegistry(), scope = { base: origin(id), network: name };
+    // The actions as the folder publishes them, from the sources they are copied from.
+    const { registerActions } = await import(new URL(`./actions/${networksOf(id, "local").find(one => one.name === name)!.actions}.js`, import.meta.url).href);
+    registerActions({ register: (action: object) => registry.register(scope, action) });
+    for (const { name: agent, instructions } of network.config.tools) {
+      if (!instructions) continue; // The page's own actions are listed here too.
+      const spec = network.getAgentSpec(agent), context = { network, manifest, actions: registry, baseOrigin: scope.base, displayOrigin: "", isTop: true, confirmWebsiteActions: async () => true, trace: { note() {} } };
+      const { toolSchemas, toolByName } = await buildToolTable(context, spec, [], null);
+      assert.ok(spec.instructions.length <= 5_000, `${dir} ${agent}: ${spec.instructions.length} characters`);
+      assert.ok(spec.instructions.length + JSON.stringify(toolSchemas).length <= 16_000, `${dir} ${agent}: ${spec.instructions.length + JSON.stringify(toolSchemas).length} characters with its tools`);
+      assert.equal(toolByName.size, (spec.tools ?? []).length, `${dir} ${agent}: every tool it lists is there`);
+    }
+  }
+});
+
+test("a folder holds every module its own modules load, and nothing it does not need", () => {
+  for (const [id, folder] of FOLDERS) {
+    const own = files(at(id, folder)).filter(file => /[\\/](page|actions|bridge)[\\/][^\\/]+\.js$|site-actions\.js$/.test(file) && (folder || !/[\\/](door|desk)[\\/]/.test(file.slice(at(id).length))));
+    for (const file of own) for (const [, to] of readFileSync(file, "utf8").matchAll(/(?:from|import)\s*\(?"(\.[^"]+)"/g)) assert.ok(existsSync(path.resolve(path.dirname(file), to!)), `${file} loads ${to}`);
+    assert.ok(!own.some(file => file.endsWith(".test.js")));
+  }
+  const home = files(at("home-a")).map(file => path.relative(at("home-a"), file).replaceAll("\\", "/"));
+  assert.ok(home.includes("page/home.js") && home.includes("vocabulary.json") && !home.some(file => file.endsWith("page/desk.js")));
+});
+
+test("no page holds a family's name or another home's children", () => {
+  const names = Object.values(samples).flatMap(({ family }) => family ? [family.first_name] : []);
+  assert.equal(names.length, 4);
+  for (const file of files(out).filter(file => !/[\\/]runtime[\\/]|vocabulary\.json$/.test(file))) { const text = readFileSync(file, "utf8"); for (const name of names) assert.ok(!text.includes(name), `${file} holds ${name}`); }
+  assert.deepEqual([Object.keys(json("home-a", "samples.json")), Object.keys(json("home-b", "samples.json")), existsSync(at("reg-4", "samples.json"))], [["f1", "f2", "p1", "p2", "p3"], ["b1", "b2"], false]);
+});
+
+test("a registry's agent answers any site, a family's door only the six registries", () => {
+  const callers = (id: string, ...folder: string[]) => JSON.parse(/callerOrigins: (\[.*?\])/.exec(readFileSync(at(id, ...folder, "bridge", "bridge-actions.js"), "utf8"))![1]!);
+  assert.deepEqual([callers("reg-2"), callers("home-b", "door")], [["*"], REGISTRY_IDS.map(origin)]);
+  assert.ok(!existsSync(at("home-a", "bridge", "bridge-actions.js")) && !existsSync(at("reg-1", "desk", "bridge", "bridge-actions.js")), "nobody else shares an action");
+});
