@@ -2,10 +2,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import reference from "../../backend/data/reference.json" with { type: "json" };
+import { REFERENCE } from "../../backend/src/reference/data.ts";
 import { searchIn } from "./search.js";
 
 const VOCABULARY: { id: string; name: string; plain: string[] }[] = JSON.parse(readFileSync(new URL("vocabulary.json", import.meta.url), "utf8"));
-const find = searchIn(VOCABULARY);
+const find = searchIn(VOCABULARY), { groupsOf } = REFERENCE, BODY = "HP:0000118";
 
 /** The words a parent or a model would use, and the sign each should reach. They were written before any result was seen. */
 const PHRASES: Record<string, string[]> = {
@@ -39,7 +40,14 @@ test("a search gives at most five signs, the nearest first, each with its everyd
   for (const nothing of ["", "the of and", "zzzz", "éé"]) assert.deepEqual(find(nothing), [], JSON.stringify(nothing));
 });
 
+test("a parent is only offered signs a child can have: nothing about death, pregnancy, or how severe something is", () => {
+  const found = ["it started in infancy", "since early childhood", "very severe", "gets worse with time", "problems during pregnancy", "symptoms at birth"].flatMap(find);
+  assert.deepEqual(found.filter(({ id }) => !groupsOf(id).has(BODY)).map(({ name }) => name), []);
+  assert.deepEqual(VOCABULARY.filter(({ name, plain }) => [name, ...plain].some(words => /death|dying|died|demise|lethal|fatal|stillb/i.test(words))).map(({ name }) => name), ["Hepatocellular necrosis", "Gastrointestinal infarctions", "Avascular necrosis", "Gangrene"], "a tissue may die, not the child");
+});
+
 test("the words a parent reads are the ones the registries use", () => {
-  const everyday = reference.terms.filter(({ plain }) => plain);
-  assert.deepEqual(VOCABULARY.map(({ id, name, plain }) => ({ id, name, plain: plain[0] })), everyday.map(({ id, name, plain }) => ({ id, name, plain })));
+  const inReference = new Map(reference.terms.map(({ id, name, plain }) => [id, { id, name, plain }]));
+  assert.equal(VOCABULARY.length, 4839);
+  assert.deepEqual(VOCABULARY.map(({ id, name, plain }) => ({ id, name, plain: plain[0] })), VOCABULARY.map(({ id }) => inReference.get(id)));
 });
