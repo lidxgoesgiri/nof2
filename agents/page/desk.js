@@ -72,8 +72,10 @@ export const createDesk = ({ call } = BROWSER) => {
     ...store, refresh, read, talk, propose,
     /** @param {string} [pass] What the link that led here brought along. */
     start: async pass => {
-      const { seat, trouble } = await takeSeat(call, pass), answer = seat.ok ? await refresh() : seat;
-      set({ seat, trouble: answer.ok ? trouble : answer.reason });
+      const { seat, trouble } = await takeSeat(call, pass);
+      set({ seat });
+      const answer = seat.ok ? await refresh() : seat;
+      set({ trouble: answer.ok ? trouble : answer.reason });
     },
     /** Shows a pair on the page. @param {string} name */
     open: async name => {

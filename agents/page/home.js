@@ -11,7 +11,7 @@ import { createStore, shortNames, takeSeat } from "./state.js";
 
 /**
  * What a family's page shows and does. The buttons and the agents both work through this, so neither can do more than the other.
- * Nothing leaves the page but what `ask` sends.
+ * Nothing goes to a registry but what `ask` sends.
  */
 export const createHome = ({ call, file } = BROWSER) => {
   const store = createStore({
@@ -38,6 +38,8 @@ export const createHome = ({ call, file } = BROWSER) => {
     const { marks, sample } = get();
     set({ marks: { ...marks, [sample]: { ...marks[sample], [id]: { ...marks[sample]?.[id], ...change } } } });
   };
+  /** A registry that did not answer has no rules to show, so nobody can ask it yet. */
+  const rulesMissing = () => !get().registries.length || get().registries.some(({ policy }) => !policy);
   const goingTo = () => get().registries.filter(({ id, policy }) => policy && get().chosen.includes(id));
 
   /** The oldest question gets the first name. @param {Omit<Ask, "name">[]} asks The newest first. */
@@ -68,7 +70,7 @@ export const createHome = ({ call, file } = BROWSER) => {
     return answer;
   };
   const refresh = async () => {
-    const [asks, letters] = await Promise.all([loadAsks(), call("GET", "/letters")]);
+    const [asks, letters] = await Promise.all([loadAsks(), call("GET", "/letters"), rulesMissing() && loadRegistries()]);
     if (letters.ok) set({ letters: letters.letters });
     return asks;
   };
@@ -85,9 +87,10 @@ export const createHome = ({ call, file } = BROWSER) => {
       const [{ seat, trouble }, samples] = await Promise.all([takeSeat(call, pass), file("samples.json").catch(() => null)]);
       if (!seat.ok || !samples) return set({ trouble: seat.reason ?? "offline" });
       set({ trouble, seat, samples, sample: Object.keys(samples)[0] });
-      await Promise.all([loadRegistries(), refresh(), ...Object.keys(samples).filter(id => samples[id].source === "fictional").map(loadTerms)]);
+      const [read] = await Promise.all([refresh(), ...Object.keys(samples).filter(id => samples[id].source === "fictional").map(loadTerms)]);
       const { asks, registries } = get(), [newest] = asks;
       set({
+        trouble: trouble ?? read.reason ?? null,
         chosen: newest ? newest.envelopes.map(({ registry_id }) => registry_id) : registries.filter(({ reachable }) => reachable).map(({ id }) => id),
         ...(newest && { sample: newest.sample_id, marks: Object.fromEntries([...asks].reverse().map(ask => [ask.sample_id, Object.fromEntries(ask.signs.map(id => [id, { ticked: true }]))])) }),
       });
@@ -152,7 +155,7 @@ export const createHome = ({ call, file } = BROWSER) => {
     /** A new demo world. The old one can no longer be reached from this browser. */
     startOver: () => call("POST", "/seats", { fresh: true }),
     /** Something is still on its way, so the page should look again soon. */
-    unsettled: () => get().asks.some(({ envelopes }) => envelopes.some(({ state }) => state === "waiting" || state === "taking_back")),
+    unsettled: () => rulesMissing() || get().asks.some(({ envelopes }) => envelopes.some(({ state }) => state === "waiting" || state === "taking_back")),
   };
 };
 

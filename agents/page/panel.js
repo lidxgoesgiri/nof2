@@ -31,12 +31,15 @@ const WHY = {
 /** @param {{ reason?: string, title?: string } | string | null} answer */
 export const why = answer => { const { reason, title } = typeof answer === "string" ? { reason: answer, title: undefined } : answer ?? {}; return title ?? WHY[reason ?? ""] ?? "Something went wrong. Try again."; };
 
+/** What a page shows when it could not even begin. @param {Parameters<typeof why>[0]} answer */
+export const tryAgain = answer => [el("p", {}, why(answer)), el("button", { type: "button", onclick: () => location.reload() }, "Try again")];
+
 /** The step that runs now. @type {{ id: string, over: Promise<any> } | null} */
 let running = null;
 /**
  * A button that does one thing at a time: a second press on it does nothing. A press on another one waits for its turn,
  * because the page can show the next button before the last step is over.
- * @param {string} id @param {string} text @param {() => Promise<any>} run Returns what to say, or an answer that says no.
+ * @param {string} id Names what the button is about too, such as a pair. A press that waited must not land on the next one. @param {string} text @param {() => Promise<any>} run Returns what to say, or an answer that says no.
  */
 export const button = (id, text, run, props = {}) => el("button", {
   id, type: "button", ...props, onclick: async () => {
