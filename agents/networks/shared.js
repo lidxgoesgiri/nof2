@@ -1,5 +1,5 @@
 /** @typedef {{ id: string, name: string, slug: string, origin: string }} Place */
-/** @typedef {{ site: Place, homes: Place[], registries: Place[] }} Where */
+/** @typedef {{ site: Place, homes: Place[], registries: Place[], asks: boolean }} Where The last one says whether a child of this home can still ask. */
 /**
  * @typedef {{
  *   folder: string, name: string, front_man: string, brand: string, description: string, sample_queries: string[], agents: object[],

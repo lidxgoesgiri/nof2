@@ -109,8 +109,5 @@
       "public_key": "3LpXykYX5YNgfqfx7OZWy_jNJ5mGSj0VvknnH2D5MyM"
     }
   },
-  "site_pays": {
-    "local": true,
-    "production": false
-  }
+  "site_pays": false
 }

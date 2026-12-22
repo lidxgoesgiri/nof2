@@ -15,6 +15,10 @@ Both numbers come from published case reports, asked with at most eight everyday
 
 The list of signs is in English. An agent may be able to read a story in another language and look for the English words, but nobody has tried that yet. Without a model, a visitor ticks the signs in English.
 
+## Without an AI key, the assistant is a script
+
+It plays the same agents and uses their real tools, but it only knows the questions that a page suggests and the two made-up stories. It says so when it is asked anything else. A visitor who adds an AI key gets a real model with the same instructions. Nobody has tried one yet, so we do not know how well it follows them.
+
 ## One team made all eight sites
 
 The sites have separate addresses, databases and keys, and they treat each other as strangers. The same people wrote all of them, though, and they are meant to run with one hosting provider. Six real registries would bring their own staff, rules and doubts. No coordinator, genetic counsellor or parent outside the team has tried it yet.

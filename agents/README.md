@@ -11,6 +11,10 @@ Every site publishes its agents in the open format of the [agentic web specifica
 
 The page asks on a card before an agent of another site is called. Sending a question and taking one back open a dialog that shows the exact words first. A verdict, a contact and a letter are buttons that no agent can press.
 
+## Who plays the agents
+
+The page sends every step of an agent to a model: its instructions, its tools and what they answered. With a visitor's own AI key that is the provider they chose. Without one it is a script on the site ([`script.ts`](../backend/src/llm/script.ts)). The manifest marks it with `mock: true`, so the page shows that no real model answers. The script recognises each agent by the first words of its instructions, calls the same tools, and knows the questions in `sample_queries`.
+
 ## What stays out of the model
 
 - The key to a family's door. It travels as `sly_data`, which the runtime keeps away from the model. Each courier carries the key to one door only.

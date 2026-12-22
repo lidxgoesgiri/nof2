@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// The agents, tools, consent cards and dialogs here are the real ones. Only the model is a script (backend/scripts/lib/scripted-model.ts).
+// The agents, tools, consent cards and dialogs here are the real ones. Only the model is a script (backend/src/llm/script.ts), as online for a visitor without a key.
 const NAMES = ["Aster", "Birch", "Cedar", "Dahlia", "Elm", "Fern"];
 
 const ready = (page: Page) => expect(page.getByText("The assistant is ready.")).toBeVisible();
@@ -45,6 +45,22 @@ test("the helper reads the story, asks the ticked registries, and takes the ques
   await expect(back.getByText("Aster, Birch, Cedar, Dahlia, Elm, Fern")).toBeVisible();
   await back.getByRole("button", { name: "Take it back" }).click();
   await expect(page.getByText(/ deleted it\.$/)).toHaveCount(6);
+});
+
+test("without a key the page says that a script answers, suggests what it knows, and does not pretend to know more", async ({ page }) => {
+  await page.goto("/");
+  await ready(page);
+  await expect(page.getByText("Without an AI key it only knows these questions:")).toBeVisible();
+  const suggested = page.getByRole("group", { name: "Questions to start with" });
+  await expect(suggested.getByRole("button")).toHaveCount(5);
+  await suggested.getByRole("button", { name: "What happened to my question?" }).click();
+  await expect(answer(page)).toContainText("You have not asked anything yet.");
+  await say(page, "What illness does my child have?");
+  await expect(answer(page)).toContainText("It only knows the questions suggested on this page.");
+  await page.goto("http://localhost:4103/");
+  await ready(page);
+  await page.getByRole("button", { name: "Who can read a question?" }).click();
+  await expect(answer(page)).toContainText("Aster, section A2: Our coordinators and our research team can read every question.");
 });
 
 test("the helper compares the rules of six registries, each asked at its own site and only after a yes", async ({ page }) => {

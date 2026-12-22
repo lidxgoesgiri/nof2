@@ -12,7 +12,8 @@ export type Environment = "local" | "production";
 type Entry = { origin: string; public_key: string };
 export type Directory = {
   sites: Record<SiteId, { kind: "home" | "registry"; slug: string; name: string }>;
-  site_pays: Record<Environment, boolean>;
+  /** whether each site pays for the model calls of visitors without a key online. If not, a script answers them */
+  site_pays: boolean;
 } & Record<Environment, Record<SiteId, Entry>>;
 
 /** Every address and public key a server may talk to. Nothing else is ever contacted. */

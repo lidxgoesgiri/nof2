@@ -6,7 +6,7 @@ import { sha256 } from "../src/platform/keys.ts";
 import { LIMITS, LOCAL_LIMITS } from "../src/platform/limits.ts";
 import { startSites, type Answer, type Sites } from "./harness.ts";
 
-// T19: the site pays for a visitor's model calls, and nothing else gets through.
+// T19: the site pays for a visitor's model calls, and nothing else gets through. A site without a key answers from a script.
 const PATH = "/api/llm/v1/chat/completions", MODEL = "alibaba/qwen3.8-flash";
 const STREAM = `data: {"model":"${MODEL}","choices":[{"index":0,"delta":{"content":"Hello."}}]}\n\ndata: [DONE]\n\n`;
 const streamed = () => new Response(STREAM, { headers: { "Content-Type": "text/event-stream", "Set-Cookie": "provider=1", "X-RateLimit-Remaining": "12" } });
@@ -88,7 +88,7 @@ test("what the site does not offer is refused before it is counted", async () =>
 test("the limits stop a visitor and then the whole site, in words a visitor can use", async () => {
   const site = sites.sites["reg-1"].site, visitor = await seated("reg-1"), full = { max: 0, seconds: 86400 }, usual = { ...site.config.limits };
   try {
-    for (const [name, words] of [["modelPerHour", /hour/], ["modelPerDay", /today/], ["modelRegistryPerDay", /today.*your own Otari key.*every step works without a model/s]] as const) {
+    for (const [name, words] of [["modelPerHour", /hour/], ["modelPerDay", /today/], ["modelRegistryPerDay", /today.*your own AI key.*every step works without a model/s]] as const) {
       Object.assign(site.config.limits, usual, { [name]: full });
       const answer = await visitor.post(PATH, HELLO);
       refused(answer, 429, words, "reg-1");
@@ -115,9 +115,23 @@ test("what goes wrong at the provider is never shown", async () => {
   refused(await visitor.post(PATH, HELLO), 502, /every step works without a model/);
 });
 
-test("a site without a key says so", async () => {
-  refused(await (await seated("home-b")).post(PATH, HELLO), 503, /your own Otari key/, "home-b");
+const STORY = { ...HELLO, messages: [{ role: "system", content: "You are the helper on the page of a home." }, { role: "user", content: "Read my story." }], tools: [{ type: "function", function: { name: "story_listener" } }] };
+
+test("a site without a key answers from a script that uses the page's tools, under a name the page shows as no real model", async () => {
+  const visitor = await seated("home-b"), { status, headers, text } = await visitor.post(PATH, STORY);
+  assert.deepEqual([status, headers.get("content-type"), headers.get("access-control-allow-origin")], [200, "text/event-stream", sites.origin("home-b")]);
+  assert.match(text, /^data: \{"model":"neuro-san-mock-n-of-2".*"name":"story_listener".*\n\ndata: \[DONE\]\n\n$/s);
+  const { body } = await visitor.post(PATH, { ...STORY, stream: false });
+  assert.deepEqual([body.model, body.choices[0].finish_reason, body.choices[0].message.tool_calls[0].function.name], ["neuro-san-mock-n-of-2", "tool_calls", "story_listener"]);
   assert.equal(calls.length, 0);
+});
+
+test("the script is guarded and counted like a model", async () => {
+  const visitor = await seated("home-b"), { limits } = sites.sites["home-b"].site.config, { modelPerHour } = limits;
+  refused(await visitor.call("POST", PATH, STORY, { Origin: "https://elsewhere.test" }), 403, /own page/, "home-b");
+  refused(await sites.visitor("home-b").post(PATH, STORY), 401, /Reload/, "home-b");
+  for (const odd of [{ tools: [{ type: "function" }] }, { messages: [{ role: "assistant", content: "", tool_calls: [{ id: "c1" }] }] }]) refused(await visitor.post(PATH, { ...STORY, ...odd }), 400, /cannot be answered/, "home-b");
+  try { limits.modelPerHour = { max: 0, seconds: 3600 }; refused(await visitor.post(PATH, STORY), 429, /hour/, "home-b"); } finally { limits.modelPerHour = modelPerHour; }
 });
 
 test("a browser may ask first", async () => {
