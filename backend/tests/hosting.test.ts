@@ -1,0 +1,53 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import vercel from "../../vercel.json" with { type: "json" };
+import { headersFor } from "../scripts/lib/pages.ts";
+import { DIRECTORY, SITE_IDS } from "../src/platform/directory.ts";
+
+const ONLINE = SITE_IDS.map(id => DIRECTORY.production[id].origin), csp = (path: string) => headersFor(path, "production").filter(([name]) => name === "Content-Security-Policy").map(([, value]) => value);
+const rules = (path: string) => Object.fromEntries(csp(path)[0]!.split("; ").map(rule => { const [name, ...values] = rule.split(" "); return [name!, values]; }));
+const PAGES = ["/", "/door/", "/desk/", "/index.html", "/desk/index.html"], FOLDERS = ["/", "/door/", "/desk/"];
+
+test("every file gets exactly one content policy, whichever folder it is in", () => {
+  for (const folder of FOLDERS) for (const file of ["", "index.html", "page/start-home.js", "runtime/index.js", "runtime/sandbox-worker.js", "bridge/action-bridge.html", "bridge/bridge-actions.js", "agent-manifest.json", ".well-known/nsdeploy.json"]) assert.equal(csp(folder + file).length, 1, folder + file);
+  assert.equal(csp("/api/v1/health").length, 1);
+});
+
+test("a page talks to our eight sites and to the providers a visitor can choose, and to nobody else", () => {
+  for (const page of PAGES) {
+    const { "connect-src": connect, "frame-src": frame, "script-src": script, "frame-ancestors": ancestors } = rules(page);
+    assert.deepEqual(frame, ONLINE, page);
+    assert.deepEqual(connect!.slice(0, 9), ["'self'", ...ONLINE]);
+    assert.ok(connect!.slice(9).every(origin => /^https:\/\/(eu\.)?(api\.(otari\.ai|groq\.com|openai\.com|anthropic\.com)|openrouter\.ai|generativelanguage\.googleapis\.com)$/.test(origin.replace("eu.api", "api"))), connect!.join(" "));
+    assert.deepEqual([script, ancestors], [["'self'"], ["'none'"]]);
+  }
+});
+
+test("another site may open the bridge in a hidden frame, and nothing else", () => {
+  for (const folder of FOLDERS) {
+    assert.ok(!("frame-ancestors" in rules(`${folder}bridge/action-bridge.html`)));
+    assert.deepEqual(rules(`${folder}runtime/sandbox-worker.js`)["connect-src"], ["'none'"]);
+  }
+  for (const path of ["/", "/bridge/action-bridge.html", "/runtime/index.js"]) assert.ok(!headersFor(path, "production").some(([name]) => name === "X-Frame-Options"), path);
+});
+
+test("only the files that describe an agent are open to every site", () => {
+  const open = (path: string) => headersFor(path, "production").some(([name, value]) => name === "Access-Control-Allow-Origin" && value === "*");
+  for (const folder of FOLDERS) for (const file of ["agent-manifest.json", "family_helper.network.json", "links.json", "agent-mcp.json", ".well-known/nsdeploy.json"]) assert.ok(open(folder + file), folder + file);
+  for (const path of ["/", "/index.html", "/samples.json", "/page/home.js", "/bridge/bridge-actions.js", "/api/v1/policy", "/api/v1/desk"]) assert.ok(!open(path), path);
+});
+
+test("every answer says not to guess its type, not to pass its address on, and to stay on https", () => {
+  for (const path of ["/", "/desk/runtime/index.js", "/bridge/action-bridge.html", "/api/v1/health"]) assert.deepEqual(headersFor(path, "production").filter(([name]) => !/^(Content-Security|Access)/.test(name)), [["X-Content-Type-Options", "nosniff"], ["Referrer-Policy", "no-referrer"], ["Strict-Transport-Security", "max-age=63072000; includeSubDomains"]], path);
+});
+
+test("on this computer the same rules name this computer's addresses", () => {
+  const local = headersFor("/", "local").find(([name]) => name === "Content-Security-Policy")![1];
+  for (const id of SITE_IDS) assert.ok(local.includes(DIRECTORY.local[id].origin));
+  assert.ok(!local.includes(".vercel.app"));
+});
+
+test("a folder without its last slash leads to the folder, so that its files are found", () => {
+  assert.deepEqual(vercel.redirects, [{ source: "/:folder(door|desk)", destination: "/:folder/", permanent: false }]);
+  assert.deepEqual(vercel.rewrites, [{ source: "/api/(.*)", destination: { service: "backend" } }, { source: "/(.*)", destination: { service: "frontend" } }]);
+});

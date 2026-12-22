@@ -13,6 +13,6 @@
     "reference": "node backend/scripts/reference.ts",
     "measure": "node backend/scripts/measure.ts",
     "typecheck": "node backend/node_modules/typescript/bin/tsc -p backend",
-    "test": "node --test --test-isolation=none \"backend/src/**/*.test.ts\" \"backend/tests/**/*.test.ts\""
+    "test": "node --test --test-isolation=none \"backend/src/**/*.test.ts\" \"backend/tests/**/*.test.ts\" \"agents/**/*.test.ts\""
   }
 }

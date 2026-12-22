@@ -1,13 +1,101 @@
 /** The runtime marks an answer from a model with this name as scripted, so nobody takes it for a real one. */
 const NAME = "neuro-san-mock-n-of-2";
-const SENTENCE = "This computer has no model key, so a script wrote this sentence.";
+
+type Message = { role: string, content: string | null, tool_calls?: { id: string, function: { name: string } }[], tool_call_id?: string };
+/** What one agent knows when it is its turn: the request, its tools, and what they answered since that request. */
+type Turn = { said: string, tools: string[], answers: { tool: string, text: string, result: any }[] };
+type Reply = string | [tool: string, args?: object][];
+
+/** Words of the two made-up stories, and what to look up for them. */
+const STORIES: [quote: string, phrase: string][] = [
+  ["her skin stays dry when the other children are dripping", "decreased sweating"], ["On warm days she goes red and floppy within minutes", "heat intolerance"],
+  ["Her eyelids have always hung low", "drooping upper eyelid"], ["her hands shake when she reaches for a cup", "tremor"], ["she is awake until two, and again at four", "difficulty sleeping"],
+  ["She walks as if the floor were moving", "unsteady walk"], ["Her voice comes through her nose", "nasal speech"],
+  ["light hurts his eyes", "sensitivity to light"], ["has grown thick and stiff", "thickened skin"], ["it itches so badly", "itching"], ["Sores come up inside his mouth", "mouth sore"],
+  ["still chokes on dry food", "poor swallowing"], ["His knees and wrists ache", "joint pain"], ["he runs a fever", "fever"],
+];
+/** Every registry numbers its rules in the same order. */
+const RULES: [about: RegExp, number: string][] = [[/compan|share/i, "4"], [/research/i, "3"], [/take|back/i, "6"], [/who|read/i, "2"], [/./, "1"]];
+const LETTERS = /letters only/i, REFUSED = "The coordinator did not allow this call.";
+/** Why nothing happened, when nothing did. */
+const trouble = ({ text, result }: Turn["answers"][number]) => result?.ok === true ? undefined : result?.reason ? `Nothing changed: ${result.reason}.` : `Nothing happened. ${text.slice(0, 200)}`;
+
+/** One script for each agent, found by the first words of its instructions. */
+const AGENTS: Record<string, (turn: Turn) => Reply> = {
+  "You are the helper": ({ said, tools, answers }) => {
+    const last = answers.at(-1);
+    if (/story/i.test(said)) return last ? `${last.text} Please tick the ones that are right.` : [["story_listener", { request: said }]];
+    if (/registries fit|companies/i.test(said)) return last ? answers.map(({ text }) => text).join("\n\n") : tools.filter(tool => tool.endsWith("_front")).map(tool => [tool, { request: "Do you share questions with companies?" }]);
+    if (LETTERS.test(said)) return last ? trouble(last) ?? "Your wish is on the page. Keep it with the button there." : [["website_draft_contact_terms", { channel: ["letters"] }]];
+    if (!last) return [["website_show_asks"]];
+    if (trouble(last)) return trouble(last)!;
+    const { ready, asks, ask, envelopes } = last.result, states = (list: { registry: string, state: string }[]) => list.map(({ registry, state }) => `${registry}: ${state}`).join(", ");
+    if (last.tool !== "website_show_asks") return `Done. ${ask}: ${states(envelopes)}.`;
+    if (/back/i.test(said) && asks.length) return [["website_take_back", { ask: asks[0].ask, registries: asks[0].envelopes.map(({ registry }: { registry: string }) => registry) }]];
+    if (/ticked|^ask/i.test(said)) return ready.signs.length < 4 || !ready.registries.length ? "Tick at least four signs and one registry first." : [["website_ask_registries", { registries: ready.registries, signs: ready.signs }]];
+    return asks.length ? asks.map((one: { ask: string, envelopes: { registry: string, state: string }[] }) => `${one.ask}: ${states(one.envelopes)}.`).join("\n") : "You have not asked anything yet.";
+  },
+  "You read a parent's story": ({ answers }) => {
+    const [read, found, marked] = answers;
+    if (!read) return [["website_read_story"]];
+    if (!read.result?.story) return "This child comes from a paper: its signs are on the page already.";
+    const parts = STORIES.filter(([quote]) => read.result.story.includes(quote));
+    if (!found) return [["website_find_signs", { phrases: parts.map(([, phrase]) => phrase) }]];
+    if (!marked) return [["website_draft_signs", { signs: found.result.results.flatMap(({ signs }: { signs: { id: string }[] }, n: number) => signs[0] ? [{ id: signs[0].id, quote: parts[n]![0] }] : []) }]];
+    return trouble(marked) ?? `I marked ${marked.result.kept.length} signs.`;
+  },
+  "You are the front desk": ({ said, answers: [rules] }) => {
+    if (!rules) return [["website_read_policy"]];
+    const section = rules.result?.sections?.find(({ id }: { id: string }) => id.slice(1) === RULES.find(([about]) => about.test(said))![1]);
+    return section ? `${rules.result.registry}, section ${section.id}: ${section.text}` : trouble(rules) ?? "The rules do not say.";
+  },
+  "You are the desk clerk": ({ said, answers }) => {
+    const last = answers.at(-1), pair = said.match(/\bP\d+\b/)?.[0];
+    if (/send/i.test(said)) return 'Only you can send a letter: use the button "Send the letter to both families".';
+    if (/note/i.test(said) && pair) return last ? last.text : [["pair_reader", { request: `Read ${pair} and write a note.` }]];
+    if (!/terms/i.test(said)) return !last ? [["website_read_desk"]] : trouble(last) ?? `${last.result.pairs.map((one: { pair: string, same: number, close: number }) => `${one.pair}: ${one.same} the same, ${one.close} close.`).join(" ") || "No pair waits."} Sealed questions: ${last.result.sealed}.`;
+    if (answers.some(({ text }) => text === REFUSED)) return "You did not allow a call, so nothing was settled.";
+    if (last?.tool !== "website_draft_package") return [["website_draft_package", !last && LETTERS.test(said) ? { prefer: { channel: "letters" } } : {}]];
+    const { settled, none_left, waiting_for = [], package: terms } = last.result ?? {}, tries = answers.filter(({ result }) => result?.waiting_for?.length).length;
+    if (trouble(last)) return trouble(last)!;
+    if (settled) return `Both families accept these terms: ${Object.values(terms).join(", ")}. The button "Send the letter to both families" sends it.`;
+    if (none_left) return `The two families have nothing in common under ${none_left}.`;
+    if (tries > 1) return `This home did not answer: ${waiting_for.join(", ")}.`;
+    return (waiting_for.length ? waiting_for : ["asker", "listed"]).map((side: string): [string, object] => [`courier_${side}`, { request: "Take the current package." }]);
+  },
+  "You read one pair": ({ said, answers: [read, note] }) => {
+    const pair = said.match(/\bP\d+\b/)?.[0] ?? "P1";
+    if (!read) return [["website_read_pair", { pair }]];
+    if (trouble(read)) return trouble(read)!;
+    type Row = { ref: string, asked: string, listed: string, relation: string, seen_in: number };
+    const rows: Row[] = read.result.signs, [rarest] = rows.filter(({ relation }) => relation === "same").sort((a, b) => a.seen_in - b.seen_in), near = rows.find(({ relation }) => relation === "close");
+    if (note) return trouble(note) ?? note.result.kept.map(({ text }: { text: string }) => text).join(" ");
+    return [["website_draft_note", { pair, sentences: [
+      ...rarest ? [{ text: `Both children have this sign: ${rarest.asked}. It was seen in ${rarest.seen_in} of ${read.result.seen_out_of} published children.`, refs: [rarest.ref] }] : [],
+      ...near ? [{ text: `These two are only close: ${near.asked}, and ${near.listed}.`, refs: [near.ref] }] : [],
+    ] }]];
+  },
+  "You are the courier": ({ tools, answers: [reply] }) => !reply ? [[tools[0]!, { request: "Does this package suit your family?" }]] : reply.text.startsWith("The user declined") ? REFUSED : /^(Skipped|Error|$)/.test(reply.text) ? "The home did not answer." : "The home answered.",
+  "You keep the door": ({ answers: [checked] }) => !checked ? [["website_check_proposal"]] : trouble(checked) ? "This door has no answer to give." : checked.result.all_ok ? "All of it suits the family." : "Not all of it suits the family.",
+};
+
+/** An action answers with a result, another agent with a text, and a tool that failed with plain words. */
+const parsed = (content: string) => { try { const { text = content, result = null } = JSON.parse(content); return { text, result }; } catch { return { text: content, result: null }; } };
+/** Reads a conversation the way an agent would, and answers from its script. */
+export const play = (messages: Message[], tools: string[]): Reply => {
+  const from = messages.findLastIndex(({ role }) => role === "user"), since = messages.slice(from + 1), calls = new Map(since.flatMap(({ tool_calls }) => tool_calls ?? []).map(({ id, function: { name } }) => [id, name]));
+  const script = Object.entries(AGENTS).find(([first]) => messages[0]?.content?.startsWith(first))?.[1];
+  const answers = since.filter(({ role }) => role === "tool").map(({ tool_call_id, content }) => ({ tool: calls.get(tool_call_id!) ?? "", ...parsed(content ?? "") }));
+  return script?.({ said: messages[from]?.content ?? "", tools, answers }) ?? "This computer has no model key, so a script wrote this sentence.";
+};
 
 /** Answers in the OpenAI format from fixed rules, so the page can be tried without a key. */
 export const scriptedModel = async (request: Request): Promise<Response> => {
   if (request.method !== "POST" || !new URL(request.url).pathname.endsWith("/chat/completions")) return new Response("not found", { status: 404 });
-  const { stream } = await request.json() as { stream?: boolean };
-  const message = { role: "assistant", content: SENTENCE };
-  if (!stream) return Response.json({ model: NAME, choices: [{ index: 0, message, finish_reason: "stop" }] });
+  const { messages, tools = [], stream } = await request.json() as { messages: Message[], tools?: { function: { name: string } }[], stream?: boolean }, reply = play(messages, tools.map(tool => tool.function.name)), said = typeof reply === "string";
+  const message = said ? { role: "assistant", content: reply } : { role: "assistant", content: "", tool_calls: reply.map(([name, args = {}], index) => ({ index, id: `call-${crypto.randomUUID()}`, type: "function", function: { name, arguments: JSON.stringify(args) } })) };
+  const finish_reason = said ? "stop" : "tool_calls";
+  if (!stream) return Response.json({ model: NAME, choices: [{ index: 0, message, finish_reason }] });
   const line = (choice: object) => `data: ${JSON.stringify({ model: NAME, choices: [{ index: 0, ...choice }] })}\n\n`;
-  return new Response(`${line({ delta: message })}${line({ delta: {}, finish_reason: "stop" })}data: [DONE]\n\n`, { headers: { "Content-Type": "text/event-stream" } });
+  return new Response(`${line({ delta: message })}${line({ delta: {}, finish_reason })}data: [DONE]\n\n`, { headers: { "Content-Type": "text/event-stream" } });
 };
