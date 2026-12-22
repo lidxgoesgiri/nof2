@@ -21,6 +21,7 @@
     "e2e": "npm test --prefix e2e",
     "conformance": "node e2e/conformance.ts",
     "leak": "node --env-file-if-exists=.env tools/leak-check/leak-check.mjs backend/scripts/leak.ts",
+    "leak:online": "node tools/leak-check/leak-check.mjs backend/scripts/leak-online.ts",
     "review:pass": "node backend/scripts/review.ts pass",
     "review:results": "node backend/scripts/review.ts results",
     "keys": "node backend/scripts/keys.ts",
