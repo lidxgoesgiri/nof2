@@ -1,10 +1,11 @@
 import { randomBytes } from "node:crypto";
 import { createApp } from "../src/app.ts";
 import { loadConfig, type Config } from "../src/platform/config.ts";
-import { DIRECTORY, isSiteId, type SiteId } from "../src/platform/directory.ts";
+import { DIRECTORY, isRegistryId, isSiteId, type SiteId } from "../src/platform/directory.ts";
 import { createSite, type Site } from "../src/platform/site.ts";
 import { signedHeaders } from "../src/platform/signature.ts";
 import { migrate } from "../scripts/lib/migrate.ts";
+import { seedChildren } from "../scripts/lib/seed.ts";
 import pg from "pg";
 
 const DATABASE = process.env.TEST_DATABASE_URL ?? "postgres://postgres:postgres@127.0.0.1:55432/postgres";
@@ -25,7 +26,7 @@ const read = async (response: Response): Promise<Answer> => {
 };
 
 /**
- * Runs the given sites in this process, each with its own empty tables in a real Postgres.
+ * Runs the given sites in this process, each with its own tables in a real Postgres, as after `npm run reset`.
  * Requests between sites are signed and checked as they are online; only the wires are missing.
  */
 export const startSites = async <Id extends SiteId>(ids: readonly Id[], change: (id: Id) => Partial<Config> = () => ({})) => {
@@ -52,6 +53,7 @@ export const startSites = async <Id extends SiteId>(ids: readonly Id[], change: 
     const config: Config = { ...loadConfig({ SITE_ID: id, DATABASE_URL: DATABASE, LLM_API_KEY: "local" }), fetch: network, log: line => { log.push(line); }, ...change(id) };
     const site = createSite(config, poolFor(schema));
     await migrate(site.db, site.kind);
+    if (isRegistryId(id)) await seedChildren(site.db, id);
     sites[id] = { site, app: createApp(site) };
   }));
 

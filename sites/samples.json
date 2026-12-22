@@ -1,0 +1,128 @@
+{
+  "f1": {
+    "home": "home-a",
+    "can_ask": true,
+    "listed_at": null,
+    "arrives_later": false,
+    "source": "fictional",
+    "pmid": null,
+    "label": "Made-up girl, five years old",
+    "story": "She is five. On warm days she goes red and floppy within minutes, and her skin stays dry when the other children are dripping. Her eyelids have always hung low, so she tips her head back to look at you. Since last winter her hands shake when she reaches for a cup. She walks as if the floor were moving and holds on to the wall. Her voice comes through her nose; strangers ask her to repeat herself. Nights are the worst: she is awake until two, and again at four. We have seen eleven doctors. Each one had a word for one thing, and nobody had a word for all of it.",
+    "signs": ["HP:0000966", "HP:0002046", "HP:0000508", "HP:0001337", "HP:0002360", "HP:0002317", "HP:0001611"],
+    "also_ok": ["HP:0000970", "HP:0002378", "HP:0100785", "HP:0002066", "HP:0001288", "HP:0001608"],
+    "family": { "first_name": "Nora", "country": "Ireland" },
+    "contact_terms": {
+      "language": ["en", "interpreter"],
+      "channel": ["letters", "voice"],
+      "companion": ["coordinator_on_call", "coordinator_present"],
+      "first_share": ["shared_signs", "first_names"],
+      "photos": ["never"],
+      "pace": ["no_deadline", "within_a_month"]
+    }
+  },
+  "f2": {
+    "home": "home-a",
+    "can_ask": true,
+    "listed_at": null,
+    "arrives_later": false,
+    "source": "fictional",
+    "pmid": null,
+    "label": "Made-up boy, nine years old",
+    "story": "He is nine. He wears sunglasses indoors because light hurts his eyes. The skin on his arms and back has grown thick and stiff, like a jacket that is too small, and it itches so badly that he scratches in his sleep. Sores come up inside his mouth. He chews for a long time and still chokes on dry food. His knees and wrists ache most mornings. Every few weeks he runs a fever for no reason anyone can find.",
+    "signs": ["HP:0000155", "HP:0002015", "HP:0000613", "HP:0000989", "HP:0002829", "HP:0001945", "HP:0001072"],
+    "also_ok": ["HP:0012531", "HP:0001954"],
+    "family": { "first_name": "Julien", "country": "Belgium" },
+    "contact_terms": {
+      "language": ["fr", "en"],
+      "channel": ["letters"],
+      "companion": ["coordinator_on_call", "coordinator_present"],
+      "first_share": ["shared_signs", "first_names"],
+      "photos": ["never", "after_first_contact"],
+      "pace": ["no_deadline"]
+    }
+  },
+  "p1": {
+    "home": "home-a",
+    "can_ask": true,
+    "listed_at": null,
+    "arrives_later": false,
+    "source": "published",
+    "pmid": "24613577",
+    "label": "A child from a paper, PMID 24613577",
+    "story": null,
+    "signs": ["HP:0004482", "HP:0011003", "HP:0000520", "HP:0000490", "HP:0001511", "HP:0001166", "HP:0003758", "HP:0005328", "HP:0002616"],
+    "also_ok": [],
+    "family": null,
+    "contact_terms": null
+  },
+  "p2": {
+    "home": "home-a",
+    "can_ask": true,
+    "listed_at": null,
+    "arrives_later": false,
+    "source": "published",
+    "pmid": "19949040",
+    "label": "A child from a paper, PMID 19949040",
+    "story": null,
+    "signs": ["HP:0003547", "HP:0003388", "HP:0000602", "HP:0000508", "HP:0030319", "HP:0002515"],
+    "also_ok": [],
+    "family": null,
+    "contact_terms": null
+  },
+  "p3": {
+    "home": "home-a",
+    "can_ask": true,
+    "listed_at": null,
+    "arrives_later": false,
+    "source": "published",
+    "pmid": "31569402",
+    "label": "A child from a paper, PMID 31569402",
+    "story": null,
+    "signs": ["HP:0000767", "HP:0001382", "HP:0001763", "HP:0000272", "HP:0000448", "HP:0000218", "HP:0000347", "HP:0000268"],
+    "also_ok": [],
+    "family": null,
+    "contact_terms": null
+  },
+  "b1": {
+    "home": "home-b",
+    "can_ask": false,
+    "listed_at": "reg-4",
+    "arrives_later": false,
+    "source": "fictional",
+    "pmid": null,
+    "label": "Made-up child, six years old",
+    "story": null,
+    "signs": ["HP:0000966", "HP:0002046", "HP:0000508", "HP:0002378", "HP:0002360", "HP:0002317", "HP:0001611", "HP:0000750", "HP:0001382"],
+    "also_ok": [],
+    "family": { "first_name": "Lucía", "country": "Chile" },
+    "contact_terms": {
+      "language": ["interpreter", "es"],
+      "channel": ["voice", "letters"],
+      "companion": ["coordinator_present"],
+      "first_share": ["shared_signs"],
+      "photos": ["after_first_contact", "never"],
+      "pace": ["within_a_month"]
+    }
+  },
+  "b2": {
+    "home": "home-b",
+    "can_ask": false,
+    "listed_at": "reg-5",
+    "arrives_later": true,
+    "source": "fictional",
+    "pmid": null,
+    "label": "Made-up child, eight years old",
+    "story": null,
+    "signs": ["HP:0000155", "HP:0002015", "HP:0000613", "HP:0000989", "HP:0002829", "HP:0001954", "HP:0001072", "HP:0008404"],
+    "also_ok": [],
+    "family": { "first_name": "Dewi", "country": "Indonesia" },
+    "contact_terms": {
+      "language": ["fr", "id"],
+      "channel": ["letters", "voice"],
+      "companion": ["coordinator_on_call"],
+      "first_share": ["first_names", "shared_signs"],
+      "photos": ["never"],
+      "pace": ["no_deadline", "within_a_month"]
+    }
+  }
+}

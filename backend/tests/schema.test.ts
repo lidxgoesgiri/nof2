@@ -117,6 +117,7 @@ test("a contact needs a closer look, two made-up families, and happens once per 
 test("deleting a world leaves nothing of it behind, except the doors that still have to be closed", async () => {
   await accepts(registry, "INSERT INTO door_closings (door_id, home_id) SELECT asker_door_id, 'home-a' FROM contacts");
   await refuses(CHECK, registry, "INSERT INTO door_closings (door_id, home_id) VALUES ($1, 'reg-1')", [id()]);
+  const childrenBefore = Number((await registry.query("SELECT count(*) AS n FROM children")).rows[0].n);
   await accepts(registry, "DELETE FROM questions WHERE id = $1", [made]);
   assert.equal((await accepts(registry, "SELECT 1 FROM contacts")).rowCount, 0);
   for (const db of [home, registry]) await db.query("DELETE FROM worlds");
@@ -124,7 +125,7 @@ test("deleting a world leaves nothing of it behind, except the doors that still 
   assert.equal(await count(home, ["asks", "envelopes", "doors", "door_checks", "letters", "contact_terms", "seats"]), 0);
   assert.equal(await count(registry, ["questions", "verdicts", "contacts", "arrivals", "seats"]), 0);
   assert.equal(await count(registry, ["door_closings"]), 1);
-  assert.equal(await count(registry, ["children"]), 2);
+  assert.equal(await count(registry, ["children"]), childrenBefore);
 });
 
 test("every reference to another table can be followed quickly", async () => {
