@@ -1,0 +1,116 @@
+{
+  "sites": {
+    "home-a": {
+      "kind": "home",
+      "slug": "home-a",
+      "name": "First family home"
+    },
+    "home-b": {
+      "kind": "home",
+      "slug": "home-b",
+      "name": "Second family home"
+    },
+    "reg-1": {
+      "kind": "registry",
+      "slug": "aster",
+      "name": "Aster"
+    },
+    "reg-2": {
+      "kind": "registry",
+      "slug": "birch",
+      "name": "Birch"
+    },
+    "reg-3": {
+      "kind": "registry",
+      "slug": "cedar",
+      "name": "Cedar"
+    },
+    "reg-4": {
+      "kind": "registry",
+      "slug": "dahlia",
+      "name": "Dahlia"
+    },
+    "reg-5": {
+      "kind": "registry",
+      "slug": "elm",
+      "name": "Elm"
+    },
+    "reg-6": {
+      "kind": "registry",
+      "slug": "fern",
+      "name": "Fern"
+    }
+  },
+  "local": {
+    "home-a": {
+      "origin": "http://localhost:4101",
+      "public_key": "2lLlrwtmePFNgIfgiF0GXCcWHfiAiFbsvfYrpavCx5U"
+    },
+    "home-b": {
+      "origin": "http://localhost:4102",
+      "public_key": "TO4Y1q8Hgiv2UQNUjQhCQCN40S5vpPJjETfw4bDXOvc"
+    },
+    "reg-1": {
+      "origin": "http://localhost:4103",
+      "public_key": "7MLYdg_ez1e3zPbcWSiaaSYphT1BqEExP7O3sMpEiAc"
+    },
+    "reg-2": {
+      "origin": "http://localhost:4104",
+      "public_key": "VIkpPwRDW0bsPyVSVmSzouAbRGgCG2E9V9RAItPxqxM"
+    },
+    "reg-3": {
+      "origin": "http://localhost:4105",
+      "public_key": "FxC_JlnNXnRKKi_pD2sdmimuP_8gxCnD61TsNaRRBuk"
+    },
+    "reg-4": {
+      "origin": "http://localhost:4106",
+      "public_key": "N7inITW5V5Gq09j_DcvyFVBhE2IlbAPdytD0UXDW2EI"
+    },
+    "reg-5": {
+      "origin": "http://localhost:4107",
+      "public_key": "QhCVuo7VU6YeID-A10jUS3S-mUOA2zdJtuODetQ-DPg"
+    },
+    "reg-6": {
+      "origin": "http://localhost:4108",
+      "public_key": "taQL_rLrTHtZL4AiqMN124H0CIXQAAoFvFYPEejJbXI"
+    }
+  },
+  "production": {
+    "home-a": {
+      "origin": "https://nof2.vercel.app",
+      "public_key": ""
+    },
+    "home-b": {
+      "origin": "https://nof2-home-b.vercel.app",
+      "public_key": ""
+    },
+    "reg-1": {
+      "origin": "https://nof2-aster.vercel.app",
+      "public_key": ""
+    },
+    "reg-2": {
+      "origin": "https://nof2-birch.vercel.app",
+      "public_key": ""
+    },
+    "reg-3": {
+      "origin": "https://nof2-cedar.vercel.app",
+      "public_key": ""
+    },
+    "reg-4": {
+      "origin": "https://nof2-dahlia.vercel.app",
+      "public_key": ""
+    },
+    "reg-5": {
+      "origin": "https://nof2-elm.vercel.app",
+      "public_key": ""
+    },
+    "reg-6": {
+      "origin": "https://nof2-fern.vercel.app",
+      "public_key": ""
+    }
+  },
+  "site_pays": {
+    "local": false,
+    "production": false
+  }
+}

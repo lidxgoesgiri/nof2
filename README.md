@@ -2,7 +2,7 @@
 
 **Helps parents of a child without a diagnosis ask many patient registries at once: is there another child like mine?**
 
-> Status: in development. Nothing here runs yet.
+> Status: in development. The eight servers start and give visitors a private, temporary seat. Asking registries does not work yet.
 
 ## The name
 
@@ -17,5 +17,17 @@ Geneticists call a condition seen in only one patient an ["N of 1"](https://pmc.
 
 - It does not diagnose.
 - It uses no private patient data. The sample registries are built from published case reports. The families in the demo stories are fictional and labelled as such.
+
+## Run it
+
+One code base runs as eight separate sites: two family homes and six sample registries. Each has its own address, database and keys. You need Node 24 and Docker.
+
+```sh
+npm run setup   # installs, starts a local Postgres, creates eight empty databases
+npm run dev     # http://localhost:4101 to http://localhost:4108
+npm test
+```
+
+Licensed under [Apache-2.0](LICENSE).
 
 Built for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/).
