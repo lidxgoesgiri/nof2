@@ -1,11 +1,12 @@
 import directory from "../../../sites/directory.json" with { type: "json" };
 
 export const HOME_IDS = ["home-a", "home-b"] as const;
-export const REGISTRY_IDS = ["reg-1", "reg-2", "reg-3", "reg-4", "reg-5", "reg-6"] as const;
-export const SITE_IDS = [...HOME_IDS, ...REGISTRY_IDS] as const;
+export type SiteId = keyof typeof directory.sites;
 export type HomeId = (typeof HOME_IDS)[number];
-export type RegistryId = (typeof REGISTRY_IDS)[number];
-export type SiteId = HomeId | RegistryId;
+export type RegistryId = Exclude<SiteId, HomeId>;
+/** Every registry in sites/directory.json. tools/registry-kit adds one. */
+export const REGISTRY_IDS = (Object.keys(directory.sites) as SiteId[]).filter((id): id is RegistryId => directory.sites[id].kind === "registry");
+export const SITE_IDS: readonly SiteId[] = [...HOME_IDS, ...REGISTRY_IDS];
 export type Environment = "local" | "production";
 
 type Entry = { origin: string; public_key: string };

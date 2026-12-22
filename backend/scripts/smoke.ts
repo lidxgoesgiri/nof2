@@ -15,7 +15,7 @@ const sitePays = DIRECTORY.site_pays[ENVIRONMENT], ask = `/api/v1/asks/${randomU
 const answers = async () => new Set((await family("GET", `${ask}/seen`)).seen.map(({ answer }: { answer: string }) => answer));
 const states = async () => new Set((await family("GET", "/api/v1/asks")).asks[0].envelopes.map(({ state }: { state: string }) => state));
 
-await step("eight sites run, each with its own database, all from the same commit", async () => {
+await step(`${SITE_IDS.length} sites run, each with its own database, all from the same commit`, async () => {
   const commits = await Promise.all(SITE_IDS.map(async id => {
     const { site_id, database, children, site_pays, commit } = await browser(id)("GET", "/api/v1/health?deep=1");
     assert.deepEqual({ site_id, database, site_pays }, { site_id: id, database: "ok", site_pays: sitePays }, "the right site, its database, and who pays for the model as sites/directory.json says");
@@ -25,7 +25,7 @@ await step("eight sites run, each with its own database, all from the same commi
   assert.equal(new Set(commits).size, 1, `one commit everywhere, not ${commits.join(", ")}`);
   return commits[0];
 });
-await step("a family asks six registries, and each of them holds the question", async () => {
+await step("a family asks every registry, and each of them holds the question", async () => {
   await family("POST", "/api/v1/seats", {});
   const { registries } = await family("GET", "/api/v1/registries");
   await family("PUT", ask, { sample_id: "f1", signs: samples.f1.signs, registries: registries.map(({ id, policy }: { id: string; policy: { version: string } }) => ({ id, policy_version: policy.version })) });

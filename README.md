@@ -74,6 +74,11 @@ npm run dev      # http://localhost:4101 to http://localhost:4108
 | `npm run leak` | Whether an answer gives away that there is a match. [How it works](tools/leak-check/README.md), [last run](evidence/leak.json) |
 | `npm run measure` | How often the matching rule is right. [The numbers](evidence/matching.md) |
 
+## Two tools to take along
+
+- [`leak-check`](tools/leak-check/README.md) finds out whether a web service gives a hidden fact away by the words, headers or timing of its answers. It is one file without packages, for any site of your own.
+- [`registry-kit`](tools/registry-kit/README.md) turns a spreadsheet of published children into one more sample registry on your computer, with a site, rules, a desk and agents of its own.
+
 ## What is real and what is made up
 
 | Part | Status |

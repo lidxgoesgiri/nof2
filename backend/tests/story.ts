@@ -5,7 +5,7 @@ import type { RegistryId } from "../src/platform/directory.ts";
 import type { Sites } from "./harness.ts";
 
 /** A family at home A asks one registry through its own page, and a coordinator arrives there from that page. */
-export const askedBy = async (sites: Sites<any>, sample_id: "f1" | "f2" | "p1", to: RegistryId) => {
+export const askedBy = async (sites: Sites<any>, sample_id: "f1" | "f2" | "p1" | "p2", to: RegistryId) => {
   const family = sites.visitor("home-a"), desk = sites.visitor(to), ask = randomUUID();
   await family.post("/seats");
   const { policy } = (await family.get("/registries")).body.registries.find(({ id }: { id: string }) => id === to);

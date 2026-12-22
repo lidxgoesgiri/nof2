@@ -25,7 +25,7 @@ export const registryRoutes = (site: Site) => {
   };
 
   return router().openapi(createRoute({
-    method: "get", path: "/registries", tags: ["Homes"], summary: "The six registries and what each does with a question",
+    method: "get", path: "/registries", tags: ["Homes"], summary: "The registries and what each does with a question",
     middleware: seated(site, "askReads"), request: { query: z.strictObject({ fresh: z.literal("1").optional() }) },
     responses: { 200: answer(z.object({ registries: z.array(RegistryShape) }), "A registry that did not answer has no policy and can't be chosen"), ...refusals("no-seat", "rate-limited") },
   }), async c => {

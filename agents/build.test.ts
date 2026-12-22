@@ -23,7 +23,7 @@ const files = (dir: string): string[] => readdirSync(dir, { recursive: true, wit
 
 test("every site publishes two folders, each with one network that has a name of its own", () => {
   const names = FOLDERS.map(([id, folder]) => { const { networks } = json(id, folder, "agent-manifest.json"); assert.equal(networks.length, 1); return networks[0].name; });
-  assert.deepEqual([...new Set(names)].sort(), ["aster_front", "birch_front", "cedar_front", "coordinator_desk", "dahlia_front", "elm_front", "family_door", "family_helper", "fern_front"]);
+  assert.deepEqual([...new Set(names)].sort(), [...REGISTRY_IDS.map(id => `${DIRECTORY.sites[id].slug}_front`), "coordinator_desk", "family_door", "family_helper"].sort());
   for (const [id, folder] of FOLDERS) for (const file of ["index.html", "links.json", "agent-mcp.json", ".well-known/nsdeploy.json", "bridge/action-bridge.html", "runtime/index.js", "site-actions.js"]) assert.ok(existsSync(at(id, folder, file)), `${id}/${folder}/${file}`);
 });
 
