@@ -31,13 +31,20 @@ const WHY = {
 /** @param {{ reason?: string, title?: string } | string | null} answer */
 export const why = answer => { const { reason, title } = typeof answer === "string" ? { reason: answer, title: undefined } : answer ?? {}; return title ?? WHY[reason ?? ""] ?? "Something went wrong. Try again."; };
 
-let running = false;
-/** A button that does one thing at a time: a second press waits for nothing and does nothing. @param {string} id @param {string} text @param {() => Promise<any>} run Returns what to say, or an answer that says no. */
+/** The step that runs now. @type {{ id: string, over: Promise<any> } | null} */
+let running = null;
+/**
+ * A button that does one thing at a time: a second press on it does nothing. A press on another one waits for its turn,
+ * because the page can show the next button before the last step is over.
+ * @param {string} id @param {string} text @param {() => Promise<any>} run Returns what to say, or an answer that says no.
+ */
 export const button = (id, text, run, props = {}) => el("button", {
   id, type: "button", ...props, onclick: async () => {
-    if (running) return;
-    running = true;
-    try { const said = await run(); if (said) tell(typeof said === "string" ? said : said.ok ? "Done." : why(said)); } finally { running = false; }
+    if (running?.id === id) return;
+    if (running) { await running.over; document.getElementById(id)?.click(); return; }
+    const { promise: over, resolve: end } = Promise.withResolvers();
+    running = { id, over };
+    try { const said = await run(); if (said) tell(typeof said === "string" ? said : said.ok ? "Done." : why(said)); } finally { running = null; end(undefined); }
   },
 }, text);
 
