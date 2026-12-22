@@ -1,0 +1,86 @@
+# How it works
+
+One code base runs as eight sites: two family homes and six sample patient registries. Each site has its own address, database, signing key and agents. It knows about another site only what that site sends.
+
+| Site | What it holds |
+|---|---|
+| Family home | The parent's requests, the copy each registry got, the family's wishes for a first contact, and its letters |
+| Registry | Its own list of children, the questions it received, and what its coordinator decided |
+
+`SITE_ID` decides which of the eight a copy of the code is. [`sites/directory.json`](../sites/directory.json) holds the address and the public key of each one. The agents of each site are described in [`agents/README.md`](../agents/README.md).
+
+## What happens to a question
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor P as Parent
+    participant A as Asking family's home
+    participant R as Each chosen registry
+    actor C as Coordinator
+    participant B as Listed family's home
+    P->>A: ticks 4 to 12 signs and the registries to ask
+    A->>R: the signs, signed, under a random number per registry
+    R-->>A: "received", the same answer for every question it keeps
+    C->>R: opens the desk
+    Note over R: only now is the question compared with the list
+    C->>R: reads the pair and decides to look closer
+    R->>A: opens a door, with a key of its own
+    R->>B: opens another door, with another key
+    C->>A: "do these six terms suit you?"
+    C->>B: "do these six terms suit you?"
+    Note over A,B: each home answers for its family, from wishes the other never sees
+    C->>R: sends the letter
+    R->>A: letter held, then opened
+    R->>B: letter held, then opened
+```
+
+1. **The story becomes signs.** An agent on the parent's page looks for signs among the 4,898 terms of the Human Phenotype Ontology that have an everyday name. The list ships with the page, so this search calls no server. The agent has to quote the words behind each sign, and code drops a quote that is not in the story ([`family-helper.js`](../agents/actions/family-helper.js)). The parent ticks the signs that are right.
+2. **The parent asks.** One approval sends the ticked signs to the ticked registries. The story is not part of it. The home writes the request down before anything leaves. A copy without an answer is sent again under the same number, so a registry never holds it twice ([`asks.ts`](../backend/src/home/asks.ts)).
+3. **The registry keeps it sealed.** It refuses only what it can see in the question itself: too few signs, or rules that have changed since the parent read them. Otherwise it answers "received". [Why that answer gives nothing away](privacy.md#why-received-tells-nothing).
+4. **A coordinator opens the desk.** The registry compares its questions with its list at that moment ([`pairs.ts`](../backend/src/registry/pairs.ts)). The desk shows the pairs that pass the rule and a count of the questions that stay sealed. A child who joins the list later is compared with the old questions at the next look.
+5. **The coordinator decides.** They see the signs of both children side by side, how many of the 350 published children have each shared sign, and how often this rule is wrong. The verdict is "look closer", "not related" or "cannot tell". No agent has a tool for it.
+6. **Two homes are asked about terms.** The registry opens one door at each home. A courier agent for each door carries the same package there: language, channel, who is present, what is shared first, photos, and pace. The agent behind the door says which terms suit its family and what the family would rather have. Fixed rules work out the next package ([`package.js`](../agents/page/package.js)). A home answers at most six different packages, so nobody can go on asking until every wish is known.
+7. **One letter opens in two homes.** Both homes first hold the letter. Then the asking family's opens, then the other one ([`doors.ts`](../backend/src/registry/doors.ts)). A home refuses a letter under terms its family does not accept, or one that says more than was agreed.
+
+Until the letter opens, the parent can take the question back. Every registry deletes it, and doors that were opened for it close.
+
+## The matching rule
+
+In the ontology, every sign belongs to wider groups. "Heat intolerance" belongs to "Abnormality of temperature regulation", for example. A group that few of the 350 published children fall into weighs more than a common one.
+
+Two children are as close as the rarest groups their signs share, averaged over all signs and in both directions. A registry shows a pair only when both of these hold:
+
+- The child is the closest one in that registry's list.
+- At most one of 347 reference questions, all about other diseases, comes as close to that child.
+
+The rule is plain code without a model ([`match.ts`](../backend/src/reference/match.ts)), so the same question gets the same result every time. `npm run measure` counts [how often it is right](../evidence/matching.md).
+
+## Who may ask a server something
+
+| Caller | Proves itself with | Reaches |
+|---|---|---|
+| A visitor's browser | A cookie for one site, one visit and one role | Only the rows of that visit |
+| A home | A signature over the method, address, time, both sites and body | Only the questions it sent itself |
+| A registry | The same kind of signature | Only the doors it opened itself |
+| A courier | The key to one door | One family's answer to a package of terms |
+| The nightly round | A secret of that site | Clean-up; it answers in numbers only |
+
+Someone else's number gets the same "not found" as a number that does not exist. The routes and their answers are in [`contract/`](../contract), written from the code.
+
+A visit is a private copy of the demo that lasts 72 hours. Going from one site to the next takes a link that works once, within five minutes, and only between the sites on the way of the demo ([`passes.ts`](../backend/src/platform/passes.ts)).
+
+## When something breaks
+
+| What happens | What the visitor sees | What the code does |
+|---|---|---|
+| A registry does not answer | "waiting" for that registry; the others go on | The same copy is sent again when the page looks, and once a night |
+| A letter stops halfway | "sending" at the desk; both homes show nothing, or the asking home shows its letter | The desk and the nightly round finish it. Until then nobody can send another one |
+| The parent takes the question back at that moment | The question is gone | Both doors close and keep no letter |
+| The model is missing or over its budget | A sentence that says so | Every step also has a button |
+
+Each row has tests: [`asks.test.ts`](../backend/tests/asks.test.ts), [`interruptions.test.ts`](../backend/tests/interruptions.test.ts) and [`buttons.spec.ts`](../e2e/buttons.spec.ts).
+
+## One site online
+
+[`vercel.json`](../vercel.json) describes one project with two services: the public folders and the API. `npm run keys` makes the secrets of each site and writes only the public keys into the repository. `npm run release` builds all eight sites from the newest commit, updates their databases, uploads them, and walks one visit through them. Nothing is online yet.

@@ -1,0 +1,44 @@
+# Limits
+
+What N of 2 does not do, and what has not been shown yet.
+
+## It finds candidates, not diagnoses
+
+Two children with the same signs can have different diseases, and children with one disease can look different. A diagnosis needs doctors and usually a shared gene. A letter from N of 2 says which signs two children share, and nothing about a cause.
+
+## The matching misses more than it finds
+
+- **About two of three true pairs are missed** on the first question. The page therefore never says that nobody matches. A sealed question is compared again whenever a child joins a list.
+- **Most pairs that a coordinator sees are wrong.** If 15% of askers have a match in one of the lists, that is about 22 wrong pairs for each right one. The 15% is an assumption. The desk tells the coordinator both numbers.
+
+Both numbers come from published case reports, asked with at most eight everyday signs ([how they were measured](../evidence/matching.md)). Real families may describe their children in other ways.
+
+The list of signs is in English. An agent may be able to read a story in another language and look for the English words, but nobody has tried that yet. Without a model, a visitor ticks the signs in English.
+
+## One team made all eight sites
+
+The sites have separate addresses, databases and keys, and they treat each other as strangers. The same people wrote all of them, though, and they are meant to run with one hosting provider. Six real registries would bring their own staff, rules and doubts. No coordinator, genetic counsellor or parent outside the team has tried it yet.
+
+## Registries that work together can link a question
+
+Each registry gets a question under another random number. In this demo they also get the number of the visit, so that you can walk from one site to the next. Even without it, two registries could recognise a question by its exact list of signs. A family that does not want this has to choose its registries accordingly.
+
+## A family that runs its own server can see a little more
+
+No page tells a family that a registry has opened a door to it. A family that runs its home on its own server could read that from the database. It would know that a coordinator is looking closer, but not at whom.
+
+## Changing seats is part of the demo
+
+You can walk from the parent's page to a coordinator's desk and on to the other family, without an account. That is how one visitor can see all sides. In real use, coordinators would sign in to their own registry, and no link would lead there from a family's page. Whoever gets your link within five minutes sits down in your visit; there is nothing private in it.
+
+## Agents can change the page without asking
+
+An agent can mark signs in the story, fill in wishes for a first contact, or draft a note. Those stay on the page until the person presses a button. Nothing goes to a registry or to another family without a yes.
+
+## Time was only measured on one computer
+
+The [leak check](../tools/leak-check/README.md) compares answer times over HTTP on one computer. Over the internet they mix with the network. Nobody has measured them online yet.
+
+## Before a real family could use it
+
+At least this is missing: sign-in for coordinators, a review by an ethics board, consent that fits the law of each country for a child's health data, an independent security audit, and registries that agree to run it.

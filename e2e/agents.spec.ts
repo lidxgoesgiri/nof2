@@ -100,7 +100,16 @@ test("a home the coordinator does not want to call is left alone, and nothing is
   await expect(page.getByRole("button", { name: "Send the letter to both families" })).toHaveCount(0);
 });
 
+/** The secret half of the keys to both doors, as the desk hands them to its page while a talk is open. */
+const doorKeys = (page: Page): Promise<string[]> => page.evaluate(async () => {
+  const read = async (path: string) => (await fetch(`/api/v1/desk${path}`)).json(), { pairs } = await read("");
+  const { asker, listed } = await read(`/contacts/${pairs.find((pair: { contact: object | null }) => pair.contact).contact.id}`);
+  return [asker, listed].map(({ door }) => door.split(".")[1]);
+});
+
 test("the desk clerk settles the terms with both homes, and the coordinator sends the letter", async ({ page }) => {
+  const asked: string[] = [];
+  page.on("request", request => { if (request.url().endsWith("/chat/completions")) asked.push(request.postData() ?? ""); });
   await atTheDesk(page);
   await say(page, "What needs my eyes today?");
   await expect(answer(page)).toContainText("P1: 6 the same, 1 close.");
@@ -116,6 +125,11 @@ test("the desk clerk settles the terms with both homes, and the coordinator send
   for (const home of ["The asking family's home", "The listed family's home"]) await answerCard(page, home, "Always allow");
   await expect(answer(page)).toContainText("Both families accept these terms: interpreter, letters, coordinator_present, shared_signs, never, within_a_month.");
   await expect(page.getByRole("table", { name: "Round 2" })).toBeVisible();
+  // The keys went to both doors twice, but no model was ever told one.
+  const keys = await doorKeys(page);
+  expect(keys.map(key => key.length)).toEqual([43, 43]);
+  expect(asked.length).toBeGreaterThan(15);
+  expect(asked.filter(text => keys.some(key => text.includes(key)))).toHaveLength(0);
   await page.getByRole("button", { name: "Send the letter to both families" }).click();
   await expect(page.getByText("The letter is with both families.")).toBeVisible();
 });
