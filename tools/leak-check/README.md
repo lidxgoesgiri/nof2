@@ -36,7 +36,7 @@ It ends with exit code 1 when it finds a leak. Point it only at a site that is y
 
 - `round` is called again for a second measurement, so it must prepare requests that can still be sent.
 - An answer may bring its own `ms`. Otherwise the time from the request to the end of the answer counts.
-- A check with `control: true` has a leak built in, and fails when that leak is not found. Without one, "nothing found" can also mean that the measurement is too coarse.
+- A check with `control: true` has a leak built in, and fails when that leak is not found. Without one, "nothing found" can also mean that the measurement is too coarse. A busy computer hides small differences; more requests bring them back.
 
 ## What it found here
 

@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
+import { execFile } from "node:child_process";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 import { leakCheck, rankTest } from "./leak-check.mjs";
 
 const near = (found: number, wanted: number) => assert.ok(Math.abs(found - wanted) < 0.0005, `${found} is not ${wanted}`);
@@ -63,4 +68,14 @@ test("without a time of its own, an answer is timed from the request to the answ
   const report = await leakCheck({ name: "clock", round: async () => ({ match: Array.from({ length: 12 }, () => async () => { await wait(20); return answer; }), none: Array.from({ length: 12 }, () => async () => answer) }) });
   assert.equal(report.leak, true);
   assert.ok(report.median_ms.match > 10 && report.median_ms.none < 10);
+});
+
+test("when the built-in leak is missed, the report says that the run was too coarse", async t => {
+  const folder = await mkdtemp(path.join(tmpdir(), "leak-check-")), subject = path.join(folder, "site.mjs");
+  t.after(() => rm(folder, { recursive: true, force: true }));
+  await writeFile(subject, 'const same = async () => ({ status: 202, headers: [], body: "", ms: 1 }), round = async () => ({ match: [same, same], none: [same, same] });\nexport default async () => ({ checks: [{ name: "Real", round }, { name: "Built in", control: true, round }] });\n');
+  const { code, said } = await new Promise<{ code: unknown; said: string }>(done => execFile(process.execPath, [fileURLToPath(new URL("leak-check.mjs", import.meta.url)), subject], (error, said) => done({ code: error?.code ?? 0, said })));
+  assert.equal(code, 1);
+  assert.match(said, /^ok   Real\n/);
+  assert.match(said, /\nFAIL Built in \(a leak is built in and has to be found\)\n(?: {5}.+\n){2} {5}It was missed, so this run was too coarse to say anything about the other checks\. Try again when the computer is less busy, or send more requests\.\n$/);
 });

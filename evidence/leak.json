@@ -1,35 +1,35 @@
 {
-  "measured_at": "2026-12-22T12:53:46.785Z",
+  "measured_at": "2026-12-22T13:23:07.117Z",
   "reference_version": "hp-2026-12-09+panel-347+r1",
   "where": "on one computer, over HTTP, signed by a home",
   "checks": [
     {
       "name": "Leaving a question, with and without a close child in the list",
-      "requests": 400,
+      "requests": 1200,
       "differences": [],
       "p": [
-        0.049
+        0.4
       ],
-      "guessed_right": 0.443,
+      "guessed_right": 0.486,
       "median_ms": {
-        "match": 2.69,
-        "none": 2.79
+        "match": 5.56,
+        "none": 5.64
       },
       "leak": false
     },
     {
       "name": "The same, at a registry that writes a match down while it answers",
       "control": true,
-      "requests": 800,
+      "requests": 2400,
       "differences": [],
       "p": [
-        3.2e-14,
-        6e-9
+        2e-7,
+        4.9e-20
       ],
-      "guessed_right": 0.668,
+      "guessed_right": 0.653,
       "median_ms": {
-        "match": 2.4,
-        "none": 2.2
+        "match": 4.2,
+        "none": 3.72
       },
       "leak": true
     },
@@ -38,12 +38,12 @@
       "requests": 300,
       "differences": [],
       "p": [
-        0.68
+        0.22
       ],
-      "guessed_right": 0.486,
+      "guessed_right": 0.541,
       "median_ms": {
-        "match": 1.42,
-        "none": 1.42
+        "match": 1.72,
+        "none": 1.67
       },
       "leak": false
     },
@@ -52,12 +52,12 @@
       "requests": 300,
       "differences": [],
       "p": [
-        0.68
+        0.41
       ],
-      "guessed_right": 0.514,
+      "guessed_right": 0.472,
       "median_ms": {
-        "match": 109,
-        "none": 109
+        "match": 114,
+        "none": 114
       },
       "leak": false
     }

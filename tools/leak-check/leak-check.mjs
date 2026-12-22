@@ -90,6 +90,7 @@ const told = ({ name, control, requests, differences, p, guessed_right, median_m
   `${leak === Boolean(control) ? "ok  " : "FAIL"} ${name}${control ? " (a leak is built in and has to be found)" : ""}`,
   `     ${requests} answers. ${differences.length ? `They differ in ${differences.join(", ")}.` : "Status, headers and body are the same."}`,
   `     Median ${median_ms.match} ms with a match and ${median_ms.none} ms without. Who calls the slower answer a match is right ${Math.round(guessed_right * 100)}% of the time (p = ${p.join(", then ")}).`,
+  ...(control && !leak ? ["     It was missed, so this run was too coarse to say anything about the other checks. Try again when the computer is less busy, or send more requests."] : []),
 ].join("\n");
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
