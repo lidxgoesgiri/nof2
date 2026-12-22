@@ -1,9 +1,12 @@
+import { z } from "@hono/zod-openapi";
 import type { Queryable } from "../platform/db.ts";
+import { Problem } from "../platform/problem.ts";
 import type { World } from "../platform/worlds.ts";
 import { REFERENCE } from "../reference/data.ts";
 import { closest, listed, picture } from "../reference/match.ts";
 
 type Source = "fictional" | "published";
+export const ChildId = z.string().regex(/^[a-z0-9-]{3,40}$/);
 export const VERDICTS = ["look_closer", "not_related", "cannot_tell"] as const;
 export const CONTACT_STATES = ["opening", "talking", "sending", "sent", "closed"] as const;
 export const CLOSE_REASONS = ["no_common_terms", "taken_back", "coordinator"] as const;
@@ -18,12 +21,13 @@ type Decided = {
 };
 type Question = { id: string; source: Source; pmid: string | null; signs: string[]; received_at: Date; decided: Decided[] };
 export type Pair = { question: Question; child: Child; decided: Decided | null };
+type Look = { children: Child[]; later: Child[]; questions: Question[]; pairs: Pair[] };
 
 /**
  * Compares the questions of one visit with the list. This happens when a coordinator looks, never when a question arrives.
  * A pair is what the rule lets through now, or what was decided before; nothing else on the desk can be opened.
  */
-export const lookAt = async (db: Queryable, world: World): Promise<{ children: Child[]; later: Child[]; questions: Question[]; pairs: Pair[] }> => {
+export const lookAt = async (db: Queryable, world: World): Promise<Look> => {
   const { rows: list } = await db.query<Child>(
     `SELECT c.id, c.source, c.label, c.signs, c.pmid, c.paper_title, c.published_diagnosis, c.reference_bar, c.arrives_later, a.arrived_at
      FROM children c LEFT JOIN arrivals a ON a.child_id = c.id AND a.world_id = $1 ORDER BY c.id`, [world.id]);
@@ -40,4 +44,10 @@ export const lookAt = async (db: Queryable, world: World): Promise<{ children: C
     return [...ids].map(id => ({ question, child: byId.get(id)!, decided: question.decided.find(({ child_id }) => child_id === id) ?? null }));
   });
   return { children, later: list.filter(child => child.arrives_later), questions, pairs };
+};
+
+export const findPair = ({ pairs }: Look, questionId: string, childId: string): Pair => {
+  const pair = pairs.find(({ question, child }) => question.id === questionId && child.id === childId);
+  if (!pair) throw new Problem("not-found");
+  return pair;
 };

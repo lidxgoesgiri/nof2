@@ -9,6 +9,7 @@ import { signedBy } from "../platform/signature.ts";
 import type { Site } from "../platform/site.ts";
 import { openWorld } from "../platform/worlds.ts";
 import { REFERENCE } from "../reference/data.ts";
+import { closeBehind, endTalks } from "./doors.ts";
 import { OTHER_HOME } from "./first-questions.ts";
 import { policyOf } from "./policy.ts";
 
@@ -59,13 +60,16 @@ const heldFor = async (site: Site, home: string, id: string) => {
   return { question_id, world_id, home_id, source, pmid, signs, policy_version, received_at: received_at.toISOString(), expires_at: expires_at.toISOString() };
 };
 
-/** Deletes a question and remembers its number, so that a copy still on its way is refused. */
-const forget = (site: Site, home: string, id: string) => transaction(site.db, async tx => {
+/** Deletes a question and remembers its number, so that a copy still on its way is refused. Returns the doors that are now to be closed. */
+const forget = (site: Site, home: string, id: string): Promise<string[]> => transaction(site.db, async tx => {
   await oneAtATime(tx, id);
-  const { rows: [known] } = await tx.query<{ home_id: string }>("SELECT home_id FROM questions WHERE id = $1", [id]);
-  if (known && known.home_id !== home) return;
+  // A contact that is just being written for this question comes first or never.
+  const { rows: [known] } = await tx.query<{ home_id: string }>("SELECT home_id FROM questions WHERE id = $1 FOR UPDATE", [id]);
+  if (known && known.home_id !== home) return [];
   await tx.query("INSERT INTO taken_back_questions (question_id, expires_at) VALUES ($1, now() + interval '73 hours') ON CONFLICT (question_id) DO NOTHING", [id]);
+  const doors = await endTalks(tx, id);
   await tx.query("DELETE FROM questions WHERE id = $1", [id]);
+  return doors;
 });
 
 export const questionRoutes = (site: Site) => {
@@ -84,5 +88,9 @@ export const questionRoutes = (site: Site) => {
     .openapi(createRoute({
       ...route, method: "delete", summary: "Take a question back", request: { params },
       responses: { 204: { description: "Not here, whether or not it ever was" }, ...refusals("bad-signature", "rate-limited") },
-    }), async c => { await forget(site, c.get("caller"), c.req.valid("param").question_id); return c.body(null, 204); });
+    }), async c => {
+      // Never waited for: a slower answer would tell the asking home that a contact had been opened.
+      closeBehind(site, c.get("requestId"), await forget(site, c.get("caller"), c.req.valid("param").question_id));
+      return c.body(null, 204);
+    });
 };

@@ -8,6 +8,7 @@ import samples from "../../sites/samples.json" with { type: "json" };
 import { REGISTRY_IDS, type RegistryId } from "../src/platform/directory.ts";
 import { signPass } from "../src/platform/passes.ts";
 import { startSites, type Answer, type Sites } from "./harness.ts";
+import { askedBy } from "./story.ts";
 
 let sites: Sites<"home-a" | RegistryId>;
 before(async () => { sites = await startSites(["home-a", ...REGISTRY_IDS]); });
@@ -18,14 +19,7 @@ const problem = ({ status, body }: Answer) => [status, body?.type?.replace("/pro
 type Desk = ReturnType<typeof sites.visitor>;
 const coordinator = async (id: RegistryId): Promise<Desk> => { const desk = sites.visitor(id); await desk.post("/seats"); return desk; };
 /** A coordinator who came from the page of a family that has asked this registry. */
-const askedBy = async (sample_id: "f1" | "f2", id: RegistryId): Promise<Desk> => {
-  const family = sites.visitor("home-a"), desk = sites.visitor(id);
-  await family.post("/seats");
-  const { policy } = (await family.get("/registries")).body.registries.find((registry: any) => registry.id === id);
-  assert.equal((await family.put(`/asks/${randomUUID()}`, { sample_id, signs: samples[sample_id].signs, registries: [{ id, policy_version: policy.version }] })).body.envelopes[0].state, "sealed");
-  assert.equal((await desk.post("/seats", { pass: (await family.post("/passes", { to: id })).body.url.split("#pass=")[1] })).status, 200);
-  return desk;
-};
+const deskAskedBy = async (sample_id: "f1" | "f2", id: RegistryId): Promise<Desk> => (await askedBy(sites, sample_id, id)).desk;
 const pairPath = async (desk: Desk, child: string): Promise<string> => {
   const { pairs } = (await desk.get("/desk")).body, pair = pairs.find((one: any) => one.child_id === child);
   return `/desk/pairs/${pair.question_id}/${child}`;
@@ -48,7 +42,7 @@ test("a new desk shows the pairs the rule lets through, and for the other questi
 });
 
 test("when a family asks Dahlia, its desk is exactly what the contract shows", async () => {
-  const { body } = await (await askedBy("f1", "reg-4")).get("/desk"), { question_id, received_at } = body.pairs[0];
+  const { body } = await (await deskAskedBy("f1", "reg-4")).get("/desk"), { question_id, received_at } = body.pairs[0];
   assert.match(question_id, /^[0-9a-f-]{36}$/);
   assert.ok(Math.abs(Date.parse(received_at) - Date.now()) < 10_000);
   assert.deepEqual(body, {
@@ -60,7 +54,7 @@ test("when a family asks Dahlia, its desk is exactly what the contract shows", a
 });
 
 test("the newest question comes first, and one whose time is over is gone", async () => {
-  const desk = await askedBy("f1", "reg-4"), db = sites.db("reg-4"), path = await pairPath(desk, "dahlia-059"), id = path.split("/")[3];
+  const desk = await deskAskedBy("f1", "reg-4"), db = sites.db("reg-4"), path = await pairPath(desk, "dahlia-059"), id = path.split("/")[3];
   const copy = randomUUID();
   await db.query("INSERT INTO questions (id, world_id, home_id, source, signs, policy_version, body_hash, received_at, expires_at) SELECT $2, world_id, home_id, source, signs, policy_version, body_hash, now() + interval '1 second', expires_at FROM questions WHERE id = $1", [id, copy]);
   assert.deepEqual((await desk.get("/desk")).body.pairs.map((pair: any) => pair.question_id), [copy, id]);
@@ -71,9 +65,9 @@ test("the newest question comes first, and one whose time is over is gone", asyn
 });
 
 test("a pair is shown sign by sign, with names a parent and a doctor can read", async () => {
-  const elm = await askedBy("f2", "reg-5");
+  const elm = await deskAskedBy("f2", "reg-5");
   await elm.put("/desk/arrivals/elm-059", {});
-  const desks = { f1: await askedBy("f1", "reg-4"), f2: elm, p1: await coordinator("reg-6"), p2: await coordinator("reg-3"), p3: await coordinator("reg-2") };
+  const desks = { f1: await deskAskedBy("f1", "reg-4"), f2: elm, p1: await coordinator("reg-6"), p2: await coordinator("reg-3"), p3: await coordinator("reg-2") };
   for (const [sample, desk] of Object.entries(desks)) {
     const { child_id, same, close, asked, signs, only_listed } = golden.pairs[sample], path = await pairPath(desk, child_id), { status, body } = await desk.get(path);
     assert.equal(status, 200);
@@ -105,7 +99,7 @@ test("papers and diagnoses are shown after the decision, and never before (T10)"
     assert.deepEqual(body.papers, { question, child, same_diagnosis: same }, sample);
     assert.deepEqual((await desk.get(path)).body, body);
   }
-  const desk = await askedBy("f1", "reg-4"), { body } = await desk.put(`${await pairPath(desk, "dahlia-059")}/verdict`, { verdict: "look_closer" });
+  const desk = await deskAskedBy("f1", "reg-4"), { body } = await desk.put(`${await pairPath(desk, "dahlia-059")}/verdict`, { verdict: "look_closer" });
   assert.deepEqual(body.papers, { question: null, child: null, same_diagnosis: null }, "a made-up child has no paper");
 });
 
@@ -117,7 +111,7 @@ test("two papers are about the same disease when its code is the same, whatever 
 });
 
 test("a verdict can be repeated and changed, until there is a contact", async () => {
-  const desk = await askedBy("f1", "reg-4"), path = await pairPath(desk, "dahlia-059"), decide = (body: object) => desk.put(`${path}/verdict`, body);
+  const desk = await deskAskedBy("f1", "reg-4"), path = await pairPath(desk, "dahlia-059"), decide = (body: object) => desk.put(`${path}/verdict`, body);
   const first = (await decide({ verdict: "cannot_tell", comment: "Too few signs" })).body;
   assert.deepEqual({ ...first.verdict, decided_at: null }, { verdict: "cannot_tell", comment: "Too few signs", decided_at: null });
   assert.deepEqual((await decide({ verdict: "cannot_tell", comment: "Too few signs" })).body, first, "saying the same again changes nothing, not even the time");
@@ -134,13 +128,13 @@ test("a verdict can be repeated and changed, until there is a contact", async ()
 });
 
 test("two verdicts at the same moment never end in an error of ours", async () => {
-  const desk = await askedBy("f1", "reg-4"), path = await pairPath(desk, "dahlia-059");
+  const desk = await deskAskedBy("f1", "reg-4"), path = await pairPath(desk, "dahlia-059");
   const answers = await Promise.all(["look_closer", "not_related", "cannot_tell", "look_closer"].map(verdict => desk.put(`${path}/verdict`, { verdict })));
   assert.deepEqual(answers.map(({ status }) => status), [200, 200, 200, 200]);
 });
 
 test("a verdict that is changed while a contact is being opened waits for it, and is then refused", async () => {
-  const desk = await askedBy("f1", "reg-4"), path = await pairPath(desk, "dahlia-059"), opening = await sites.db("reg-4").connect();
+  const desk = await deskAskedBy("f1", "reg-4"), path = await pairPath(desk, "dahlia-059"), opening = await sites.db("reg-4").connect();
   await desk.put(`${path}/verdict`, { verdict: "look_closer" });
   await opening.query("BEGIN");
   await opening.query("INSERT INTO contacts (id, question_id, child_id, asker_door_id, listed_door_id) VALUES (gen_random_uuid(), $1, 'dahlia-059', gen_random_uuid(), gen_random_uuid())", [path.split("/")[3]]);
@@ -152,14 +146,14 @@ test("a verdict that is changed while a contact is being opened waits for it, an
 });
 
 test("the shape of a verdict is checked", async () => {
-  const desk = await askedBy("f1", "reg-4"), path = await pairPath(desk, "dahlia-059");
+  const desk = await deskAskedBy("f1", "reg-4"), path = await pairPath(desk, "dahlia-059");
   for (const body of [{}, { verdict: "yes" }, { verdict: "look_closer", comment: "" }, { verdict: "look_closer", comment: "  " }, { verdict: "look_closer", comment: "x".repeat(501) }, { verdict: "look_closer", comment: "a\u0000b" }, { verdict: "look_closer", note: "x" }])
     assert.deepEqual(problem(await desk.put(`${path}/verdict`, body)), [400, "invalid-request"], JSON.stringify(body).slice(0, 60));
   assert.equal((await desk.put(`${path}/verdict`, { verdict: "look_closer", comment: "é".repeat(500) })).status, 200);
 });
 
 test("nobody opens a pair the rule did not let through, or one of another visitor (T6, T9)", async () => {
-  const [desk, other] = [await askedBy("f1", "reg-4"), await askedBy("f1", "reg-4")], path = await pairPath(desk, "dahlia-059"), id = path.split("/")[3]!;
+  const [desk, other] = [await deskAskedBy("f1", "reg-4"), await deskAskedBy("f1", "reg-4")], path = await pairPath(desk, "dahlia-059"), id = path.split("/")[3]!;
   const sealed = (await sites.db("reg-4").query("SELECT id FROM questions WHERE pmid IS NOT NULL AND world_id = (SELECT world_id FROM questions WHERE id = $1)", [id])).rows;
   assert.equal(sealed.length, 3);
   const closed = [`/desk/pairs/${id}/dahlia-001`, `/desk/pairs/${id}/aster-001`, `/desk/pairs/${randomUUID()}/dahlia-059`, ...sealed.map(row => `/desk/pairs/${row.id}/dahlia-059`)];
@@ -184,7 +178,7 @@ test("a pair that was decided stays on the desk, also when the rule would no lon
 });
 
 test("a child that joins later wakes up a question that was waiting, for this visitor only", async () => {
-  const [desk, other] = [await askedBy("f2", "reg-5"), await askedBy("f2", "reg-5")];
+  const [desk, other] = [await deskAskedBy("f2", "reg-5"), await deskAskedBy("f2", "reg-5")];
   const before = (await desk.get("/desk")).body;
   assert.deepEqual([before.children, before.sealed, before.pairs, before.arrivals], [58, 4, [], [{ child_id: "elm-059", label: "Made-up child, eight years old", arrived_at: null }]]);
   const { status, body } = await desk.put("/desk/arrivals/elm-059", {});
