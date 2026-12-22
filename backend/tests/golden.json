@@ -1,0 +1,3610 @@
+{
+ "rule": {
+  "children": 350,
+  "reference_questions": 347,
+  "lists": [
+   59,
+   59,
+   58,
+   59,
+   59,
+   58
+  ],
+  "close_at_most": 27
+ },
+ "children": [
+  {
+   "registry": "Aster",
+   "rows": [
+    {
+     "child_id": "aster-001",
+     "pmid": "24721225",
+     "dx": "OMIM:301111",
+     "signs": 11,
+     "reference_bar": 1.616633868
+    },
+    {
+     "child_id": "aster-002",
+     "pmid": "29321044",
+     "dx": "OMIM:616829",
+     "signs": 9,
+     "reference_bar": 1.751356782
+    },
+    {
+     "child_id": "aster-003",
+     "pmid": "32573066",
+     "dx": "OMIM:621655",
+     "signs": 33,
+     "reference_bar": 1.792939083
+    },
+    {
+     "child_id": "aster-004",
+     "pmid": "31409799",
+     "dx": "OMIM:609296",
+     "signs": 25,
+     "reference_bar": 1.986738626
+    },
+    {
+     "child_id": "aster-005",
+     "pmid": "31569402",
+     "dx": "OMIM:614816",
+     "signs": 27,
+     "reference_bar": 2.394329786
+    },
+    {
+     "child_id": "aster-006",
+     "pmid": "15214011",
+     "dx": "OMIM:154500",
+     "signs": 12,
+     "reference_bar": 1.896169906
+    },
+    {
+     "child_id": "aster-007",
+     "pmid": "19948535",
+     "dx": "OMIM:188400",
+     "signs": 3,
+     "reference_bar": 1.359802166
+    },
+    {
+     "child_id": "aster-008",
+     "pmid": "24408148",
+     "dx": "OMIM:142900",
+     "signs": 4,
+     "reference_bar": 1.860153828
+    },
+    {
+     "child_id": "aster-009",
+     "pmid": "43135923",
+     "dx": "OMIM:272300",
+     "signs": 16,
+     "reference_bar": 1.794507349
+    },
+    {
+     "child_id": "aster-010",
+     "pmid": "29575628",
+     "dx": "OMIM:270420",
+     "signs": 10,
+     "reference_bar": 1.56405264
+    },
+    {
+     "child_id": "aster-011",
+     "pmid": "36745868",
+     "dx": "OMIM:620603",
+     "signs": 16,
+     "reference_bar": 2.45083539
+    },
+    {
+     "child_id": "aster-012",
+     "pmid": "29333303",
+     "dx": "OMIM:269150",
+     "signs": 26,
+     "reference_bar": 1.509947588
+    },
+    {
+     "child_id": "aster-013",
+     "pmid": "25735906",
+     "dx": "OMIM:168300",
+     "signs": 26,
+     "reference_bar": 1.72181975
+    },
+    {
+     "child_id": "aster-014",
+     "pmid": "37394306",
+     "dx": "OMIM:620511",
+     "signs": 5,
+     "reference_bar": 1.20569866
+    },
+    {
+     "child_id": "aster-015",
+     "pmid": "23505306",
+     "dx": "OMIM:613826",
+     "signs": 6,
+     "reference_bar": 2.574091267
+    },
+    {
+     "child_id": "aster-016",
+     "pmid": "19830075",
+     "dx": "OMIM:603554",
+     "signs": 11,
+     "reference_bar": 2.407312209
+    },
+    {
+     "child_id": "aster-017",
+     "pmid": "32431071",
+     "dx": "OMIM:620655",
+     "signs": 10,
+     "reference_bar": 1.480943266
+    },
+    {
+     "child_id": "aster-018",
+     "pmid": "40166812",
+     "dx": "OMIM:621535",
+     "signs": 7,
+     "reference_bar": 1.882803726
+    },
+    {
+     "child_id": "aster-019",
+     "pmid": "34552798",
+     "dx": "OMIM:151100",
+     "signs": 7,
+     "reference_bar": 1.731802352
+    },
+    {
+     "child_id": "aster-020",
+     "pmid": "30879264",
+     "dx": "OMIM:616364",
+     "signs": 32,
+     "reference_bar": 1.687609155
+    },
+    {
+     "child_id": "aster-021",
+     "pmid": "27379089",
+     "dx": "OMIM:615513",
+     "signs": 17,
+     "reference_bar": 2.120798042
+    },
+    {
+     "child_id": "aster-022",
+     "pmid": "42754667",
+     "dx": "OMIM:615802",
+     "signs": 8,
+     "reference_bar": 1.367907413
+    },
+    {
+     "child_id": "aster-023",
+     "pmid": "37723834",
+     "dx": "OMIM:621093",
+     "signs": 3,
+     "reference_bar": 2.91260243
+    },
+    {
+     "child_id": "aster-024",
+     "pmid": "33381903",
+     "dx": "OMIM:620790",
+     "signs": 11,
+     "reference_bar": 1.828094978
+    },
+    {
+     "child_id": "aster-025",
+     "pmid": "31509304",
+     "dx": "OMIM:617560",
+     "signs": 6,
+     "reference_bar": 1.988849881
+    },
+    {
+     "child_id": "aster-026",
+     "pmid": "8664912",
+     "dx": "OMIM:162200",
+     "signs": 5,
+     "reference_bar": 2.103694887
+    },
+    {
+     "child_id": "aster-027",
+     "pmid": "7795241",
+     "dx": "OMIM:233710",
+     "signs": 6,
+     "reference_bar": 2.369527545
+    },
+    {
+     "child_id": "aster-028",
+     "pmid": "38622837",
+     "dx": "OMIM:621140",
+     "signs": 13,
+     "reference_bar": 1.85977917
+    },
+    {
+     "child_id": "aster-029",
+     "pmid": "36100156",
+     "dx": "OMIM:621193",
+     "signs": 22,
+     "reference_bar": 1.605384766
+    },
+    {
+     "child_id": "aster-030",
+     "pmid": "11917274",
+     "dx": "OMIM:615277",
+     "signs": 3,
+     "reference_bar": 2.453330778
+    },
+    {
+     "child_id": "aster-031",
+     "pmid": "9665406",
+     "dx": "OMIM:621169",
+     "signs": 3,
+     "reference_bar": 2.593257767
+    },
+    {
+     "child_id": "aster-032",
+     "pmid": "33674768",
+     "dx": "OMIM:300867",
+     "signs": 5,
+     "reference_bar": 1.5436367
+    },
+    {
+     "child_id": "aster-033",
+     "pmid": "30057544",
+     "dx": "OMIM:604187",
+     "signs": 8,
+     "reference_bar": 2.48090637
+    },
+    {
+     "child_id": "aster-034",
+     "pmid": "15761194",
+     "dx": "OMIM:609622",
+     "signs": 3,
+     "reference_bar": 3.086394011
+    },
+    {
+     "child_id": "aster-035",
+     "pmid": "32424628",
+     "dx": "OMIM:616370",
+     "signs": 16,
+     "reference_bar": 1.641015164
+    },
+    {
+     "child_id": "aster-036",
+     "pmid": "15385446",
+     "dx": "OMIM:140000",
+     "signs": 5,
+     "reference_bar": 2.471976821
+    },
+    {
+     "child_id": "aster-037",
+     "pmid": "23063621",
+     "dx": "OMIM:614931",
+     "signs": 5,
+     "reference_bar": 1.802616092
+    },
+    {
+     "child_id": "aster-038",
+     "pmid": "1577472",
+     "dx": "OMIM:620704",
+     "signs": 8,
+     "reference_bar": 1.66875398
+    },
+    {
+     "child_id": "aster-039",
+     "pmid": "15123648",
+     "dx": "OMIM:163800",
+     "signs": 4,
+     "reference_bar": 3.066287645
+    },
+    {
+     "child_id": "aster-040",
+     "pmid": "38773883",
+     "dx": "OMIM:621512",
+     "signs": 11,
+     "reference_bar": 1.780767284
+    },
+    {
+     "child_id": "aster-041",
+     "pmid": "7668832",
+     "dx": "OMIM:621314",
+     "signs": 3,
+     "reference_bar": 2.25696827
+    },
+    {
+     "child_id": "aster-042",
+     "pmid": "29383834",
+     "dx": "OMIM:164745",
+     "signs": 17,
+     "reference_bar": 2.346477512
+    },
+    {
+     "child_id": "aster-043",
+     "pmid": "27977582",
+     "dx": "OMIM:150250",
+     "signs": 7,
+     "reference_bar": 2.395457776
+    },
+    {
+     "child_id": "aster-044",
+     "pmid": "25516138",
+     "dx": "OMIM:273900",
+     "signs": 4,
+     "reference_bar": 2.685407786
+    },
+    {
+     "child_id": "aster-045",
+     "pmid": "23546041",
+     "dx": "OMIM:101200",
+     "signs": 16,
+     "reference_bar": 1.591731471
+    },
+    {
+     "child_id": "aster-046",
+     "pmid": "25085748",
+     "dx": "OMIM:260300",
+     "signs": 8,
+     "reference_bar": 2.438331364
+    },
+    {
+     "child_id": "aster-047",
+     "pmid": "41232796",
+     "dx": "OMIM:621722",
+     "signs": 15,
+     "reference_bar": 1.680347946
+    },
+    {
+     "child_id": "aster-048",
+     "pmid": "27894351",
+     "dx": "OMIM:620943",
+     "signs": 3,
+     "reference_bar": 1.677197496
+    },
+    {
+     "child_id": "aster-049",
+     "pmid": "28148688",
+     "dx": "OMIM:617425",
+     "signs": 23,
+     "reference_bar": 1.665394085
+    },
+    {
+     "child_id": "aster-050",
+     "pmid": "25331754",
+     "dx": "OMIM:242840",
+     "signs": 18,
+     "reference_bar": 1.588145825
+    },
+    {
+     "child_id": "aster-051",
+     "pmid": "30791088",
+     "dx": "OMIM:620703",
+     "signs": 9,
+     "reference_bar": 1.724152513
+    },
+    {
+     "child_id": "aster-052",
+     "pmid": "23972372",
+     "dx": "OMIM:174300",
+     "signs": 7,
+     "reference_bar": 1.351616876
+    },
+    {
+     "child_id": "aster-053",
+     "pmid": "37077559",
+     "dx": "OMIM:620402",
+     "signs": 3,
+     "reference_bar": 2.58972811
+    },
+    {
+     "child_id": "aster-054",
+     "pmid": "36603335",
+     "dx": "OMIM:621414",
+     "signs": 7,
+     "reference_bar": 1.247196475
+    },
+    {
+     "child_id": "aster-055",
+     "pmid": "19302947",
+     "dx": "OMIM:610042",
+     "signs": 7,
+     "reference_bar": 1.486082058
+    },
+    {
+     "child_id": "aster-056",
+     "pmid": "31980904",
+     "dx": "OMIM:615032",
+     "signs": 17,
+     "reference_bar": 1.692695691
+    },
+    {
+     "child_id": "aster-057",
+     "pmid": "28321562",
+     "dx": "OMIM:616907",
+     "signs": 5,
+     "reference_bar": 2.189541743
+    },
+    {
+     "child_id": "aster-058",
+     "pmid": "23602711",
+     "dx": "OMIM:230740",
+     "signs": 24,
+     "reference_bar": 1.646710646
+    },
+    {
+     "child_id": "aster-059",
+     "pmid": "30733661",
+     "dx": "OMIM:620475",
+     "signs": 11,
+     "reference_bar": 1.580476202
+    }
+   ]
+  },
+  {
+   "registry": "Birch",
+   "rows": [
+    {
+     "child_id": "birch-001",
+     "pmid": "41928123",
+     "dx": "OMIM:301000",
+     "signs": 6,
+     "reference_bar": 2.876564188
+    },
+    {
+     "child_id": "birch-002",
+     "pmid": "39325468",
+     "dx": "OMIM:621558",
+     "signs": 11,
+     "reference_bar": 2.482350375
+    },
+    {
+     "child_id": "birch-003",
+     "pmid": "30372688",
+     "dx": "OMIM:621270",
+     "signs": 7,
+     "reference_bar": 1.647182712
+    },
+    {
+     "child_id": "birch-004",
+     "pmid": "33541821",
+     "dx": "OMIM:621770",
+     "signs": 4,
+     "reference_bar": 4.209294488
+    },
+    {
+     "child_id": "birch-005",
+     "pmid": "20799361",
+     "dx": "OMIM:611590",
+     "signs": 11,
+     "reference_bar": 1.788033473
+    },
+    {
+     "child_id": "birch-006",
+     "pmid": "26637979",
+     "dx": "OMIM:616721",
+     "signs": 20,
+     "reference_bar": 1.637546399
+    },
+    {
+     "child_id": "birch-007",
+     "pmid": "40890458",
+     "dx": "OMIM:621386",
+     "signs": 7,
+     "reference_bar": 2.171184439
+    },
+    {
+     "child_id": "birch-008",
+     "pmid": "15028761",
+     "dx": "OMIM:613721",
+     "signs": 4,
+     "reference_bar": 1.468989161
+    },
+    {
+     "child_id": "birch-009",
+     "pmid": "20887961",
+     "dx": "OMIM:600920",
+     "signs": 17,
+     "reference_bar": 1.821669877
+    },
+    {
+     "child_id": "birch-010",
+     "pmid": "15952209",
+     "dx": "OMIM:268310",
+     "signs": 14,
+     "reference_bar": 2.026953874
+    },
+    {
+     "child_id": "birch-011",
+     "pmid": "41808409",
+     "dx": "OMIM:621585",
+     "signs": 21,
+     "reference_bar": 1.80717157
+    },
+    {
+     "child_id": "birch-012",
+     "pmid": "40379786",
+     "dx": "OMIM:621302",
+     "signs": 15,
+     "reference_bar": 1.583528607
+    },
+    {
+     "child_id": "birch-013",
+     "pmid": "14702087",
+     "dx": "OMIM:608415",
+     "signs": 5,
+     "reference_bar": 2.800390645
+    },
+    {
+     "child_id": "birch-014",
+     "pmid": "29474920",
+     "dx": "OMIM:620719",
+     "signs": 19,
+     "reference_bar": 1.638274095
+    },
+    {
+     "child_id": "birch-015",
+     "pmid": "38858457",
+     "dx": "OMIM:620923",
+     "signs": 4,
+     "reference_bar": 1.802406045
+    },
+    {
+     "child_id": "birch-016",
+     "pmid": "12925374",
+     "dx": "OMIM:606889",
+     "signs": 8,
+     "reference_bar": 1.82336383
+    },
+    {
+     "child_id": "birch-017",
+     "pmid": "20089953",
+     "dx": "OMIM:259440",
+     "signs": 13,
+     "reference_bar": 1.727420475
+    },
+    {
+     "child_id": "birch-018",
+     "pmid": "36917474",
+     "dx": "OMIM:620675",
+     "signs": 12,
+     "reference_bar": 1.531285686
+    },
+    {
+     "child_id": "birch-019",
+     "pmid": "18854396",
+     "dx": "OMIM:610125",
+     "signs": 16,
+     "reference_bar": 2.204679123
+    },
+    {
+     "child_id": "birch-020",
+     "pmid": "30384889",
+     "dx": "OMIM:621595",
+     "signs": 5,
+     "reference_bar": 2.690337207
+    },
+    {
+     "child_id": "birch-021",
+     "pmid": "36777704",
+     "dx": "OMIM:122470",
+     "signs": 27,
+     "reference_bar": 2.089504784
+    },
+    {
+     "child_id": "birch-022",
+     "pmid": "16439204",
+     "dx": "OMIM:611291",
+     "signs": 11,
+     "reference_bar": 2.551046129
+    },
+    {
+     "child_id": "birch-023",
+     "pmid": "19635536",
+     "dx": "OMIM:251260",
+     "signs": 14,
+     "reference_bar": 1.549950014
+    },
+    {
+     "child_id": "birch-024",
+     "pmid": "31173466",
+     "dx": "OMIM:618499",
+     "signs": 14,
+     "reference_bar": 1.794707146
+    },
+    {
+     "child_id": "birch-025",
+     "pmid": "25845469",
+     "dx": "OMIM:614249",
+     "signs": 12,
+     "reference_bar": 1.466889508
+    },
+    {
+     "child_id": "birch-026",
+     "pmid": "32433956",
+     "dx": "OMIM:621570",
+     "signs": 33,
+     "reference_bar": 1.784681726
+    },
+    {
+     "child_id": "birch-027",
+     "pmid": "29230214",
+     "dx": "OMIM:620449",
+     "signs": 8,
+     "reference_bar": 2.52028366
+    },
+    {
+     "child_id": "birch-028",
+     "pmid": "39003740",
+     "dx": "OMIM:605275",
+     "signs": 13,
+     "reference_bar": 1.792448484
+    },
+    {
+     "child_id": "birch-029",
+     "pmid": "41000458",
+     "dx": "OMIM:621475",
+     "signs": 8,
+     "reference_bar": 1.671188914
+    },
+    {
+     "child_id": "birch-030",
+     "pmid": "23958762",
+     "dx": "OMIM:104530",
+     "signs": 4,
+     "reference_bar": 2.598692497
+    },
+    {
+     "child_id": "birch-031",
+     "pmid": "31949313",
+     "dx": "OMIM:147920",
+     "signs": 5,
+     "reference_bar": 2.049939908
+    },
+    {
+     "child_id": "birch-032",
+     "pmid": "37196654",
+     "dx": "OMIM:618505",
+     "signs": 11,
+     "reference_bar": 1.626063215
+    },
+    {
+     "child_id": "birch-033",
+     "pmid": "25751627",
+     "dx": "OMIM:616366",
+     "signs": 22,
+     "reference_bar": 1.975478973
+    },
+    {
+     "child_id": "birch-034",
+     "pmid": "36302985",
+     "dx": "OMIM:621254",
+     "signs": 18,
+     "reference_bar": 2.270884779
+    },
+    {
+     "child_id": "birch-035",
+     "pmid": "35873489",
+     "dx": "OMIM:621180",
+     "signs": 30,
+     "reference_bar": 1.717434834
+    },
+    {
+     "child_id": "birch-036",
+     "pmid": "28501893",
+     "dx": "OMIM:621078",
+     "signs": 6,
+     "reference_bar": 2.370432449
+    },
+    {
+     "child_id": "birch-037",
+     "pmid": "31392109",
+     "dx": "OMIM:605911",
+     "signs": 12,
+     "reference_bar": 1.924994828
+    },
+    {
+     "child_id": "birch-038",
+     "pmid": "42453196",
+     "dx": "OMIM:621201",
+     "signs": 20,
+     "reference_bar": 1.755508029
+    },
+    {
+     "child_id": "birch-039",
+     "pmid": "36097642",
+     "dx": "OMIM:619598",
+     "signs": 22,
+     "reference_bar": 2.35823563
+    },
+    {
+     "child_id": "birch-040",
+     "pmid": "33499149",
+     "dx": "OMIM:105120",
+     "signs": 8,
+     "reference_bar": 1.94197942
+    },
+    {
+     "child_id": "birch-041",
+     "pmid": "20839288",
+     "dx": "OMIM:610968",
+     "signs": 6,
+     "reference_bar": 1.966650324
+    },
+    {
+     "child_id": "birch-042",
+     "pmid": "42299845",
+     "dx": "OMIM:121050",
+     "signs": 12,
+     "reference_bar": 2.151702123
+    },
+    {
+     "child_id": "birch-043",
+     "pmid": "26924530",
+     "dx": "OMIM:616331",
+     "signs": 25,
+     "reference_bar": 1.730898546
+    },
+    {
+     "child_id": "birch-044",
+     "pmid": "31407851",
+     "dx": "OMIM:621528",
+     "signs": 31,
+     "reference_bar": 1.758879452
+    },
+    {
+     "child_id": "birch-045",
+     "pmid": "29681102",
+     "dx": "OMIM:621523",
+     "signs": 24,
+     "reference_bar": 1.804159916
+    },
+    {
+     "child_id": "birch-046",
+     "pmid": "36316122",
+     "dx": "OMIM:621079",
+     "signs": 20,
+     "reference_bar": 1.752688437
+    },
+    {
+     "child_id": "birch-047",
+     "pmid": "38013430",
+     "dx": "OMIM:301119",
+     "signs": 5,
+     "reference_bar": 4.579975289
+    },
+    {
+     "child_id": "birch-048",
+     "pmid": "27330822",
+     "dx": "OMIM:177170",
+     "signs": 10,
+     "reference_bar": 2.624409856
+    },
+    {
+     "child_id": "birch-049",
+     "pmid": "31325447",
+     "dx": "OMIM:616276",
+     "signs": 6,
+     "reference_bar": 1.575987863
+    },
+    {
+     "child_id": "birch-050",
+     "pmid": "28098945",
+     "dx": "OMIM:301008",
+     "signs": 5,
+     "reference_bar": 1.678363091
+    },
+    {
+     "child_id": "birch-051",
+     "pmid": "22284829",
+     "dx": "OMIM:309300",
+     "signs": 4,
+     "reference_bar": 2.184953198
+    },
+    {
+     "child_id": "birch-052",
+     "pmid": "26044242",
+     "dx": "OMIM:212050",
+     "signs": 9,
+     "reference_bar": 2.625863452
+    },
+    {
+     "child_id": "birch-053",
+     "pmid": "28007989",
+     "dx": "OMIM:616457",
+     "signs": 6,
+     "reference_bar": 1.539907676
+    },
+    {
+     "child_id": "birch-054",
+     "pmid": "29379197",
+     "dx": "OMIM:620568",
+     "signs": 11,
+     "reference_bar": 1.512747688
+    },
+    {
+     "child_id": "birch-055",
+     "pmid": "29644084",
+     "dx": "OMIM:608716",
+     "signs": 12,
+     "reference_bar": 1.461399576
+    },
+    {
+     "child_id": "birch-056",
+     "pmid": "10487826",
+     "dx": "OMIM:620657",
+     "signs": 5,
+     "reference_bar": 1.806776642
+    },
+    {
+     "child_id": "birch-057",
+     "pmid": "19758376",
+     "dx": "OMIM:240300",
+     "signs": 5,
+     "reference_bar": 2.146657324
+    },
+    {
+     "child_id": "birch-058",
+     "pmid": "31009037",
+     "dx": "OMIM:620958",
+     "signs": 7,
+     "reference_bar": 2.510133928
+    },
+    {
+     "child_id": "birch-059",
+     "pmid": "34950897",
+     "dx": "OMIM:615829",
+     "signs": 7,
+     "reference_bar": 1.486654937
+    }
+   ]
+  },
+  {
+   "registry": "Cedar",
+   "rows": [
+    {
+     "child_id": "cedar-001",
+     "pmid": "30094525",
+     "dx": "OMIM:616211",
+     "signs": 8,
+     "reference_bar": 1.603956807
+    },
+    {
+     "child_id": "cedar-002",
+     "pmid": "28862745",
+     "dx": "OMIM:616840",
+     "signs": 7,
+     "reference_bar": 2.057271718
+    },
+    {
+     "child_id": "cedar-003",
+     "pmid": "27648472",
+     "dx": "OMIM:621455",
+     "signs": 26,
+     "reference_bar": 1.580399614
+    },
+    {
+     "child_id": "cedar-004",
+     "pmid": "27040692",
+     "dx": "OMIM:616900",
+     "signs": 13,
+     "reference_bar": 1.385983043
+    },
+    {
+     "child_id": "cedar-005",
+     "pmid": "37985816",
+     "dx": "OMIM:620772",
+     "signs": 18,
+     "reference_bar": 1.508384605
+    },
+    {
+     "child_id": "cedar-006",
+     "pmid": "18445049",
+     "dx": "OMIM:602400",
+     "signs": 6,
+     "reference_bar": 2.568116731
+    },
+    {
+     "child_id": "cedar-007",
+     "pmid": "40607310",
+     "dx": "OMIM:256500",
+     "signs": 13,
+     "reference_bar": 2.447316976
+    },
+    {
+     "child_id": "cedar-008",
+     "pmid": "34421895",
+     "dx": "OMIM:619375",
+     "signs": 14,
+     "reference_bar": 2.653554951
+    },
+    {
+     "child_id": "cedar-009",
+     "pmid": "29051910",
+     "dx": "OMIM:609528",
+     "signs": 20,
+     "reference_bar": 1.800625318
+    },
+    {
+     "child_id": "cedar-010",
+     "pmid": "25168959",
+     "dx": "OMIM:614608",
+     "signs": 23,
+     "reference_bar": 1.679313924
+    },
+    {
+     "child_id": "cedar-011",
+     "pmid": "11410597",
+     "dx": "OMIM:601144",
+     "signs": 3,
+     "reference_bar": 3.297329404
+    },
+    {
+     "child_id": "cedar-012",
+     "pmid": "17853487",
+     "dx": "OMIM:607330",
+     "signs": 26,
+     "reference_bar": 1.619536467
+    },
+    {
+     "child_id": "cedar-013",
+     "pmid": "24966961",
+     "dx": "OMIM:119600",
+     "signs": 13,
+     "reference_bar": 1.976607428
+    },
+    {
+     "child_id": "cedar-014",
+     "pmid": "40442284",
+     "dx": "OMIM:621304",
+     "signs": 8,
+     "reference_bar": 1.839730257
+    },
+    {
+     "child_id": "cedar-015",
+     "pmid": "19818506",
+     "dx": "OMIM:620344",
+     "signs": 4,
+     "reference_bar": 2.72930398
+    },
+    {
+     "child_id": "cedar-016",
+     "pmid": "26008899",
+     "dx": "OMIM:620632",
+     "signs": 24,
+     "reference_bar": 2.380329298
+    },
+    {
+     "child_id": "cedar-017",
+     "pmid": "37584719",
+     "dx": "OMIM:620815",
+     "signs": 4,
+     "reference_bar": 1.917390258
+    },
+    {
+     "child_id": "cedar-018",
+     "pmid": "29330883",
+     "dx": "OMIM:616975",
+     "signs": 4,
+     "reference_bar": 1.414501531
+    },
+    {
+     "child_id": "cedar-019",
+     "pmid": "37384395",
+     "dx": "OMIM:620718",
+     "signs": 12,
+     "reference_bar": 1.735249835
+    },
+    {
+     "child_id": "cedar-020",
+     "pmid": "28468610",
+     "dx": "OMIM:603553",
+     "signs": 8,
+     "reference_bar": 1.910893679
+    },
+    {
+     "child_id": "cedar-021",
+     "pmid": "24603435",
+     "dx": "OMIM:613717",
+     "signs": 5,
+     "reference_bar": 1.874887378
+    },
+    {
+     "child_id": "cedar-022",
+     "pmid": "23913798",
+     "dx": "OMIM:620458",
+     "signs": 7,
+     "reference_bar": 1.354095778
+    },
+    {
+     "child_id": "cedar-023",
+     "pmid": "32758583",
+     "dx": "OMIM:275400",
+     "signs": 18,
+     "reference_bar": 2.114159522
+    },
+    {
+     "child_id": "cedar-024",
+     "pmid": "27843126",
+     "dx": "OMIM:617146",
+     "signs": 14,
+     "reference_bar": 1.991993673
+    },
+    {
+     "child_id": "cedar-025",
+     "pmid": "30564627",
+     "dx": "OMIM:620732",
+     "signs": 23,
+     "reference_bar": 1.805962555
+    },
+    {
+     "child_id": "cedar-026",
+     "pmid": "17043409",
+     "dx": "OMIM:312170",
+     "signs": 17,
+     "reference_bar": 1.839694567
+    },
+    {
+     "child_id": "cedar-027",
+     "pmid": "21844578",
+     "dx": "OMIM:214100",
+     "signs": 27,
+     "reference_bar": 1.666611356
+    },
+    {
+     "child_id": "cedar-028",
+     "pmid": "40491293",
+     "dx": "OMIM:621384",
+     "signs": 14,
+     "reference_bar": 1.528462976
+    },
+    {
+     "child_id": "cedar-029",
+     "pmid": "12949970",
+     "dx": "OMIM:148820",
+     "signs": 14,
+     "reference_bar": 1.771190692
+    },
+    {
+     "child_id": "cedar-030",
+     "pmid": "21217109",
+     "dx": "OMIM:621371",
+     "signs": 7,
+     "reference_bar": 2.860082653
+    },
+    {
+     "child_id": "cedar-031",
+     "pmid": "25758857",
+     "dx": "OMIM:620938",
+     "signs": 12,
+     "reference_bar": 1.844202
+    },
+    {
+     "child_id": "cedar-032",
+     "pmid": "38977784",
+     "dx": "OMIM:621182",
+     "signs": 3,
+     "reference_bar": 1.354708388
+    },
+    {
+     "child_id": "cedar-033",
+     "pmid": "23326516",
+     "dx": "OMIM:616325",
+     "signs": 10,
+     "reference_bar": 1.961920458
+    },
+    {
+     "child_id": "cedar-034",
+     "pmid": "29318572",
+     "dx": "OMIM:256810",
+     "signs": 13,
+     "reference_bar": 1.970575518
+    },
+    {
+     "child_id": "cedar-035",
+     "pmid": "36122175",
+     "dx": "OMIM:620376",
+     "signs": 19,
+     "reference_bar": 2.060761091
+    },
+    {
+     "child_id": "cedar-036",
+     "pmid": "17250669",
+     "dx": "OMIM:151660",
+     "signs": 12,
+     "reference_bar": 1.862143327
+    },
+    {
+     "child_id": "cedar-037",
+     "pmid": "15744029",
+     "dx": "OMIM:621170",
+     "signs": 4,
+     "reference_bar": 2.0079882
+    },
+    {
+     "child_id": "cedar-038",
+     "pmid": "16505000",
+     "dx": "OMIM:620707",
+     "signs": 7,
+     "reference_bar": 2.518926656
+    },
+    {
+     "child_id": "cedar-039",
+     "pmid": "21079152",
+     "dx": "OMIM:621582",
+     "signs": 18,
+     "reference_bar": 2.397558541
+    },
+    {
+     "child_id": "cedar-040",
+     "pmid": "38105698",
+     "dx": "OMIM:620897",
+     "signs": 5,
+     "reference_bar": 3.465873168
+    },
+    {
+     "child_id": "cedar-041",
+     "pmid": "1907800",
+     "dx": "OMIM:230650",
+     "signs": 5,
+     "reference_bar": 1.534795973
+    },
+    {
+     "child_id": "cedar-042",
+     "pmid": "20685856",
+     "dx": "OMIM:615849",
+     "signs": 12,
+     "reference_bar": 2.351315589
+    },
+    {
+     "child_id": "cedar-043",
+     "pmid": "40996075",
+     "dx": "OMIM:309350",
+     "signs": 50,
+     "reference_bar": 2.072734982
+    },
+    {
+     "child_id": "cedar-044",
+     "pmid": "37163662",
+     "dx": "OMIM:620775",
+     "signs": 9,
+     "reference_bar": 1.366958441
+    },
+    {
+     "child_id": "cedar-045",
+     "pmid": "24770546",
+     "dx": "OMIM:305400",
+     "signs": 11,
+     "reference_bar": 1.860595163
+    },
+    {
+     "child_id": "cedar-046",
+     "pmid": "37046037",
+     "dx": "OMIM:620887",
+     "signs": 10,
+     "reference_bar": 1.795743436
+    },
+    {
+     "child_id": "cedar-047",
+     "pmid": "12189163",
+     "dx": "OMIM:219100",
+     "signs": 7,
+     "reference_bar": 1.478209042
+    },
+    {
+     "child_id": "cedar-048",
+     "pmid": "36208065",
+     "dx": "OMIM:620662",
+     "signs": 8,
+     "reference_bar": 1.512177255
+    },
+    {
+     "child_id": "cedar-049",
+     "pmid": "31792352",
+     "dx": "OMIM:620780",
+     "signs": 19,
+     "reference_bar": 1.881757352
+    },
+    {
+     "child_id": "cedar-050",
+     "pmid": "36576126",
+     "dx": "OMIM:621150",
+     "signs": 24,
+     "reference_bar": 1.817936991
+    },
+    {
+     "child_id": "cedar-051",
+     "pmid": "30808312",
+     "dx": "OMIM:158810",
+     "signs": 24,
+     "reference_bar": 2.578938202
+    },
+    {
+     "child_id": "cedar-052",
+     "pmid": "17886299",
+     "dx": "OMIM:620726",
+     "signs": 6,
+     "reference_bar": 2.301718441
+    },
+    {
+     "child_id": "cedar-053",
+     "pmid": "27761245",
+     "dx": "OMIM:604804",
+     "signs": 3,
+     "reference_bar": 1.520661692
+    },
+    {
+     "child_id": "cedar-054",
+     "pmid": "42012897",
+     "dx": "OMIM:621704",
+     "signs": 24,
+     "reference_bar": 1.640484993
+    },
+    {
+     "child_id": "cedar-055",
+     "pmid": "36751037",
+     "dx": "OMIM:621192",
+     "signs": 15,
+     "reference_bar": 1.580674975
+    },
+    {
+     "child_id": "cedar-056",
+     "pmid": "32532877",
+     "dx": "OMIM:267500",
+     "signs": 13,
+     "reference_bar": 2.324043631
+    },
+    {
+     "child_id": "cedar-057",
+     "pmid": "29181157",
+     "dx": "OMIM:618977",
+     "signs": 6,
+     "reference_bar": 2.604008485
+    },
+    {
+     "child_id": "cedar-058",
+     "pmid": "15373769",
+     "dx": "OMIM:225410",
+     "signs": 24,
+     "reference_bar": 2.156238977
+    }
+   ]
+  },
+  {
+   "registry": "Dahlia",
+   "rows": [
+    {
+     "child_id": "dahlia-001",
+     "pmid": "31024343",
+     "dx": "OMIM:618428",
+     "signs": 8,
+     "reference_bar": 1.635869304
+    },
+    {
+     "child_id": "dahlia-002",
+     "pmid": "11412303",
+     "dx": "OMIM:269840",
+     "signs": 5,
+     "reference_bar": 2.495796797
+    },
+    {
+     "child_id": "dahlia-003",
+     "pmid": "39579173",
+     "dx": "OMIM:621096",
+     "signs": 10,
+     "reference_bar": 2.532922504
+    },
+    {
+     "child_id": "dahlia-004",
+     "pmid": "35003478",
+     "dx": "OMIM:609192",
+     "signs": 10,
+     "reference_bar": 1.861460689
+    },
+    {
+     "child_id": "dahlia-005",
+     "pmid": "18264100",
+     "dx": "OMIM:231095",
+     "signs": 6,
+     "reference_bar": 1.736594572
+    },
+    {
+     "child_id": "dahlia-006",
+     "pmid": "32060556",
+     "dx": "OMIM:621307",
+     "signs": 27,
+     "reference_bar": 1.604670503
+    },
+    {
+     "child_id": "dahlia-007",
+     "pmid": "39153170",
+     "dx": "OMIM:621734",
+     "signs": 22,
+     "reference_bar": 1.941738329
+    },
+    {
+     "child_id": "dahlia-008",
+     "pmid": "35904126",
+     "dx": "OMIM:620450",
+     "signs": 15,
+     "reference_bar": 1.659705695
+    },
+    {
+     "child_id": "dahlia-009",
+     "pmid": "33206935",
+     "dx": "OMIM:620528",
+     "signs": 12,
+     "reference_bar": 1.62635718
+    },
+    {
+     "child_id": "dahlia-010",
+     "pmid": "38366623",
+     "dx": "OMIM:620793",
+     "signs": 10,
+     "reference_bar": 2.431539949
+    },
+    {
+     "child_id": "dahlia-011",
+     "pmid": "39925707",
+     "dx": "OMIM:621654",
+     "signs": 8,
+     "reference_bar": 1.517163183
+    },
+    {
+     "child_id": "dahlia-012",
+     "pmid": "39390489",
+     "dx": "OMIM:620401",
+     "signs": 6,
+     "reference_bar": 1.663990266
+    },
+    {
+     "child_id": "dahlia-013",
+     "pmid": "19353847",
+     "dx": "OMIM:604377",
+     "signs": 7,
+     "reference_bar": 1.540717192
+    },
+    {
+     "child_id": "dahlia-014",
+     "pmid": "22390233",
+     "dx": "OMIM:620817",
+     "signs": 8,
+     "reference_bar": 2.257650259
+    },
+    {
+     "child_id": "dahlia-015",
+     "pmid": "25233840",
+     "dx": "OMIM:620937",
+     "signs": 15,
+     "reference_bar": 1.777952364
+    },
+    {
+     "child_id": "dahlia-016",
+     "pmid": "28132691",
+     "dx": "OMIM:617516",
+     "signs": 15,
+     "reference_bar": 1.652144423
+    },
+    {
+     "child_id": "dahlia-017",
+     "pmid": "40650163",
+     "dx": "OMIM:621565",
+     "signs": 12,
+     "reference_bar": 1.886861161
+    },
+    {
+     "child_id": "dahlia-018",
+     "pmid": "34819510",
+     "dx": "OMIM:620796",
+     "signs": 22,
+     "reference_bar": 2.308998789
+    },
+    {
+     "child_id": "dahlia-019",
+     "pmid": "38099988",
+     "dx": "OMIM:620869",
+     "signs": 25,
+     "reference_bar": 2.255171037
+    },
+    {
+     "child_id": "dahlia-020",
+     "pmid": "31629014",
+     "dx": "OMIM:620836",
+     "signs": 10,
+     "reference_bar": 2.247830351
+    },
+    {
+     "child_id": "dahlia-021",
+     "pmid": "33599011",
+     "dx": "OMIM:621600",
+     "signs": 3,
+     "reference_bar": 1.502217661
+    },
+    {
+     "child_id": "dahlia-022",
+     "pmid": "38630025",
+     "dx": "OMIM:621030",
+     "signs": 13,
+     "reference_bar": 2.343164465
+    },
+    {
+     "child_id": "dahlia-023",
+     "pmid": "19800048",
+     "dx": "OMIM:300804",
+     "signs": 4,
+     "reference_bar": 1.840517286
+    },
+    {
+     "child_id": "dahlia-024",
+     "pmid": "42286513",
+     "dx": "OMIM:117550",
+     "signs": 20,
+     "reference_bar": 1.300635436
+    },
+    {
+     "child_id": "dahlia-025",
+     "pmid": "36800604",
+     "dx": "OMIM:256300",
+     "signs": 8,
+     "reference_bar": 2.315038355
+    },
+    {
+     "child_id": "dahlia-026",
+     "pmid": "31705625",
+     "dx": "OMIM:621313",
+     "signs": 8,
+     "reference_bar": 1.747609056
+    },
+    {
+     "child_id": "dahlia-027",
+     "pmid": "36215968",
+     "dx": "OMIM:620903",
+     "signs": 6,
+     "reference_bar": 1.84820352
+    },
+    {
+     "child_id": "dahlia-028",
+     "pmid": "26578240",
+     "dx": "OMIM:614800",
+     "signs": 18,
+     "reference_bar": 1.574682439
+    },
+    {
+     "child_id": "dahlia-029",
+     "pmid": "35840178",
+     "dx": "OMIM:620894",
+     "signs": 5,
+     "reference_bar": 2.478025546
+    },
+    {
+     "child_id": "dahlia-030",
+     "pmid": "37710961",
+     "dx": "OMIM:620748",
+     "signs": 8,
+     "reference_bar": 1.490468751
+    },
+    {
+     "child_id": "dahlia-031",
+     "pmid": "31000419",
+     "dx": "OMIM:620686",
+     "signs": 6,
+     "reference_bar": 3.81695913
+    },
+    {
+     "child_id": "dahlia-032",
+     "pmid": "28620732",
+     "dx": "OMIM:252650",
+     "signs": 10,
+     "reference_bar": 1.583799287
+    },
+    {
+     "child_id": "dahlia-033",
+     "pmid": "30945334",
+     "dx": "OMIM:618443",
+     "signs": 16,
+     "reference_bar": 1.643341656
+    },
+    {
+     "child_id": "dahlia-034",
+     "pmid": "24112114",
+     "dx": "OMIM:214500",
+     "signs": 3,
+     "reference_bar": 2.09805668
+    },
+    {
+     "child_id": "dahlia-035",
+     "pmid": "36214804",
+     "dx": "OMIM:621390",
+     "signs": 14,
+     "reference_bar": 1.82866357
+    },
+    {
+     "child_id": "dahlia-036",
+     "pmid": "36307226",
+     "dx": "OMIM:620537",
+     "signs": 10,
+     "reference_bar": 1.916550691
+    },
+    {
+     "child_id": "dahlia-037",
+     "pmid": "31340402",
+     "dx": "OMIM:206700",
+     "signs": 9,
+     "reference_bar": 1.622034819
+    },
+    {
+     "child_id": "dahlia-038",
+     "pmid": "25794864",
+     "dx": "OMIM:117360",
+     "signs": 13,
+     "reference_bar": 2.039297235
+    },
+    {
+     "child_id": "dahlia-039",
+     "pmid": "37167966",
+     "dx": "OMIM:620375",
+     "signs": 7,
+     "reference_bar": 2.407530628
+    },
+    {
+     "child_id": "dahlia-040",
+     "pmid": "12165566",
+     "dx": "OMIM:241850",
+     "signs": 5,
+     "reference_bar": 2.316735131
+    },
+    {
+     "child_id": "dahlia-041",
+     "pmid": "22701786",
+     "dx": "OMIM:227645",
+     "signs": 7,
+     "reference_bar": 1.593456495
+    },
+    {
+     "child_id": "dahlia-042",
+     "pmid": "17460694",
+     "dx": "OMIM:609053",
+     "signs": 5,
+     "reference_bar": 1.759247663
+    },
+    {
+     "child_id": "dahlia-043",
+     "pmid": "40192014",
+     "dx": "OMIM:621506",
+     "signs": 9,
+     "reference_bar": 2.429266664
+    },
+    {
+     "child_id": "dahlia-044",
+     "pmid": "19776401",
+     "dx": "OMIM:243700",
+     "signs": 19,
+     "reference_bar": 2.406953826
+    },
+    {
+     "child_id": "dahlia-045",
+     "pmid": "26931468",
+     "dx": "OMIM:614388",
+     "signs": 12,
+     "reference_bar": 1.671230474
+    },
+    {
+     "child_id": "dahlia-046",
+     "pmid": "37342957",
+     "dx": "OMIM:301109",
+     "signs": 8,
+     "reference_bar": 1.984569349
+    },
+    {
+     "child_id": "dahlia-047",
+     "pmid": "37369308",
+     "dx": "OMIM:620988",
+     "signs": 18,
+     "reference_bar": 1.64464976
+    },
+    {
+     "child_id": "dahlia-048",
+     "pmid": "20106987",
+     "dx": "OMIM:620727",
+     "signs": 12,
+     "reference_bar": 1.990323976
+    },
+    {
+     "child_id": "dahlia-049",
+     "pmid": "28742248",
+     "dx": "OMIM:618343",
+     "signs": 6,
+     "reference_bar": 1.339843147
+    },
+    {
+     "child_id": "dahlia-050",
+     "pmid": "27081549",
+     "dx": "OMIM:604841",
+     "signs": 8,
+     "reference_bar": 1.594249544
+    },
+    {
+     "child_id": "dahlia-051",
+     "pmid": "28542676",
+     "dx": "OMIM:621548",
+     "signs": 7,
+     "reference_bar": 2.427601503
+    },
+    {
+     "child_id": "dahlia-052",
+     "pmid": "12445216",
+     "dx": "OMIM:601553",
+     "signs": 4,
+     "reference_bar": 1.882871242
+    },
+    {
+     "child_id": "dahlia-053",
+     "pmid": "27374306",
+     "dx": "OMIM:616247",
+     "signs": 4,
+     "reference_bar": 2.967625206
+    },
+    {
+     "child_id": "dahlia-054",
+     "pmid": "25533820",
+     "dx": "OMIM:615982",
+     "signs": 11,
+     "reference_bar": 2.348152169
+    },
+    {
+     "child_id": "dahlia-055",
+     "pmid": "22509993",
+     "dx": "OMIM:267300",
+     "signs": 14,
+     "reference_bar": 2.325759993
+    },
+    {
+     "child_id": "dahlia-056",
+     "pmid": "8005589",
+     "dx": "OMIM:620398",
+     "signs": 5,
+     "reference_bar": 1.383796956
+    },
+    {
+     "child_id": "dahlia-057",
+     "pmid": "26453364",
+     "dx": "OMIM:608776",
+     "signs": 19,
+     "reference_bar": 1.618162161
+    },
+    {
+     "child_id": "dahlia-058",
+     "pmid": "30759870",
+     "dx": "OMIM:618000",
+     "signs": 24,
+     "reference_bar": 2.541234768
+    },
+    {
+     "child_id": "dahlia-059",
+     "sample": "b1",
+     "signs": 9,
+     "reference_bar": 1.455580289
+    }
+   ]
+  },
+  {
+   "registry": "Elm",
+   "rows": [
+    {
+     "child_id": "elm-001",
+     "pmid": "33776626",
+     "dx": "OMIM:603671",
+     "signs": 7,
+     "reference_bar": 1.680228877
+    },
+    {
+     "child_id": "elm-002",
+     "pmid": "30568144",
+     "dx": "OMIM:277700",
+     "signs": 14,
+     "reference_bar": 1.552612619
+    },
+    {
+     "child_id": "elm-003",
+     "pmid": "20577006",
+     "dx": "OMIM:184252",
+     "signs": 6,
+     "reference_bar": 2.716160622
+    },
+    {
+     "child_id": "elm-004",
+     "pmid": "16477365",
+     "dx": "OMIM:274700",
+     "signs": 9,
+     "reference_bar": 1.930593607
+    },
+    {
+     "child_id": "elm-005",
+     "pmid": "34976470",
+     "dx": "OMIM:301127",
+     "signs": 7,
+     "reference_bar": 1.768647088
+    },
+    {
+     "child_id": "elm-006",
+     "pmid": "36282599",
+     "dx": "OMIM:620601",
+     "signs": 15,
+     "reference_bar": 1.882460645
+    },
+    {
+     "child_id": "elm-007",
+     "pmid": "34612517",
+     "dx": "OMIM:617478",
+     "signs": 3,
+     "reference_bar": 2.108240475
+    },
+    {
+     "child_id": "elm-008",
+     "pmid": "26805781",
+     "dx": "OMIM:616878",
+     "signs": 16,
+     "reference_bar": 1.691788779
+    },
+    {
+     "child_id": "elm-009",
+     "pmid": "35618278",
+     "dx": "OMIM:621248",
+     "signs": 6,
+     "reference_bar": 2.202287784
+    },
+    {
+     "child_id": "elm-010",
+     "pmid": "37057295",
+     "dx": "OMIM:617140",
+     "signs": 25,
+     "reference_bar": 1.605558708
+    },
+    {
+     "child_id": "elm-011",
+     "pmid": "41609011",
+     "dx": "OMIM:621591",
+     "signs": 18,
+     "reference_bar": 1.830201493
+    },
+    {
+     "child_id": "elm-012",
+     "pmid": "39810750",
+     "dx": "OMIM:301142",
+     "signs": 5,
+     "reference_bar": 2.302578778
+    },
+    {
+     "child_id": "elm-013",
+     "pmid": "24852293",
+     "dx": "OMIM:616831",
+     "signs": 8,
+     "reference_bar": 1.47405153
+    },
+    {
+     "child_id": "elm-014",
+     "pmid": "27259050",
+     "dx": "OMIM:159550",
+     "signs": 12,
+     "reference_bar": 2.138783471
+    },
+    {
+     "child_id": "elm-015",
+     "pmid": "32627184",
+     "dx": "OMIM:620654",
+     "signs": 17,
+     "reference_bar": 1.512709125
+    },
+    {
+     "child_id": "elm-016",
+     "pmid": "27753167",
+     "dx": "OMIM:620747",
+     "signs": 19,
+     "reference_bar": 1.999832381
+    },
+    {
+     "child_id": "elm-017",
+     "pmid": "28069640",
+     "dx": "OMIM:620519",
+     "signs": 14,
+     "reference_bar": 2.303260395
+    },
+    {
+     "child_id": "elm-018",
+     "pmid": "11179005",
+     "dx": "OMIM:311200",
+     "signs": 6,
+     "reference_bar": 1.589691279
+    },
+    {
+     "child_id": "elm-019",
+     "pmid": "25870235",
+     "dx": "OMIM:621295",
+     "signs": 15,
+     "reference_bar": 1.444349165
+    },
+    {
+     "child_id": "elm-020",
+     "pmid": "36105815",
+     "dx": "OMIM:616576",
+     "signs": 11,
+     "reference_bar": 1.812203233
+    },
+    {
+     "child_id": "elm-021",
+     "pmid": "39183344",
+     "dx": "OMIM:621261",
+     "signs": 7,
+     "reference_bar": 2.24011251
+    },
+    {
+     "child_id": "elm-022",
+     "pmid": "36149814",
+     "dx": "OMIM:610370",
+     "signs": 18,
+     "reference_bar": 1.966832805
+    },
+    {
+     "child_id": "elm-023",
+     "pmid": "30885847",
+     "dx": "OMIM:132900",
+     "signs": 4,
+     "reference_bar": 1.967750785
+    },
+    {
+     "child_id": "elm-024",
+     "pmid": "28584669",
+     "dx": "OMIM:193700",
+     "signs": 12,
+     "reference_bar": 1.727460499
+    },
+    {
+     "child_id": "elm-025",
+     "pmid": "27753196",
+     "dx": "OMIM:616638",
+     "signs": 10,
+     "reference_bar": 1.636463623
+    },
+    {
+     "child_id": "elm-026",
+     "pmid": "33897766",
+     "dx": "OMIM:621373",
+     "signs": 9,
+     "reference_bar": 1.635893414
+    },
+    {
+     "child_id": "elm-027",
+     "pmid": "35583550",
+     "dx": "OMIM:621224",
+     "signs": 5,
+     "reference_bar": 2.469100478
+    },
+    {
+     "child_id": "elm-028",
+     "pmid": "23086397",
+     "dx": "OMIM:614959",
+     "signs": 6,
+     "reference_bar": 1.41268234
+    },
+    {
+     "child_id": "elm-029",
+     "pmid": "42487474",
+     "dx": "OMIM:621749",
+     "signs": 11,
+     "reference_bar": 2.020760042
+    },
+    {
+     "child_id": "elm-030",
+     "pmid": "29026562",
+     "dx": "OMIM:301164",
+     "signs": 13,
+     "reference_bar": 1.977953565
+    },
+    {
+     "child_id": "elm-031",
+     "pmid": "36662884",
+     "dx": "OMIM:621097",
+     "signs": 7,
+     "reference_bar": 2.500056032
+    },
+    {
+     "child_id": "elm-032",
+     "pmid": "34920454",
+     "dx": "OMIM:621233",
+     "signs": 7,
+     "reference_bar": 2.3707341
+    },
+    {
+     "child_id": "elm-033",
+     "pmid": "35566429",
+     "dx": "OMIM:616873",
+     "signs": 9,
+     "reference_bar": 2.525729721
+    },
+    {
+     "child_id": "elm-034",
+     "pmid": "34089223",
+     "dx": "OMIM:620711",
+     "signs": 3,
+     "reference_bar": 1.891543975
+    },
+    {
+     "child_id": "elm-035",
+     "pmid": "26153216",
+     "dx": "OMIM:616977",
+     "signs": 13,
+     "reference_bar": 1.564008678
+    },
+    {
+     "child_id": "elm-036",
+     "pmid": "26675814",
+     "dx": "OMIM:617988",
+     "signs": 13,
+     "reference_bar": 1.992777534
+    },
+    {
+     "child_id": "elm-037",
+     "pmid": "17928598",
+     "dx": "OMIM:611556",
+     "signs": 3,
+     "reference_bar": 1.517134245
+    },
+    {
+     "child_id": "elm-038",
+     "pmid": "29175035",
+     "dx": "OMIM:610842",
+     "signs": 13,
+     "reference_bar": 2.12864233
+    },
+    {
+     "child_id": "elm-039",
+     "pmid": "36395340",
+     "dx": "OMIM:620776",
+     "signs": 10,
+     "reference_bar": 2.467792215
+    },
+    {
+     "child_id": "elm-040",
+     "pmid": "30569521",
+     "dx": "OMIM:617180",
+     "signs": 13,
+     "reference_bar": 1.583314316
+    },
+    {
+     "child_id": "elm-041",
+     "pmid": "26757254",
+     "dx": "OMIM:621667",
+     "signs": 10,
+     "reference_bar": 1.555827492
+    },
+    {
+     "child_id": "elm-042",
+     "pmid": "42993371",
+     "dx": "OMIM:255700",
+     "signs": 11,
+     "reference_bar": 1.797506861
+    },
+    {
+     "child_id": "elm-043",
+     "pmid": "21669885",
+     "dx": "OMIM:248250",
+     "signs": 8,
+     "reference_bar": 2.425144791
+    },
+    {
+     "child_id": "elm-044",
+     "pmid": "36546111",
+     "dx": "OMIM:620838",
+     "signs": 4,
+     "reference_bar": 4.245419179
+    },
+    {
+     "child_id": "elm-045",
+     "pmid": "8755636",
+     "dx": "OMIM:236200",
+     "signs": 4,
+     "reference_bar": 1.443449024
+    },
+    {
+     "child_id": "elm-046",
+     "pmid": "18930476",
+     "dx": "OMIM:614321",
+     "signs": 8,
+     "reference_bar": 1.989603953
+    },
+    {
+     "child_id": "elm-047",
+     "pmid": "27250579",
+     "dx": "OMIM:621692",
+     "signs": 30,
+     "reference_bar": 1.534375353
+    },
+    {
+     "child_id": "elm-048",
+     "pmid": "18456719",
+     "dx": "OMIM:115150",
+     "signs": 29,
+     "reference_bar": 1.888365589
+    },
+    {
+     "child_id": "elm-049",
+     "pmid": "35951741",
+     "dx": "OMIM:615983",
+     "signs": 21,
+     "reference_bar": 2.171596949
+    },
+    {
+     "child_id": "elm-050",
+     "pmid": "33688495",
+     "dx": "OMIM:615981",
+     "signs": 14,
+     "reference_bar": 2.170399186
+    },
+    {
+     "child_id": "elm-051",
+     "pmid": "22940089",
+     "dx": "OMIM:209900",
+     "signs": 5,
+     "reference_bar": 2.168612635
+    },
+    {
+     "child_id": "elm-052",
+     "pmid": "28065471",
+     "dx": "OMIM:617402",
+     "signs": 8,
+     "reference_bar": 1.276781095
+    },
+    {
+     "child_id": "elm-053",
+     "pmid": "38149472",
+     "dx": "OMIM:621468",
+     "signs": 14,
+     "reference_bar": 1.648393288
+    },
+    {
+     "child_id": "elm-054",
+     "pmid": "28754666",
+     "dx": "OMIM:621095",
+     "signs": 7,
+     "reference_bar": 2.203479982
+    },
+    {
+     "child_id": "elm-055",
+     "pmid": "37161035",
+     "dx": "OMIM:620465",
+     "signs": 3,
+     "reference_bar": 1.661967925
+    },
+    {
+     "child_id": "elm-056",
+     "pmid": "28823388",
+     "dx": "OMIM:102700",
+     "signs": 11,
+     "reference_bar": 2.299009712
+    },
+    {
+     "child_id": "elm-057",
+     "pmid": "24069336",
+     "dx": "OMIM:615193",
+     "signs": 3,
+     "reference_bar": 2.404529681
+    },
+    {
+     "child_id": "elm-058",
+     "pmid": "11333380",
+     "dx": "OMIM:161800",
+     "signs": 7,
+     "reference_bar": 2.636346059
+    },
+    {
+     "child_id": "elm-059",
+     "sample": "b2",
+     "signs": 8,
+     "reference_bar": 2.058720269
+    }
+   ]
+  },
+  {
+   "registry": "Fern",
+   "rows": [
+    {
+     "child_id": "fern-001",
+     "pmid": "30855487",
+     "dx": "OMIM:609637",
+     "signs": 9,
+     "reference_bar": 1.393498022
+    },
+    {
+     "child_id": "fern-002",
+     "pmid": "38325380",
+     "dx": "OMIM:301118",
+     "signs": 28,
+     "reference_bar": 1.69949156
+    },
+    {
+     "child_id": "fern-003",
+     "pmid": "31090908",
+     "dx": "OMIM:620542",
+     "signs": 5,
+     "reference_bar": 2.169507256
+    },
+    {
+     "child_id": "fern-004",
+     "pmid": "28509303",
+     "dx": "OMIM:162000",
+     "signs": 3,
+     "reference_bar": 2.802648859
+    },
+    {
+     "child_id": "fern-005",
+     "pmid": "34112922",
+     "dx": "OMIM:620535",
+     "signs": 9,
+     "reference_bar": 1.399315652
+    },
+    {
+     "child_id": "fern-006",
+     "pmid": "8825048",
+     "dx": "OMIM:613254",
+     "signs": 3,
+     "reference_bar": 2.393254968
+    },
+    {
+     "child_id": "fern-007",
+     "pmid": "29196670",
+     "dx": "OMIM:191100",
+     "signs": 5,
+     "reference_bar": 1.585335831
+    },
+    {
+     "child_id": "fern-008",
+     "pmid": "37958557",
+     "dx": "OMIM:621421",
+     "signs": 15,
+     "reference_bar": 1.583248648
+    },
+    {
+     "child_id": "fern-009",
+     "pmid": "20461149",
+     "dx": "OMIM:113620",
+     "signs": 9,
+     "reference_bar": 1.927472113
+    },
+    {
+     "child_id": "fern-010",
+     "pmid": "36328362",
+     "dx": "OMIM:610168",
+     "signs": 3,
+     "reference_bar": 1.816440275
+    },
+    {
+     "child_id": "fern-011",
+     "pmid": "30473892",
+     "dx": "OMIM:616354",
+     "signs": 10,
+     "reference_bar": 1.416232872
+    },
+    {
+     "child_id": "fern-012",
+     "pmid": "24715504",
+     "dx": "OMIM:139210",
+     "signs": 16,
+     "reference_bar": 1.601946115
+    },
+    {
+     "child_id": "fern-013",
+     "pmid": "34659104",
+     "dx": "OMIM:610759",
+     "signs": 12,
+     "reference_bar": 1.76571065
+    },
+    {
+     "child_id": "fern-014",
+     "pmid": "30448172",
+     "dx": "OMIM:619656",
+     "signs": 8,
+     "reference_bar": 1.720340465
+    },
+    {
+     "child_id": "fern-015",
+     "pmid": "21217753",
+     "dx": "OMIM:613795",
+     "signs": 8,
+     "reference_bar": 2.192960193
+    },
+    {
+     "child_id": "fern-016",
+     "pmid": "38054405",
+     "dx": "OMIM:620746",
+     "signs": 9,
+     "reference_bar": 1.468149642
+    },
+    {
+     "child_id": "fern-017",
+     "pmid": "27392076",
+     "dx": "OMIM:617056",
+     "signs": 10,
+     "reference_bar": 2.190646321
+    },
+    {
+     "child_id": "fern-018",
+     "pmid": "29883675",
+     "dx": "OMIM:614833",
+     "signs": 5,
+     "reference_bar": 1.691482861
+    },
+    {
+     "child_id": "fern-019",
+     "pmid": "35923690",
+     "dx": "OMIM:105650",
+     "signs": 6,
+     "reference_bar": 1.769491506
+    },
+    {
+     "child_id": "fern-020",
+     "pmid": "38859706",
+     "dx": "OMIM:620851",
+     "signs": 25,
+     "reference_bar": 1.657623492
+    },
+    {
+     "child_id": "fern-021",
+     "pmid": "37584719",
+     "dx": "OMIM:620816",
+     "signs": 10,
+     "reference_bar": 2.335148529
+    },
+    {
+     "child_id": "fern-022",
+     "pmid": "39050568",
+     "dx": "OMIM:160980",
+     "signs": 14,
+     "reference_bar": 1.918182972
+    },
+    {
+     "child_id": "fern-023",
+     "pmid": "28007986",
+     "dx": "OMIM:617527",
+     "signs": 14,
+     "reference_bar": 1.716810318
+    },
+    {
+     "child_id": "fern-024",
+     "pmid": "22305531",
+     "dx": "OMIM:300868",
+     "signs": 30,
+     "reference_bar": 1.814014706
+    },
+    {
+     "child_id": "fern-025",
+     "pmid": "15911822",
+     "dx": "OMIM:234200",
+     "signs": 9,
+     "reference_bar": 2.240724265
+    },
+    {
+     "child_id": "fern-026",
+     "pmid": "15781812",
+     "dx": "OMIM:620681",
+     "signs": 6,
+     "reference_bar": 1.939319142
+    },
+    {
+     "child_id": "fern-027",
+     "pmid": "38815585",
+     "dx": "OMIM:620985",
+     "signs": 9,
+     "reference_bar": 1.570288972
+    },
+    {
+     "child_id": "fern-028",
+     "pmid": "36147795",
+     "dx": "OMIM:312750",
+     "signs": 13,
+     "reference_bar": 1.640255669
+    },
+    {
+     "child_id": "fern-029",
+     "pmid": "11181649",
+     "dx": "OMIM:210200",
+     "signs": 13,
+     "reference_bar": 1.780962583
+    },
+    {
+     "child_id": "fern-030",
+     "pmid": "37065631",
+     "dx": "OMIM:621449",
+     "signs": 6,
+     "reference_bar": 1.769873589
+    },
+    {
+     "child_id": "fern-031",
+     "pmid": "25808063",
+     "dx": "OMIM:600373",
+     "signs": 4,
+     "reference_bar": 1.811127455
+    },
+    {
+     "child_id": "fern-032",
+     "pmid": "21487076",
+     "dx": "OMIM:620607",
+     "signs": 6,
+     "reference_bar": 2.361212053
+    },
+    {
+     "child_id": "fern-033",
+     "pmid": "40420380",
+     "dx": "OMIM:621474",
+     "signs": 8,
+     "reference_bar": 1.449503791
+    },
+    {
+     "child_id": "fern-034",
+     "pmid": "42168171",
+     "dx": "OMIM:621671",
+     "signs": 26,
+     "reference_bar": 2.269945016
+    },
+    {
+     "child_id": "fern-035",
+     "pmid": "2544998",
+     "dx": "OMIM:610549",
+     "signs": 4,
+     "reference_bar": 2.264127707
+    },
+    {
+     "child_id": "fern-036",
+     "pmid": "27108799",
+     "dx": "OMIM:616973",
+     "signs": 7,
+     "reference_bar": 1.5726182
+    },
+    {
+     "child_id": "fern-037",
+     "pmid": "33890291",
+     "dx": "OMIM:620423",
+     "signs": 15,
+     "reference_bar": 1.929501801
+    },
+    {
+     "child_id": "fern-038",
+     "pmid": "24623842",
+     "dx": "OMIM:615744",
+     "signs": 7,
+     "reference_bar": 1.956563721
+    },
+    {
+     "child_id": "fern-039",
+     "pmid": "38740982",
+     "dx": "OMIM:618089",
+     "signs": 4,
+     "reference_bar": 1.314979496
+    },
+    {
+     "child_id": "fern-040",
+     "pmid": "27099744",
+     "dx": "OMIM:615471",
+     "signs": 8,
+     "reference_bar": 1.563126994
+    },
+    {
+     "child_id": "fern-041",
+     "pmid": "20979188",
+     "dx": "OMIM:616914",
+     "signs": 21,
+     "reference_bar": 1.789476678
+    },
+    {
+     "child_id": "fern-042",
+     "pmid": "40244696",
+     "dx": "OMIM:621258",
+     "signs": 41,
+     "reference_bar": 1.905386647
+    },
+    {
+     "child_id": "fern-043",
+     "pmid": "30200888",
+     "dx": "OMIM:216400",
+     "signs": 5,
+     "reference_bar": 1.482169434
+    },
+    {
+     "child_id": "fern-044",
+     "pmid": "18266676",
+     "dx": "OMIM:301163",
+     "signs": 9,
+     "reference_bar": 3.333511581
+    },
+    {
+     "child_id": "fern-045",
+     "pmid": "40576023",
+     "dx": "OMIM:621344",
+     "signs": 18,
+     "reference_bar": 1.464019242
+    },
+    {
+     "child_id": "fern-046",
+     "pmid": "22522446",
+     "dx": "OMIM:621511",
+     "signs": 18,
+     "reference_bar": 1.794162358
+    },
+    {
+     "child_id": "fern-047",
+     "pmid": "42321500",
+     "dx": "OMIM:621209",
+     "signs": 8,
+     "reference_bar": 4.576379263
+    },
+    {
+     "child_id": "fern-048",
+     "pmid": "38572164",
+     "dx": "OMIM:130000",
+     "signs": 13,
+     "reference_bar": 2.079901649
+    },
+    {
+     "child_id": "fern-049",
+     "pmid": "17331980",
+     "dx": "OMIM:611182",
+     "signs": 8,
+     "reference_bar": 1.626851964
+    },
+    {
+     "child_id": "fern-050",
+     "pmid": "22560515",
+     "dx": "OMIM:610687",
+     "signs": 19,
+     "reference_bar": 2.138894424
+    },
+    {
+     "child_id": "fern-051",
+     "pmid": "23388215",
+     "dx": "OMIM:616249",
+     "signs": 7,
+     "reference_bar": 3.137260084
+    },
+    {
+     "child_id": "fern-052",
+     "pmid": "14742428",
+     "dx": "OMIM:620698",
+     "signs": 6,
+     "reference_bar": 1.930272359
+    },
+    {
+     "child_id": "fern-053",
+     "pmid": "20683840",
+     "dx": "OMIM:606693",
+     "signs": 11,
+     "reference_bar": 2.089269817
+    },
+    {
+     "child_id": "fern-054",
+     "pmid": "28124119",
+     "dx": "OMIM:617808",
+     "signs": 43,
+     "reference_bar": 1.982059162
+    },
+    {
+     "child_id": "fern-055",
+     "pmid": "31213928",
+     "dx": "OMIM:159950",
+     "signs": 10,
+     "reference_bar": 2.026275293
+    },
+    {
+     "child_id": "fern-056",
+     "pmid": "20358596",
+     "dx": "OMIM:123000",
+     "signs": 4,
+     "reference_bar": 1.498896817
+    },
+    {
+     "child_id": "fern-057",
+     "pmid": "19836009",
+     "dx": "OMIM:277600",
+     "signs": 6,
+     "reference_bar": 1.48226179
+    },
+    {
+     "child_id": "fern-058",
+     "pmid": "11050011",
+     "dx": "OMIM:301310",
+     "signs": 7,
+     "reference_bar": 1.802246565
+    }
+   ]
+  }
+ ],
+ "samples": {
+  "f1": {
+   "signs": [
+    "HP:0000966",
+    "HP:0002046",
+    "HP:0000508",
+    "HP:0001337",
+    "HP:0002360",
+    "HP:0002317",
+    "HP:0001611"
+   ],
+   "today": [
+    {
+     "registry": "Aster",
+     "candidate": null,
+     "closest": "aster-057",
+     "score": 1.406005683,
+     "next": 1.245134146,
+     "bar": 2.189541743
+    },
+    {
+     "registry": "Birch",
+     "candidate": null,
+     "closest": "birch-015",
+     "score": 1.206560243,
+     "next": 1.17622349,
+     "bar": 1.802406045
+    },
+    {
+     "registry": "Cedar",
+     "candidate": null,
+     "closest": "cedar-025",
+     "score": 1.643911351,
+     "next": 1.334864679,
+     "bar": 1.805962555
+    },
+    {
+     "registry": "Dahlia",
+     "candidate": "dahlia-059",
+     "closest": "dahlia-059",
+     "score": 3.89415203,
+     "next": 1.344297064,
+     "bar": 1.455580289
+    },
+    {
+     "registry": "Elm",
+     "candidate": null,
+     "closest": "elm-034",
+     "score": 1.596294547,
+     "next": 1.478739189,
+     "bar": 1.891543975
+    },
+    {
+     "registry": "Fern",
+     "candidate": null,
+     "closest": "fern-035",
+     "score": 1.163618755,
+     "next": 1.120823329,
+     "bar": 2.264127707
+    }
+   ]
+  },
+  "f2": {
+   "signs": [
+    "HP:0000155",
+    "HP:0002015",
+    "HP:0000613",
+    "HP:0000989",
+    "HP:0002829",
+    "HP:0001945",
+    "HP:0001072"
+   ],
+   "today": [
+    {
+     "registry": "Aster",
+     "candidate": null,
+     "closest": "aster-011",
+     "score": 1.636124006,
+     "next": 1.367819613,
+     "bar": 2.45083539
+    },
+    {
+     "registry": "Birch",
+     "candidate": null,
+     "closest": "birch-013",
+     "score": 1.716419056,
+     "next": 1.460854957,
+     "bar": 2.800390645
+    },
+    {
+     "registry": "Cedar",
+     "candidate": null,
+     "closest": "cedar-038",
+     "score": 1.977136039,
+     "next": 1.878839057,
+     "bar": 2.518926656
+    },
+    {
+     "registry": "Dahlia",
+     "candidate": null,
+     "closest": "dahlia-058",
+     "score": 1.348179387,
+     "next": 1.154927523,
+     "bar": 2.541234768
+    },
+    {
+     "registry": "Elm",
+     "candidate": null,
+     "closest": "elm-029",
+     "score": 1.484128097,
+     "next": 1.326642026,
+     "bar": 2.020760042
+    },
+    {
+     "registry": "Fern",
+     "candidate": null,
+     "closest": "fern-035",
+     "score": 1.791879402,
+     "next": 1.27743766,
+     "bar": 2.264127707
+    }
+   ],
+   "after_arrival": {
+    "registry": "Elm",
+    "candidate": "elm-059",
+    "closest": "elm-059",
+    "score": 4.179310729,
+    "next": 1.484128097,
+    "bar": 2.058720269
+   }
+  },
+  "p1": {
+   "signs": [
+    "HP:0004482",
+    "HP:0011003",
+    "HP:0000520",
+    "HP:0000490",
+    "HP:0001511",
+    "HP:0001166",
+    "HP:0003758",
+    "HP:0005328",
+    "HP:0002616"
+   ],
+   "today": [
+    {
+     "registry": "Aster",
+     "candidate": null,
+     "closest": "aster-005",
+     "score": 1.770726493,
+     "next": 1.452495166,
+     "bar": 2.394329786
+    },
+    {
+     "registry": "Birch",
+     "candidate": null,
+     "closest": "birch-026",
+     "score": 1.410150092,
+     "next": 1.369709911,
+     "bar": 1.784681726
+    },
+    {
+     "registry": "Cedar",
+     "candidate": null,
+     "closest": "cedar-049",
+     "score": 1.697741607,
+     "next": 1.476032687,
+     "bar": 1.881757352
+    },
+    {
+     "registry": "Dahlia",
+     "candidate": null,
+     "closest": "dahlia-004",
+     "score": 1.766034041,
+     "next": 1.487827388,
+     "bar": 1.861460689
+    },
+    {
+     "registry": "Elm",
+     "candidate": null,
+     "closest": "elm-048",
+     "score": 1.551781224,
+     "next": 1.414991595,
+     "bar": 1.888365589
+    },
+    {
+     "registry": "Fern",
+     "candidate": "fern-041",
+     "closest": "fern-041",
+     "score": 3.396216418,
+     "next": 1.526637755,
+     "bar": 1.789476678
+    }
+   ]
+  },
+  "p2": {
+   "signs": [
+    "HP:0003547",
+    "HP:0003388",
+    "HP:0000602",
+    "HP:0000508",
+    "HP:0030319",
+    "HP:0002515"
+   ],
+   "today": [
+    {
+     "registry": "Aster",
+     "candidate": null,
+     "closest": "aster-053",
+     "score": 1.735027753,
+     "next": 1.560006698,
+     "bar": 2.58972811
+    },
+    {
+     "registry": "Birch",
+     "candidate": null,
+     "closest": "birch-036",
+     "score": 1.599362113,
+     "next": 1.32734621,
+     "bar": 2.370432449
+    },
+    {
+     "registry": "Cedar",
+     "candidate": "cedar-033",
+     "closest": "cedar-033",
+     "score": 3.007226933,
+     "next": 1.723290133,
+     "bar": 1.961920458
+    },
+    {
+     "registry": "Dahlia",
+     "candidate": null,
+     "closest": "dahlia-039",
+     "score": 1.867089899,
+     "next": 1.609932198,
+     "bar": 2.407530628
+    },
+    {
+     "registry": "Elm",
+     "candidate": null,
+     "closest": "elm-058",
+     "score": 1.96609999,
+     "next": 1.559604247,
+     "bar": 2.636346059
+    },
+    {
+     "registry": "Fern",
+     "candidate": null,
+     "closest": "fern-050",
+     "score": 2.049136539,
+     "next": 2.024337849,
+     "bar": 2.138894424
+    }
+   ]
+  },
+  "p3": {
+   "signs": [
+    "HP:0000767",
+    "HP:0001382",
+    "HP:0001763",
+    "HP:0000272",
+    "HP:0000448",
+    "HP:0000218",
+    "HP:0000347",
+    "HP:0000268"
+   ],
+   "today": [
+    {
+     "registry": "Aster",
+     "candidate": null,
+     "closest": "aster-005",
+     "score": 1.858024599,
+     "next": 1.705835094,
+     "bar": 2.394329786
+    },
+    {
+     "registry": "Birch",
+     "candidate": "birch-009",
+     "closest": "birch-009",
+     "score": 2.137979921,
+     "next": 1.624190044,
+     "bar": 1.821669877
+    },
+    {
+     "registry": "Cedar",
+     "candidate": null,
+     "closest": "cedar-021",
+     "score": 1.741775422,
+     "next": 1.664952605,
+     "bar": 1.874887378
+    },
+    {
+     "registry": "Dahlia",
+     "candidate": null,
+     "closest": "dahlia-009",
+     "score": 1.379603088,
+     "next": 1.197879688,
+     "bar": 1.62635718
+    },
+    {
+     "registry": "Elm",
+     "candidate": null,
+     "closest": "elm-005",
+     "score": 1.620912827,
+     "next": 1.481397321,
+     "bar": 1.768647088
+    },
+    {
+     "registry": "Fern",
+     "candidate": null,
+     "closest": "fern-024",
+     "score": 1.505452684,
+     "next": 1.44894156,
+     "bar": 1.814014706
+    }
+   ]
+  }
+ },
+ "pairs": {
+  "f1": {
+   "child_id": "dahlia-059",
+   "pmid": null,
+   "same": 6,
+   "close": 1,
+   "asked": 7,
+   "signs": [
+    {
+     "ref": "S1",
+     "asked": "HP:0000966",
+     "relation": "same",
+     "listed": "HP:0000966",
+     "common": null,
+     "seen_in": 0
+    },
+    {
+     "ref": "S2",
+     "asked": "HP:0002046",
+     "relation": "same",
+     "listed": "HP:0002046",
+     "common": null,
+     "seen_in": 2
+    },
+    {
+     "ref": "S3",
+     "asked": "HP:0000508",
+     "relation": "same",
+     "listed": "HP:0000508",
+     "common": null,
+     "seen_in": 17
+    },
+    {
+     "ref": "S4",
+     "asked": "HP:0001337",
+     "relation": "close",
+     "listed": "HP:0002378",
+     "common": "HP:0001337",
+     "seen_in": 15
+    },
+    {
+     "ref": "S5",
+     "asked": "HP:0002360",
+     "relation": "same",
+     "listed": "HP:0002360",
+     "common": null,
+     "seen_in": 6
+    },
+    {
+     "ref": "S6",
+     "asked": "HP:0002317",
+     "relation": "same",
+     "listed": "HP:0002317",
+     "common": null,
+     "seen_in": 3
+    },
+    {
+     "ref": "S7",
+     "asked": "HP:0001611",
+     "relation": "same",
+     "listed": "HP:0001611",
+     "common": null,
+     "seen_in": 1
+    }
+   ],
+   "only_listed": [
+    "HP:0000750",
+    "HP:0001382"
+   ],
+   "shared_signs": [
+    "HP:0000966",
+    "HP:0002046",
+    "HP:0000508",
+    "HP:0001337",
+    "HP:0002360",
+    "HP:0002317",
+    "HP:0001611"
+   ]
+  },
+  "f2": {
+   "child_id": "elm-059",
+   "pmid": null,
+   "same": 6,
+   "close": 1,
+   "asked": 7,
+   "signs": [
+    {
+     "ref": "S1",
+     "asked": "HP:0000155",
+     "relation": "same",
+     "listed": "HP:0000155",
+     "common": null,
+     "seen_in": 0
+    },
+    {
+     "ref": "S2",
+     "asked": "HP:0002015",
+     "relation": "same",
+     "listed": "HP:0002015",
+     "common": null,
+     "seen_in": 11
+    },
+    {
+     "ref": "S3",
+     "asked": "HP:0000613",
+     "relation": "same",
+     "listed": "HP:0000613",
+     "common": null,
+     "seen_in": 3
+    },
+    {
+     "ref": "S4",
+     "asked": "HP:0000989",
+     "relation": "same",
+     "listed": "HP:0000989",
+     "common": null,
+     "seen_in": 3
+    },
+    {
+     "ref": "S5",
+     "asked": "HP:0002829",
+     "relation": "same",
+     "listed": "HP:0002829",
+     "common": null,
+     "seen_in": 1
+    },
+    {
+     "ref": "S6",
+     "asked": "HP:0001945",
+     "relation": "close",
+     "listed": "HP:0001954",
+     "common": "HP:0001945",
+     "seen_in": 9
+    },
+    {
+     "ref": "S7",
+     "asked": "HP:0001072",
+     "relation": "same",
+     "listed": "HP:0001072",
+     "common": null,
+     "seen_in": 7
+    }
+   ],
+   "only_listed": [
+    "HP:0008404"
+   ],
+   "shared_signs": [
+    "HP:0000155",
+    "HP:0002015",
+    "HP:0000613",
+    "HP:0000989",
+    "HP:0002829",
+    "HP:0001945",
+    "HP:0001072"
+   ]
+  },
+  "p1": {
+   "child_id": "fern-041",
+   "pmid": "20979188",
+   "same": 8,
+   "close": 0,
+   "asked": 9,
+   "signs": [
+    {
+     "ref": "S1",
+     "asked": "HP:0004482",
+     "relation": "same",
+     "listed": "HP:0004482",
+     "common": null,
+     "seen_in": 1
+    },
+    {
+     "ref": "S2",
+     "asked": "HP:0011003",
+     "relation": "same",
+     "listed": "HP:0011003",
+     "common": null,
+     "seen_in": 3
+    },
+    {
+     "ref": "S3",
+     "asked": "HP:0000520",
+     "relation": "same",
+     "listed": "HP:0000520",
+     "common": null,
+     "seen_in": 8
+    },
+    {
+     "ref": "S4",
+     "asked": "HP:0000490",
+     "relation": "loose",
+     "listed": "HP:0000520",
+     "common": "HP:0100886",
+     "seen_in": 52
+    },
+    {
+     "ref": "S5",
+     "asked": "HP:0001511",
+     "relation": "same",
+     "listed": "HP:0001511",
+     "common": null,
+     "seen_in": 12
+    },
+    {
+     "ref": "S6",
+     "asked": "HP:0001166",
+     "relation": "same",
+     "listed": "HP:0001166",
+     "common": null,
+     "seen_in": 5
+    },
+    {
+     "ref": "S7",
+     "asked": "HP:0003758",
+     "relation": "same",
+     "listed": "HP:0003758",
+     "common": null,
+     "seen_in": 1
+    },
+    {
+     "ref": "S8",
+     "asked": "HP:0005328",
+     "relation": "same",
+     "listed": "HP:0005328",
+     "common": null,
+     "seen_in": 1
+    },
+    {
+     "ref": "S9",
+     "asked": "HP:0002616",
+     "relation": "same",
+     "listed": "HP:0002616",
+     "common": null,
+     "seen_in": 2
+    }
+   ],
+   "only_listed": [
+    "HP:0000278",
+    "HP:0000426",
+    "HP:0000218",
+    "HP:0001083",
+    "HP:0001518",
+    "HP:0009064",
+    "HP:0001187",
+    "HP:0100775",
+    "HP:0000978",
+    "HP:0001634",
+    "HP:0001015",
+    "HP:0002808",
+    "HP:0011968"
+   ],
+   "shared_signs": [
+    "HP:0004482",
+    "HP:0011003",
+    "HP:0000520",
+    "HP:0001511",
+    "HP:0001166",
+    "HP:0003758",
+    "HP:0005328",
+    "HP:0002616"
+   ]
+  },
+  "p2": {
+   "child_id": "cedar-033",
+   "pmid": "23326516",
+   "same": 3,
+   "close": 1,
+   "asked": 6,
+   "signs": [
+    {
+     "ref": "S1",
+     "asked": "HP:0003547",
+     "relation": "close",
+     "listed": "HP:0008997",
+     "common": "HP:0001446",
+     "seen_in": 8
+    },
+    {
+     "ref": "S2",
+     "asked": "HP:0003388",
+     "relation": "same",
+     "listed": "HP:0003388",
+     "common": null,
+     "seen_in": 1
+    },
+    {
+     "ref": "S3",
+     "asked": "HP:0000602",
+     "relation": "loose",
+     "listed": "HP:0025331",
+     "common": "HP:0000496",
+     "seen_in": 39
+    },
+    {
+     "ref": "S4",
+     "asked": "HP:0000508",
+     "relation": "same",
+     "listed": "HP:0000508",
+     "common": null,
+     "seen_in": 17
+    },
+    {
+     "ref": "S5",
+     "asked": "HP:0030319",
+     "relation": "loose",
+     "listed": "HP:0008944",
+     "common": "HP:0011805",
+     "seen_in": 54
+    },
+    {
+     "ref": "S6",
+     "asked": "HP:0002515",
+     "relation": "same",
+     "listed": "HP:0002515",
+     "common": null,
+     "seen_in": 4
+    }
+   ],
+   "only_listed": [
+    "HP:0003391",
+    "HP:0003327",
+    "HP:0025331",
+    "HP:0010535",
+    "HP:0012473",
+    "HP:0008944"
+   ],
+   "shared_signs": [
+    "HP:0001446",
+    "HP:0003388",
+    "HP:0000508",
+    "HP:0002515"
+   ]
+  },
+  "p3": {
+   "child_id": "birch-009",
+   "pmid": "20887961",
+   "same": 1,
+   "close": 2,
+   "asked": 8,
+   "signs": [
+    {
+     "ref": "S1",
+     "asked": "HP:0000767",
+     "relation": "close",
+     "listed": "HP:0000773",
+     "common": "HP:0000765",
+     "seen_in": 26
+    },
+    {
+     "ref": "S2",
+     "asked": "HP:0001382",
+     "relation": "loose",
+     "listed": "HP:0012385",
+     "common": "HP:0011729",
+     "seen_in": 36
+    },
+    {
+     "ref": "S3",
+     "asked": "HP:0001763",
+     "relation": "loose",
+     "listed": "HP:0001847",
+     "common": "HP:0001760",
+     "seen_in": 54
+    },
+    {
+     "ref": "S4",
+     "asked": "HP:0000272",
+     "relation": "loose",
+     "listed": "HP:0000327",
+     "common": "HP:0011821",
+     "seen_in": 39
+    },
+    {
+     "ref": "S5",
+     "asked": "HP:0000448",
+     "relation": "loose",
+     "listed": "HP:0000444",
+     "common": "HP:0005105",
+     "seen_in": 67
+    },
+    {
+     "ref": "S6",
+     "asked": "HP:0000218",
+     "relation": "same",
+     "listed": "HP:0000218",
+     "common": null,
+     "seen_in": 18
+    },
+    {
+     "ref": "S7",
+     "asked": "HP:0000347",
+     "relation": "loose",
+     "listed": "HP:0000773",
+     "common": "HP:0009122",
+     "seen_in": 33
+    },
+    {
+     "ref": "S8",
+     "asked": "HP:0000268",
+     "relation": "close",
+     "listed": "HP:0030799",
+     "common": "HP:0000268",
+     "seen_in": 5
+    }
+   ],
+   "only_listed": [
+    "HP:0012385",
+    "HP:0001182",
+    "HP:0034391",
+    "HP:6000506",
+    "HP:0001847",
+    "HP:0000581",
+    "HP:0000444",
+    "HP:0000327",
+    "HP:0000358",
+    "HP:0000396",
+    "HP:0000160",
+    "HP:0000232",
+    "HP:0000882",
+    "HP:0000894"
+   ],
+   "shared_signs": [
+    "HP:0000765",
+    "HP:0000218",
+    "HP:0000268"
+   ]
+  }
+ },
+ "review": [
+  {
+   "pmid": "34490705",
+   "dx": "OMIM:142900",
+   "signs": [
+    "HP:0001684",
+    "HP:0001629",
+    "HP:0002092",
+    "HP:0009778",
+    "HP:0005301",
+    "HP:0001643",
+    "HP:0005180"
+   ],
+   "child_id": "aster-008",
+   "same_diagnosis": true
+  },
+  {
+   "pmid": "28940424",
+   "dx": "OMIM:168300",
+   "signs": [
+    "HP:0012514",
+    "HP:0003470",
+    "HP:0003552",
+    "HP:0003551",
+    "HP:0012899",
+    "HP:0010548",
+    "HP:0001324"
+   ],
+   "child_id": "aster-013",
+   "same_diagnosis": true
+  },
+  {
+   "pmid": "25849362",
+   "dx": "OMIM:603554",
+   "signs": [
+    "HP:0000964",
+    "HP:0000988",
+    "HP:0007381",
+    "HP:0001581",
+    "HP:0032022",
+    "HP:0025834",
+    "HP:0003212",
+    "HP:0002720",
+    "HP:0004315",
+    "HP:0410295",
+    "HP:0032139",
+    "HP:0001880"
+   ],
+   "child_id": "aster-016",
+   "same_diagnosis": true
+  },
+  {
+   "pmid": "41092193",
+   "dx": "OMIM:621535",
+   "signs": [
+    "HP:0000639",
+    "HP:0002015",
+    "HP:0002063",
+    "HP:0002495",
+    "HP:0001337",
+    "HP:0001348",
+    "HP:0002066",
+    "HP:0002067",
+    "HP:0001260",
+    "HP:0002120",
+    "HP:0006855"
+   ],
+   "child_id": "aster-018",
+   "same_diagnosis": true
+  },
+  {
+   "pmid": "24610295",
+   "dx": "OMIM:615513",
+   "signs": [
+    "HP:0001973",
+    "HP:0005403",
+    "HP:5210418",
+    "HP:0034839",
+    "HP:0008348",
+    "HP:0002720",
+    "HP:0003496",
+    "HP:0001744",
+    "HP:0005425",
+    "HP:0000403",
+    "HP:0008940",
+    "HP:0410301"
+   ],
+   "child_id": "aster-021",
+   "same_diagnosis": true
+  },
+  {
+   "pmid": "29297947",
+   "dx": "OMIM:616370",
+   "signs": [
+    "HP:0500230",
+    "HP:0030890",
+    "HP:0002490",
+    "HP:0000431",
+    "HP:0008897",
+    "HP:0012512",
+    "HP:0040288",
+    "HP:0003108",
+    "HP:0000505",
+    "HP:0001508",
+    "HP:0040272",
+    "HP:0001290"
+   ],
+   "child_id": "aster-035",
+   "same_diagnosis": true
+  },
+  {
+   "pmid": "17935235",
+   "dx": "OMIM:140000",
+   "signs": [
+    "HP:0000808",
+    "HP:0001773",
+    "HP:0010109",
+    "HP:0009778",
+    "HP:0100499",
+    "HP:0004209",
+    "HP:0001763"
+   ],
+   "child_id": "aster-036",
+   "same_diagnosis": true
+  },
+  {
+   "pmid": "43117567",
+   "dx": "OMIM:164745",
+   "signs": [
+    "HP:0000054",
+    "HP:0011220",
+    "HP:0045075",
+    "HP:0000446",
+    "HP:0000463",
+    "HP:0002000",
+    "HP:0001537",
+    "HP:0000508",
+    "HP:0010034",
+    "HP:0005792",
+    "HP:0004991",
+    "HP:0012106"
+   ],
+   "child_id": "aster-042",
+   "same_diagnosis": true
+  },
+  {
+   "pmid": "36267862",
+   "dx": "OMIM:150250",
+   "signs": [
+    "HP:0011220",
+    "HP:0000343",
+    "HP:0005280",
+    "HP:0011800",
+    "HP:0000175",
+    "HP:0000316",
+    "HP:0003834",
+    "HP:0001222",
+    "HP:0004976",
+    "HP:0002827",
+    "HP:0003301",
+    "HP:0004322"
+   ],
+   "child_id": "aster-043",
+   "same_diagnosis": true
+  },
+  {
+   "pmid": "34974531",
+   "dx": "OMIM:620943",
+   "signs": [
+    "HP:0004719",
+    "HP:0001320",
+    "HP:0002089",
+    "HP:0001562"
+   ],
+   "child_id": "aster-048",
+   "same_diagnosis": true
+  },
+  {
+   "pmid": "25105228",
+   "dx": "OMIM:603671",
+   "signs": [
+    "HP:0011803",
+    "HP:0010559",
+    "HP:0002690",
+    "HP:0000506",
+    "HP:0100629",
+    "HP:0000508",
+    "HP:0000316",
+    "HP:0001263",
+    "HP:0006951",
+    "HP:0002119",
+    "HP:0006866",
+    "HP:0001841"
+   ],
+   "child_id": "aster-020",
+   "same_diagnosis": false
+  },
+  {
+   "pmid": "30356099",
+   "dx": "OMIM:616211",
+   "signs": [
+    "HP:0033725",
+    "HP:0002059",
+    "HP:0002266",
+    "HP:0200134",
+    "HP:0001263",
+    "HP:0002353",
+    "HP:0000817"
+   ],
+   "child_id": "aster-055",
+   "same_diagnosis": false
+  },
+  {
+   "pmid": "39917307",
+   "dx": "OMIM:301000",
+   "signs": [
+    "HP:0003212",
+    "HP:0002850",
+    "HP:0001873",
+    "HP:0005537",
+    "HP:0001880",
+    "HP:0005415",
+    "HP:0000967"
+   ],
+   "child_id": "aster-044",
+   "same_diagnosis": false
+  },
+  {
+   "pmid": "42948907",
+   "dx": "OMIM:620535",
+   "signs": [
+    "HP:0000666",
+    "HP:0025405",
+    "HP:0001336",
+    "HP:0002080",
+    "HP:0002311",
+    "HP:0001310",
+    "HP:0100543",
+    "HP:0000739",
+    "HP:0001260",
+    "HP:0001263",
+    "HP:0033257",
+    "HP:0002136"
+   ],
+   "child_id": "aster-018",
+   "same_diagnosis": false
+  },
+  {
+   "pmid": "34435630",
+   "dx": "OMIM:621655",
+   "signs": [
+    "HP:0000044",
+    "HP:0030319",
+    "HP:0000831",
+    "HP:0045082",
+    "HP:0031775",
+    "HP:0001488",
+    "HP:0002240",
+    "HP:0001410",
+    "HP:0001405",
+    "HP:0001403",
+    "HP:0040217",
+    "HP:0031956"
+   ],
+   "child_id": "aster-002",
+   "same_diagnosis": false
+  },
+  {
+   "pmid": "29196670",
+   "dx": "OMIM:613254",
+   "signs": [
+    "HP:0012469",
+    "HP:0000717",
+    "HP:0001249",
+    "HP:0009719",
+    "HP:0009721",
+    "HP:0006772",
+    "HP:0009716",
+    "HP:0009717",
+    "HP:0009594",
+    "HP:0010615"
+   ],
+   "child_id": "aster-026",
+   "same_diagnosis": false
+  },
+  {
+   "pmid": "15731757",
+   "dx": "OMIM:609192",
+   "signs": [
+    "HP:0000316",
+    "HP:0000278",
+    "HP:0000272",
+    "HP:0004937",
+    "HP:0000977",
+    "HP:0010648",
+    "HP:0001519",
+    "HP:0005116",
+    "HP:0002616",
+    "HP:0001643",
+    "HP:0001631",
+    "HP:0002650"
+   ],
+   "child_id": "aster-005",
+   "same_diagnosis": false
+  },
+  {
+   "pmid": "11841556",
+   "dx": "OMIM:256500",
+   "signs": [
+    "HP:0002099",
+    "HP:0003212",
+    "HP:0007381",
+    "HP:0000964",
+    "HP:0001880",
+    "HP:0001510",
+    "HP:0001508",
+    "HP:0025810",
+    "HP:0000989",
+    "HP:0025811"
+   ],
+   "child_id": "aster-016",
+   "same_diagnosis": false
+  },
+  {
+   "pmid": "28283438",
+   "dx": "OMIM:619656",
+   "signs": [
+    "HP:0000268",
+    "HP:0008419",
+    "HP:0012727",
+    "HP:0005112"
+   ],
+   "child_id": "aster-029",
+   "same_diagnosis": false
+  },
+  {
+   "pmid": "36333968",
+   "dx": "OMIM:620511",
+   "signs": [
+    "HP:0001263",
+    "HP:0001249",
+    "HP:0000750",
+    "HP:0001250",
+    "HP:0000718",
+    "HP:0011968",
+    "HP:0000252",
+    "HP:0000286",
+    "HP:0020045",
+    "HP:0000414",
+    "HP:0000218",
+    "HP:0001382"
+   ],
+   "child_id": "aster-020",
+   "same_diagnosis": false
+  }
+ ]
+}

@@ -1,0 +1,68 @@
+{
+ "reference_version": "hp-2026-12-09+panel-347+r1",
+ "assumed_share_with_a_match": 0.15,
+ "rule": {
+  "true_pairs_flagged": [
+   0.34,
+   0.37
+  ],
+  "wrong_per_question": 1.1,
+  "wrong_per_right": 22
+ },
+ "runs": [
+  {
+   "seed": 11,
+   "askers": "first and second papers",
+   "questions": 700,
+   "true_pairs_flagged": 0.354,
+   "wrong_per_question": 1.111,
+   "wrong_per_question_without_match": 1.21,
+   "wrong_per_right": 22.5
+  },
+  {
+   "seed": 977,
+   "askers": "first and second papers",
+   "questions": 700,
+   "true_pairs_flagged": 0.37,
+   "wrong_per_question": 1.081,
+   "wrong_per_question_without_match": 1.177,
+   "wrong_per_right": 21
+  },
+  {
+   "seed": 90001,
+   "askers": "first and second papers",
+   "questions": 700,
+   "true_pairs_flagged": 0.344,
+   "wrong_per_question": 1.091,
+   "wrong_per_question_without_match": 1.189,
+   "wrong_per_right": 22.7
+  },
+  {
+   "seed": 11,
+   "askers": "third papers",
+   "questions": 149,
+   "true_pairs_flagged": 0.329,
+   "wrong_per_question": 1.101,
+   "wrong_per_question_without_match": 1.161,
+   "wrong_per_right": 23.4
+  },
+  {
+   "seed": 977,
+   "askers": "third papers",
+   "questions": 149,
+   "true_pairs_flagged": 0.309,
+   "wrong_per_question": 1,
+   "wrong_per_question_without_match": 1.04,
+   "wrong_per_right": 22.3
+  },
+  {
+   "seed": 90001,
+   "askers": "third papers",
+   "questions": 149,
+   "true_pairs_flagged": 0.376,
+   "wrong_per_question": 1.06,
+   "wrong_per_question_without_match": 1.154,
+   "wrong_per_right": 20.2
+  }
+ ]
+}

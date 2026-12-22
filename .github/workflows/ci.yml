@@ -30,3 +30,5 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run reset
+      - name: The data files are what the scripts write
+        run: npm run reference && npm run measure && git diff --exit-code

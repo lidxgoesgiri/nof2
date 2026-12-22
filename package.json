@@ -9,6 +9,9 @@
     "dev": "node backend/scripts/dev.ts",
     "reset": "node backend/scripts/reset.ts",
     "migrate": "node backend/scripts/migrate.ts",
+    "seed": "node backend/scripts/seed.ts",
+    "reference": "node backend/scripts/reference.ts",
+    "measure": "node backend/scripts/measure.ts",
     "typecheck": "node backend/node_modules/typescript/bin/tsc -p backend",
     "test": "node --test --test-isolation=none \"backend/src/**/*.test.ts\" \"backend/tests/**/*.test.ts\""
   }
