@@ -40,12 +40,14 @@ const PairShape = z.object({
 
 const verdictOf = ({ decided }: Pair) => decided && { verdict: decided.verdict, comment: decided.comment, decided_at: new Date(decided.decided_at).toISOString() };
 
+/** A diagnosis is written as "OMIM:616914 Marfan lipodystrophy syndrome"; papers may name the same disease differently. */
+const codeOf = (diagnosis: string) => diagnosis.split(" ")[0];
 /** Where the two published cases come from. A made-up child has no paper. */
 const papersOf = ({ question, child }: Pair) => {
   const known = question.pmid ? (knownPapers as Record<string, { title: string; diagnosis: string }>)[question.pmid] : undefined;
   const asked = known ? { pmid: question.pmid!, ...known } : null;
   const listed = child.pmid ? { pmid: child.pmid, title: child.paper_title!, diagnosis: child.published_diagnosis! } : null;
-  return { question: asked, child: listed, same_diagnosis: asked && listed && asked.diagnosis === listed.diagnosis };
+  return { question: asked, child: listed, same_diagnosis: asked && listed && codeOf(asked.diagnosis) === codeOf(listed.diagnosis) };
 };
 
 const pairOf = async (site: Site, world: World, questionId: string, childId: string) => {

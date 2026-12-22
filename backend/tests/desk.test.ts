@@ -109,6 +109,13 @@ test("papers and diagnoses are shown after the decision, and never before (T10)"
   assert.deepEqual(body.papers, { question: null, child: null, same_diagnosis: null }, "a made-up child has no paper");
 });
 
+test("two papers are about the same disease when its code is the same, whatever name each uses", async () => {
+  const desk = await coordinator("reg-6"), path = await pairPath(desk, golden.pairs.p1.child_id), db = sites.db("reg-6"), rename = (name: string) => db.query("UPDATE children SET published_diagnosis = $2 WHERE id = $1", [golden.pairs.p1.child_id, name]);
+  await rename("OMIM:616914 MFLS");
+  assert.equal((await desk.put(`${path}/verdict`, { verdict: "look_closer" })).body.papers.same_diagnosis, true);
+  await rename("OMIM:616914 Marfan lipodystrophy syndrome");
+});
+
 test("a verdict can be repeated and changed, until there is a contact", async () => {
   const desk = await askedBy("f1", "reg-4"), path = await pairPath(desk, "dahlia-059"), decide = (body: object) => desk.put(`${path}/verdict`, body);
   const first = (await decide({ verdict: "cannot_tell", comment: "Too few signs" })).body;
