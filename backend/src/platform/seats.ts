@@ -18,9 +18,11 @@ export type Seat = { world: World; role: Role };
 const WORLD_HOURS = 72;
 const cookieName = (site: Site) => `seat-${site.id}`;
 
-const seatFrom = async (db: Queryable, token: string | undefined): Promise<Seat | undefined> => {
+/** The seat of the browser that asks, as long as its world lasts. */
+export const seatOf = async (c: Context, site: Site): Promise<Seat | undefined> => {
+  const token = getCookie(c, cookieName(site));
   if (!token) return;
-  const { rows: [row] } = await db.query<{ id: string; kind: World["kind"]; role: Role; expires_at: Date }>(
+  const { rows: [row] } = await site.db.query<{ id: string; kind: World["kind"]; role: Role; expires_at: Date }>(
     `SELECT w.id, w.kind, s.role, w.expires_at FROM seats s JOIN worlds w ON w.id = s.world_id WHERE s.token_hash = $1 AND w.expires_at > now()`, [sha256(token)]);
   return row && { world: { id: row.id, kind: row.kind, expiresAt: row.expires_at }, role: row.role };
 };
@@ -45,7 +47,7 @@ const samePage = (site: Site): MiddlewareHandler<Env> => async (c, next) => {
 export const seated = (site: Site, limit: keyof Limits, { writes = false } = {}): MiddlewareHandler<Env>[] => [
   smallBody,
   async (c, next) => {
-    const seat = await seatFrom(site.db, getCookie(c, cookieName(site)));
+    const seat = await seatOf(c, site);
     if (!seat) throw new Problem("no-seat");
     c.set("seat", seat);
     await next();
@@ -72,7 +74,7 @@ export const seatRoutes = (site: Site) => {
     responses: { 200: answer(SeatShape, "The seat this browser already has"), 201: answer(SeatShape, "A new, empty world"), ...refusals("origin-not-allowed", "payload-too-large", "rate-limited") },
   }), async c => {
     const { fresh } = c.req.valid("json");
-    const current = fresh ? undefined : await seatFrom(site.db, getCookie(c, cookieName(site)));
+    const current = fresh ? undefined : await seatOf(c, site);
     if (current) return c.json(shown(current), 200);
     await spend(site, "newWorlds", addressOf(c, site));
     const seat: Seat = { world: { id: randomUUID(), kind: "visitor", expiresAt: new Date(Date.now() + WORLD_HOURS * 3_600_000) }, role: site.kind === "home" ? "family" : "coordinator" };

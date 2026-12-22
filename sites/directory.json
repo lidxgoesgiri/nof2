@@ -110,7 +110,7 @@
     }
   },
   "site_pays": {
-    "local": false,
+    "local": true,
     "production": false
   }
 }

@@ -20,10 +20,10 @@ Geneticists call a condition seen in only one patient an ["N of 1"](https://pmc.
 
 ## Run it
 
-One code base runs as eight separate sites: two family homes and six sample registries. Each has its own address, database and keys. You need Node 24 and Docker.
+One code base runs as eight separate sites: two family homes and six sample registries. Each has its own address, database and keys. You need Node 24 and Docker. No model key is needed: without one, a script answers in the chat instead of a model.
 
 ```sh
-npm run setup   # installs, starts a local Postgres, creates eight empty databases
+npm run setup   # installs, starts a local Postgres, creates and fills eight databases
 npm run dev     # http://localhost:4101 to http://localhost:4108
 npm test
 ```
