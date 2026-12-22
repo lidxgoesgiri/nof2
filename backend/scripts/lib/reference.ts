@@ -4,6 +4,8 @@ import { closest, listed, picture } from "../../src/reference/match.ts";
 import { askInPlainWords, barOf, deal, dealer, readOntology, readPapers, readTitles, weigh, REGISTRIES, type Case } from "./cohort.ts";
 
 const SEED = 11, REVIEW_PER_KIND = 10;
+/** Everything a body shows. Beside it the ontology also has words for death, pregnancy, severity and inheritance. */
+const BODY = "HP:0000118", CHILD_HAS_DIED = ["HP:0001645", "HP:0005716", "HP:0006583"];
 
 const lines = (rows: readonly unknown[]) => `[\n${rows.map(row => JSON.stringify(row)).join(",\n")}\n]`;
 const diagnosis = ({ dx, dxName }: Case) => `${dx} ${dxName}`;
@@ -61,6 +63,7 @@ export const buildReference = (): Record<string, string> => {
     "backend/data/papers.json": `${JSON.stringify(Object.fromEntries(papers), null, 1)}\n`,
     ...Object.fromEntries(lists.map((rows, r) => [`sites/reg-${r + 1}/children.json`, `${lines(rows)}\n`])),
     "sites/reg-1/review.json": `${lines([...right, ...wrong])}\n`,
-    "agents/page/vocabulary.json": `${lines(plainSigns.map(id => { const { name, lay } = ontology.entries.get(id)!; return { id, name, plain: lay }; }))}\n`,
+    // What a parent can search. The registries compare with the whole reference.
+    "agents/page/vocabulary.json": `${lines(plainSigns.filter(id => words.groupsOf(id).has(BODY) && !CHILD_HAS_DIED.includes(id)).map(id => { const { name, lay } = ontology.entries.get(id)!; return { id, name, plain: lay }; }))}\n`,
   };
 };
