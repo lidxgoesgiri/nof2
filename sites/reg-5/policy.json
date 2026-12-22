@@ -1,0 +1,62 @@
+{
+  "language": "id",
+  "min_signs": 4,
+  "facts": {
+    "keeps_question_days": 730,
+    "readers": ["coordinators"],
+    "research_use": "asks_first",
+    "shares_outside": "never"
+  },
+  "sections": [
+    {
+      "id": "E1",
+      "title": "Berapa lama kami menyimpannya",
+      "text": "Kami menerima pertanyaan dengan sedikitnya 4 tanda. Kami menyimpannya dua tahun (730 hari), atau sampai keluarga menariknya kembali.",
+      "title_en": "How long we keep it",
+      "text_en": "We accept a question with at least 4 signs. We keep it for two years (730 days), or until the family takes it back."
+    },
+    {
+      "id": "E2",
+      "title": "Siapa yang membacanya",
+      "text": "Hanya koordinator kami yang membaca pertanyaan.",
+      "title_en": "Who reads it",
+      "text_en": "Only our coordinators read questions."
+    },
+    {
+      "id": "E3",
+      "title": "Penelitian",
+      "text": "Kami bertanya dulu kepada keluarga sebelum memakai sebuah pertanyaan untuk penelitian.",
+      "title_en": "Research",
+      "text_en": "We ask the family first before we use a question in research."
+    },
+    {
+      "id": "E4",
+      "title": "Berbagi",
+      "text": "Kami tidak membagikan pertanyaan kepada siapa pun di luar registri ini.",
+      "title_en": "Sharing",
+      "text_en": "We share questions with nobody outside this registry."
+    },
+    {
+      "id": "E5",
+      "title": "Kontak",
+      "text": "Kami membuka kontak hanya setelah koordinator membaca pasangannya dan memutuskan untuk melihatnya lebih dekat, dan hanya dengan syarat yang diterima kedua keluarga.",
+      "title_en": "Contact",
+      "text_en": "We open a contact only after a coordinator has read the pair and decided to look closer, and only on terms that both families accept."
+    },
+    {
+      "id": "E6",
+      "title": "Menarik kembali pertanyaan",
+      "text": "Begitu Anda menarik sebuah pertanyaan, kami langsung menghapusnya. Surat yang sudah terkirim tetap ada pada kedua keluarga.",
+      "title_en": "Taking a question back",
+      "text_en": "When you take a question back, we delete it at once. A letter that was already sent stays with the families."
+    }
+  ],
+  "contact_options": {
+    "language": ["id", "fr", "en", "interpreter"],
+    "channel": ["voice", "letters"],
+    "companion": ["coordinator_present", "coordinator_on_call", "families_alone"],
+    "first_share": ["shared_signs", "first_names"],
+    "photos": ["never", "after_first_contact"],
+    "pace": ["no_deadline", "within_a_month"]
+  }
+}

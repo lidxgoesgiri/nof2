@@ -2,7 +2,7 @@
 
 **Helps parents of a child without a diagnosis ask many patient registries at once: is there another child like mine?**
 
-> Status: in development. The eight servers start and give visitors a private, temporary seat. Asking registries does not work yet.
+> Status: in development. The servers can ask registries, read back what each one holds, and take a question back. Coordinators can not decide on pairs yet, and there are no pages.
 
 ## The name
 
