@@ -40,7 +40,7 @@ It ends with exit code 1 when it finds a leak. Point it only at a site that is y
 
 ## What it found here
 
-`npm run leak` asks the six sample registries of this project over HTTP, on one computer, and writes [`evidence/leak.json`](../../evidence/leak.json). How they are asked is in [`backend/scripts/leak.ts`](../../backend/scripts/leak.ts).
+`npm run leak` asks the six sample registries of this project over HTTP, on one computer. One run is kept in [`evidence/leak.json`](../../evidence/leak.json). How they are asked is in [`backend/scripts/leak.ts`](../../backend/scripts/leak.ts).
 
 The first run found a real leak. Taking a question back took 3.86 ms when a coordinator had already opened a contact and 3.41 ms when not, because there was one more thing to write down. Whoever called the slower answer a match was right 60 times in 100. Now every question goes back after the same tenth of a second.
 

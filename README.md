@@ -23,12 +23,22 @@ Geneticists call a condition seen in only one patient an ["N of 1"](https://pmc.
 One code base runs as eight separate sites: two family homes and six sample registries. Each has its own address, database and keys. You need Node 24, Docker, and Chrome for the browser tests. No model key is needed: without one, a script answers in the chat instead of a model.
 
 ```sh
-npm run setup   # installs, starts a local Postgres, creates and fills eight databases
-npm run dev     # http://localhost:4101 to http://localhost:4108
-npm test        # the rules, the servers and the agents' actions
-npm run e2e     # whole stories in Chrome, with buttons and with agents
-npm run leak    # does an answer give away that there is a match?
+npm run setup    # installs, starts a local Postgres, creates and fills eight databases
+npm run dev      # http://localhost:4101 to http://localhost:4108
+npm run verify   # every check, from an empty start, in about three minutes
 ```
+
+`npm run verify` stops at the first thing that does not work. Each part also runs alone:
+
+| Command | What it checks |
+|---|---|
+| `npm test` | The matching rule, the servers and the agents' actions |
+| `npm run smoke` | One visit through all eight sites over plain HTTP |
+| `npm run e2e` | Whole stories in Chrome, with buttons and with agents |
+| `npm run conformance` | The contest's own checker, fetched from [its repository](https://github.com/cognizant-ai-labs/agentic-web) at the commit in [`agents/official.json`](agents/official.json). [Last run on all sixteen pages](evidence/conformance.json) |
+| `npm run leak` | Whether an answer gives away that there is a match. [How it works](tools/leak-check/README.md), [last run](evidence/leak.json) |
+
+The API of both kinds of site is described in [`contract/`](contract), written from the routes themselves.
 
 Licensed under [Apache-2.0](LICENSE).
 

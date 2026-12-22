@@ -1,0 +1,2922 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "N of 2: A family home",
+    "version": "1",
+    "license": {
+      "name": "Apache-2.0",
+      "url": "https://www.apache.org/licenses/LICENSE-2.0"
+    }
+  },
+  "components": {
+    "schemas": {
+      "Health": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "site_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "home",
+              "registry"
+            ]
+          },
+          "commit": {
+            "type": "string"
+          },
+          "site_pays": {
+            "type": "boolean"
+          },
+          "database": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "reference_version": {
+            "type": "string"
+          },
+          "children": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "status",
+          "site_id",
+          "kind",
+          "commit",
+          "site_pays"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "number"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "problem": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "problem"
+              ]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "title",
+          "status",
+          "request_id"
+        ]
+      },
+      "Seat": {
+        "type": "object",
+        "properties": {
+          "site_id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "visitor",
+              "review"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "family",
+              "coordinator",
+              "reviewer"
+            ]
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "site_id",
+          "kind",
+          "role",
+          "expires_at"
+        ]
+      },
+      "Upkeep": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          },
+          "retried": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "number"
+            }
+          }
+        },
+        "required": [
+          "deleted",
+          "retried"
+        ]
+      },
+      "Registry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "reg-1",
+              "reg-2",
+              "reg-3",
+              "reg-4",
+              "reg-5",
+              "reg-6"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string",
+            "format": "uri"
+          },
+          "agent": {
+            "type": "string",
+            "format": "uri"
+          },
+          "demo": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "reachable": {
+            "type": "boolean"
+          },
+          "policy": {
+            "$ref": "#/components/schemas/Rules"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "origin",
+          "agent",
+          "demo",
+          "reachable",
+          "policy"
+        ]
+      },
+      "Rules": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "version": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}$"
+          },
+          "language": {
+            "type": "string"
+          },
+          "min_signs": {
+            "type": "number"
+          },
+          "facts": {
+            "type": "object",
+            "properties": {
+              "keeps_question_days": {
+                "type": "number"
+              },
+              "readers": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "coordinators",
+                    "researchers"
+                  ]
+                }
+              },
+              "research_use": {
+                "type": "string",
+                "enum": [
+                  "never",
+                  "asks_first",
+                  "included"
+                ]
+              },
+              "shares_outside": {
+                "type": "string",
+                "enum": [
+                  "never",
+                  "companies"
+                ]
+              }
+            },
+            "required": [
+              "keeps_question_days",
+              "readers",
+              "research_use",
+              "shares_outside"
+            ]
+          }
+        },
+        "required": [
+          "version",
+          "language",
+          "min_signs",
+          "facts"
+        ]
+      },
+      "Ask": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "sample_id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "fictional",
+              "published"
+            ]
+          },
+          "signs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "taken_back_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "envelopes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "registry_id": {
+                  "type": "string",
+                  "enum": [
+                    "reg-1",
+                    "reg-2",
+                    "reg-3",
+                    "reg-4",
+                    "reg-5",
+                    "reg-6"
+                  ]
+                },
+                "state": {
+                  "type": "string",
+                  "enum": [
+                    "waiting",
+                    "sealed",
+                    "refused",
+                    "taking_back",
+                    "taken_back"
+                  ]
+                },
+                "refusal": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "policy-changed",
+                    "not-accepted",
+                    null
+                  ]
+                },
+                "policy_version": {
+                  "type": "string"
+                },
+                "changed_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "registry_id",
+                "state",
+                "refusal",
+                "policy_version",
+                "changed_at"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "sample_id",
+          "source",
+          "signs",
+          "created_at",
+          "taken_back_at",
+          "envelopes"
+        ]
+      },
+      "Seen": {
+        "type": "object",
+        "properties": {
+          "seen": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "registry_id": {
+                  "type": "string",
+                  "enum": [
+                    "reg-1",
+                    "reg-2",
+                    "reg-3",
+                    "reg-4",
+                    "reg-5",
+                    "reg-6"
+                  ]
+                },
+                "answer": {
+                  "type": "string",
+                  "enum": [
+                    "holds",
+                    "holds_nothing",
+                    "no_answer"
+                  ]
+                },
+                "row": {
+                  "$ref": "#/components/schemas/HeldQuestion"
+                }
+              },
+              "required": [
+                "registry_id",
+                "answer",
+                "row"
+              ]
+            }
+          }
+        },
+        "required": [
+          "seen"
+        ]
+      },
+      "HeldQuestion": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "question_id": {
+            "type": "string"
+          },
+          "world_id": {
+            "type": "string"
+          },
+          "home_id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "fictional",
+              "published"
+            ]
+          },
+          "pmid": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "signs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "policy_version": {
+            "type": "string"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "question_id",
+          "world_id",
+          "home_id",
+          "source",
+          "pmid",
+          "signs",
+          "policy_version",
+          "received_at",
+          "expires_at"
+        ]
+      },
+      "ContactTerms": {
+        "type": "object",
+        "properties": {
+          "sample_id": {
+            "type": "string",
+            "pattern": "^[a-z][0-9]$"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/TermLists"
+          },
+          "changed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "sample_id",
+          "terms",
+          "changed_at"
+        ]
+      },
+      "TermLists": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "en",
+                "es",
+                "fr",
+                "id",
+                "interpreter"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 5
+          },
+          "channel": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "letters",
+                "voice",
+                "video"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "companion": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "coordinator_present",
+                "coordinator_on_call",
+                "families_alone"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "first_share": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "shared_signs",
+                "first_names",
+                "first_names_and_country"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "photos": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "never",
+                "after_first_contact",
+                "from_the_start"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 3
+          },
+          "pace": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "no_deadline",
+                "within_a_month",
+                "within_a_week"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 3
+          }
+        },
+        "required": [
+          "language",
+          "channel",
+          "companion",
+          "first_share",
+          "photos",
+          "pace"
+        ],
+        "additionalProperties": false
+      },
+      "DoorAnswer": {
+        "type": "object",
+        "properties": {
+          "proposal": {
+            "$ref": "#/components/schemas/Terms"
+          },
+          "answers": {
+            "$ref": "#/components/schemas/Answers"
+          },
+          "all_ok": {
+            "type": "boolean"
+          },
+          "proposals_left": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "proposal",
+          "answers",
+          "all_ok",
+          "proposals_left"
+        ]
+      },
+      "Terms": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "es",
+              "fr",
+              "id",
+              "interpreter"
+            ]
+          },
+          "channel": {
+            "type": "string",
+            "enum": [
+              "letters",
+              "voice",
+              "video"
+            ]
+          },
+          "companion": {
+            "type": "string",
+            "enum": [
+              "coordinator_present",
+              "coordinator_on_call",
+              "families_alone"
+            ]
+          },
+          "first_share": {
+            "type": "string",
+            "enum": [
+              "shared_signs",
+              "first_names",
+              "first_names_and_country"
+            ]
+          },
+          "photos": {
+            "type": "string",
+            "enum": [
+              "never",
+              "after_first_contact",
+              "from_the_start"
+            ]
+          },
+          "pace": {
+            "type": "string",
+            "enum": [
+              "no_deadline",
+              "within_a_month",
+              "within_a_week"
+            ]
+          }
+        },
+        "required": [
+          "language",
+          "channel",
+          "companion",
+          "first_share",
+          "photos",
+          "pace"
+        ],
+        "additionalProperties": false
+      },
+      "Answers": {
+        "type": "object",
+        "properties": {
+          "language": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "rather": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok"
+            ]
+          },
+          "channel": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "rather": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok"
+            ]
+          },
+          "companion": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "rather": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok"
+            ]
+          },
+          "first_share": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "rather": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok"
+            ]
+          },
+          "photos": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "rather": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok"
+            ]
+          },
+          "pace": {
+            "type": "object",
+            "properties": {
+              "ok": {
+                "type": "boolean"
+              },
+              "rather": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ok"
+            ]
+          }
+        }
+      },
+      "Door": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "world": {
+                "$ref": "#/components/schemas/World"
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "asker"
+                ]
+              },
+              "question_id": {
+                "type": "string",
+                "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+              },
+              "token_hash": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{43}$"
+              }
+            },
+            "required": [
+              "world",
+              "side",
+              "question_id",
+              "token_hash"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "world": {
+                "$ref": "#/components/schemas/World"
+              },
+              "side": {
+                "type": "string",
+                "enum": [
+                  "listed"
+                ]
+              },
+              "sample_id": {
+                "type": "string",
+                "pattern": "^[a-z][0-9]$"
+              },
+              "token_hash": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9_-]{43}$"
+              }
+            },
+            "required": [
+              "world",
+              "side",
+              "sample_id",
+              "token_hash"
+            ],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "World": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "expires_at"
+        ],
+        "additionalProperties": false
+      },
+      "Share": {
+        "type": "object",
+        "properties": {
+          "first_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "country": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "additionalProperties": false
+      },
+      "Letter": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+          },
+          "registry_id": {
+            "type": "string",
+            "enum": [
+              "reg-1",
+              "reg-2",
+              "reg-3",
+              "reg-4",
+              "reg-5",
+              "reg-6"
+            ]
+          },
+          "registry_name": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "asker",
+              "listed"
+            ]
+          },
+          "sample_id": {
+            "type": "string",
+            "pattern": "^[a-z][0-9]$"
+          },
+          "terms": {
+            "$ref": "#/components/schemas/Terms"
+          },
+          "shared_signs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Sign"
+            }
+          },
+          "other": {
+            "type": "object",
+            "properties": {
+              "first_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "country": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "first_name",
+              "country"
+            ]
+          },
+          "opened_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "registry_id",
+          "registry_name",
+          "side",
+          "sample_id",
+          "terms",
+          "shared_signs",
+          "other",
+          "opened_at"
+        ]
+      },
+      "Sign": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "plain": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "plain"
+        ]
+      }
+    },
+    "parameters": {},
+    "securitySchemes": {
+      "seat": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "seat-<site id>",
+        "description": "A page's place at one site, set by POST /api/v1/seats. There are no accounts."
+      },
+      "signature": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-Site-Signature",
+        "description": "Another site signs its request with its Ed25519 key, base64url. Signed text, one line each: nof2-v1, method, path with query, X-Site-Time in Unix seconds, X-Site (the sender), the receiver, SHA-256 of the body in base64url. X-Site and X-Site-Time go along as headers."
+      }
+    }
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "Every site"
+        ],
+        "summary": "Is this site running, and which version",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": false,
+            "name": "deep",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid-request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate-limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/seats": {
+      "post": {
+        "tags": [
+          "Every site"
+        ],
+        "summary": "Take a seat: every page calls this when it loads",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "fresh": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  },
+                  "pass": {
+                    "type": "string",
+                    "maxLength": 2000
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The seat this browser already has, or the one its pass leads to",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Seat"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "A new, empty world",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Seat"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid-request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "pass-not-valid",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "origin-not-allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload-too-large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate-limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/passes": {
+      "post": {
+        "tags": [
+          "Every site"
+        ],
+        "summary": "A link that takes this browser to another site, into the same world",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "to": {
+                    "type": "string",
+                    "enum": [
+                      "home-a",
+                      "home-b",
+                      "reg-1",
+                      "reg-2",
+                      "reg-3",
+                      "reg-4",
+                      "reg-5",
+                      "reg-6"
+                    ]
+                  }
+                },
+                "required": [
+                  "to"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Works once, within five minutes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "url": {
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "expires_at": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  },
+                  "required": [
+                    "url",
+                    "expires_at"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid-request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "no-seat",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "origin-not-allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload-too-large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "pass-not-offered",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate-limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "seat": []
+          }
+        ]
+      }
+    },
+    "/api/v1/cron/upkeep": {
+      "get": {
+        "tags": [
+          "Every site"
+        ],
+        "summary": "Nightly round: deletes what is over and sends again what is left; answers in numbers only",
+        "responses": {
+          "200": {
+            "description": "How much was deleted and sent again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Upkeep"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid-request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/registries": {
+      "get": {
+        "tags": [
+          "Homes"
+        ],
+        "summary": "The six registries and what each does with a question",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            },
+            "required": false,
+            "name": "fresh",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A registry that did not answer has no policy and can't be chosen",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "registries": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Registry"
+                      }
+                    }
+                  },
+                  "required": [
+                    "registries"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid-request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "no-seat",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate-limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "seat": []
+          }
+        ]
+      }
+    },
+    "/api/v1/asks/{ask_id}": {
+      "put": {
+        "tags": [
+          "Homes"
+        ],
+        "summary": "Ask the chosen registries: one approval, one envelope each",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "required": true,
+            "name": "ask_id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sample_id": {
+                    "type": "string",
+                    "pattern": "^[a-z][0-9]$"
+                  },
+                  "signs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^HP:[0-9]{7}$"
+                    },
+                    "minItems": 4,
+                    "maxItems": 12
+                  },
+                  "registries": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "enum": [
+                            "reg-1",
+                            "reg-2",
+                            "reg-3",
+                            "reg-4",
+                            "reg-5",
+                            "reg-6"
+                          ]
+                        },
+                        "policy_version": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{8}$"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "policy_version"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 6
+                  }
+                },
+                "required": [
+                  "sample_id",
+                  "signs",
+                  "registries"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "This very request was already here",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ask"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Written down and sent; an envelope whose registry did not answer is still waiting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ask"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid-request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "no-seat",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "origin-not-allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "already-asked, same-id-different-body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload-too-large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "sample-cannot-ask, sign-not-in-sample",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate-limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "seat": []
+          }
+        ]
+      }
+    },
+    "/api/v1/asks": {
+      "get": {
+        "tags": [
+          "Homes"
+        ],
+        "summary": "All requests of this visit, newest first; what did not arrive is sent again first",
+        "responses": {
+          "200": {
+            "description": "Every request with its envelopes",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "asks": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Ask"
+                      }
+                    }
+                  },
+                  "required": [
+                    "asks"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid-request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "no-seat",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate-limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "seat": []
+          }
+        ]
+      }
+    },
+    "/api/v1/asks/{ask_id}/retry": {
+      "post": {
+        "tags": [
+          "Homes"
+        ],
+        "summary": "Send again what is waiting, and agree to rules that have changed",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "required": true,
+            "name": "ask_id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "confirm": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "enum": [
+                            "reg-1",
+                            "reg-2",
+                            "reg-3",
+                            "reg-4",
+                            "reg-5",
+                            "reg-6"
+                          ]
+                        },
+                        "policy_version": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{8}$"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "policy_version"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 6
+                  }
+                },
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The request after sending again",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ask"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid-request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "no-seat",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "origin-not-allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "taken-back",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload-too-large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate-limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "seat": []
+          }
+        ]
+      }
+    },
+    "/api/v1/asks/{ask_id}/take-back": {
+      "post": {
+        "tags": [
+          "Homes"
+        ],
+        "summary": "Take the question back from every registry",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "required": true,
+            "name": "ask_id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Taken back; an envelope whose registry did not answer is asked again later",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ask"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid-request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "no-seat",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "origin-not-allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload-too-large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate-limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "seat": []
+          }
+        ]
+      }
+    },
+    "/api/v1/asks/{ask_id}/seen": {
+      "get": {
+        "tags": [
+          "Homes"
+        ],
+        "summary": "What each registry holds right now, read back from the registry itself",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "required": true,
+            "name": "ask_id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One answer per envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Seen"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid-request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "no-seat",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate-limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "seat": []
+          }
+        ]
+      }
+    },
+    "/api/v1/contact-terms/{sample_id}": {
+      "get": {
+        "tags": [
+          "Homes"
+        ],
+        "summary": "What this family accepts for a first contact, the most wanted first",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][0-9]$"
+            },
+            "required": true,
+            "name": "sample_id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "changed_at is null as long as nothing was changed in this visit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactTerms"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid-request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "no-seat",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate-limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "seat": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "Homes"
+        ],
+        "summary": "Change what this family accepts, from the next question at its door on",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][0-9]$"
+            },
+            "required": true,
+            "name": "sample_id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "terms": {
+                    "$ref": "#/components/schemas/TermLists"
+                  }
+                },
+                "required": [
+                  "terms"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Kept for this visit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ContactTerms"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid-request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "no-seat",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "origin-not-allowed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload-too-large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate-limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "seat": []
+          }
+        ]
+      }
+    },
+    "/api/v1/doors/{door_id}/check": {
+      "get": {
+        "tags": [
+          "Homes, for registries"
+        ],
+        "summary": "Ask one family whether six terms suit it. It answers at most six different packages",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "required": true,
+            "name": "door_id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "en",
+                "es",
+                "fr",
+                "id",
+                "interpreter"
+              ]
+            },
+            "required": true,
+            "name": "language",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "letters",
+                "voice",
+                "video"
+              ]
+            },
+            "required": true,
+            "name": "channel",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "coordinator_present",
+                "coordinator_on_call",
+                "families_alone"
+              ]
+            },
+            "required": true,
+            "name": "companion",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "shared_signs",
+                "first_names",
+                "first_names_and_country"
+              ]
+            },
+            "required": true,
+            "name": "first_share",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "never",
+                "after_first_contact",
+                "from_the_start"
+              ]
+            },
+            "required": true,
+            "name": "photos",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "no_deadline",
+                "within_a_month",
+                "within_a_week"
+              ]
+            },
+            "required": true,
+            "name": "pace",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The secret of this door"
+            },
+            "required": true,
+            "description": "The secret of this door",
+            "name": "x-door-token",
+            "in": "header"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Term by term; for a no, only what the family would like most",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DoorAnswer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid-request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "door-closed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate-limited, too-many-proposals",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/doors/{door_id}": {
+      "put": {
+        "tags": [
+          "Homes, for registries"
+        ],
+        "summary": "Open a door to a family",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "required": true,
+            "name": "door_id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Door"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "This door was already here",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "talking",
+                        "held",
+                        "opened",
+                        "closed"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "A new door",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "talking",
+                        "held",
+                        "opened",
+                        "closed"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid-request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "bad-signature",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "same-id-different-body",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "door-closed, taken-back",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload-too-large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate-limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "signature": []
+          }
+        ]
+      }
+    },
+    "/api/v1/doors/{door_id}/letter": {
+      "put": {
+        "tags": [
+          "Homes, for registries"
+        ],
+        "summary": "Lay a letter ready; the family does not see it yet",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "required": true,
+            "name": "door_id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "terms": {
+                    "$ref": "#/components/schemas/Terms"
+                  },
+                  "shared_signs": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^HP:[0-9]{7}$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 12
+                  }
+                },
+                "required": [
+                  "terms",
+                  "shared_signs"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Held. What this family tells the other one, as far as the terms allow",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "share": {
+                      "$ref": "#/components/schemas/Share"
+                    }
+                  },
+                  "required": [
+                    "share"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid-request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "bad-signature",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "terms-not-accepted, already-sent",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "door-closed, taken-back",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload-too-large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate-limited, too-many-proposals",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "signature": []
+          }
+        ]
+      }
+    },
+    "/api/v1/doors/{door_id}/open": {
+      "post": {
+        "tags": [
+          "Homes, for registries"
+        ],
+        "summary": "Open the letter that is held under exactly these terms",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "required": true,
+            "name": "door_id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "terms": {
+                    "$ref": "#/components/schemas/Terms"
+                  },
+                  "other": {
+                    "$ref": "#/components/schemas/Share"
+                  }
+                },
+                "required": [
+                  "terms",
+                  "other"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The family can read it",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "opened"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "state"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid-request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "bad-signature",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "not-found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "letter-changed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "door-closed, taken-back",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload-too-large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "more-than-agreed",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate-limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "signature": []
+          }
+        ]
+      }
+    },
+    "/api/v1/doors/{door_id}/close": {
+      "post": {
+        "tags": [
+          "Homes, for registries"
+        ],
+        "summary": "Close a door for good",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$"
+            },
+            "required": true,
+            "name": "door_id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {},
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "204": {
+            "description": "Closed, whether or not it ever was here"
+          },
+          "400": {
+            "description": "invalid-request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "bad-signature",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "payload-too-large",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate-limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "signature": []
+          }
+        ]
+      }
+    },
+    "/api/v1/letters": {
+      "get": {
+        "tags": [
+          "Homes"
+        ],
+        "summary": "The letters this family may read, newest first",
+        "responses": {
+          "200": {
+            "description": "Only letters that are open. One that is still waiting is not mentioned",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "letters": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Letter"
+                      }
+                    }
+                  },
+                  "required": [
+                    "letters"
+                  ]
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "invalid-request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "no-seat",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "rate-limited",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "seat": []
+          }
+        ]
+      }
+    }
+  },
+  "webhooks": {}
+}

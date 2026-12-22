@@ -7,4 +7,5 @@ dist/
 *.tsbuildinfo
 coverage/
 test-results/
+e2e/.contest/
 .DS_Store
