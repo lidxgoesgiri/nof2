@@ -143,15 +143,18 @@ test("with the real limits, the sixty-first new world in an hour is refused and 
   } finally { await strict.stop(); }
 });
 
-test("a mistake in our own code answers 500 without saying what went wrong", async () => {
+test("a mistake in our own code answers 500, and the log keeps where it happened but not its message, which can hold what a family wrote", async () => {
   const broken = await startSites(["home-a"]);
   try {
-    broken.sites["home-a"].app.get("/api/v1/broken", () => { throw new Error("secret detail"); });
+    broken.sites["home-a"].app.get("/api/v1/broken", () => { throw Object.assign(new Error("cannot read 'secret detail'\nand its second line"), { code: "XX000" }); });
     const { status, text, body } = await broken.send("home-a", "GET", "/broken");
     assert.equal(status, 500);
     assert.equal(body.type, "/problems/internal");
     assert.doesNotMatch(text, /secret detail/);
-    assert.match(broken.log.at(-1)!, /secret detail/);
+    const line = broken.log.at(-1)!, { error } = JSON.parse(line);
+    assert.equal(error.code, "XX000");
+    assert.match(error.stack, /^ {4}at .*platform\.test\.ts/);
+    assert.doesNotMatch(line, /secret detail|second line/);
   } finally { await broken.stop(); }
 });
 

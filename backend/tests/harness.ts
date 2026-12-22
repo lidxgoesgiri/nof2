@@ -59,7 +59,7 @@ export const startSites = async <Id extends SiteId>(ids: readonly Id[], change: 
 
   const origin = (id: SiteId) => DIRECTORY.local[id].origin;
   const send = async (id: Id, method: string, path: string, body?: unknown, headers: Record<string, string> = {}) =>
-    read(await sites[id].app.request(`${origin(id)}/api/v1${path}`, { method, headers: { ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...headers }, ...(body === undefined ? {} : { body: typeof body === "string" ? body : JSON.stringify(body) }) }));
+    read(await sites[id].app.request(origin(id) + (path.startsWith("/api/") ? path : `/api/v1${path}`), { method, headers: { ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...headers }, ...(body === undefined ? {} : { body: typeof body === "string" ? body : JSON.stringify(body) }) }));
 
   return {
     sites, log, wire, down, send, origin,

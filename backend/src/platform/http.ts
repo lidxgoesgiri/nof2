@@ -1,6 +1,6 @@
 import { OpenAPIHono, z } from "@hono/zod-openapi";
 import { randomBytes } from "node:crypto";
-import type { MiddlewareHandler } from "hono";
+import type { Context, MiddlewareHandler } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { HTTPException } from "hono/http-exception";
 import { routePath } from "hono/route";
@@ -48,14 +48,16 @@ export const toProblem = (error: unknown): Problem =>
       : isDatabaseDown(error) ? new Problem("unavailable")
         : new Problem("internal");
 
+/** Keeps for the log line what went wrong. Only our own faults keep their error: its name and place. Its message can hold what a family wrote. */
+export const noted = (c: Context<Env>, error: unknown): Problem => {
+  const problem = toProblem(error), { name, stack, code } = error as Error & { code?: string };
+  c.set("failure", { problem: problem.kind, ...(PROBLEMS[problem.kind][0] >= 500 ? { error: { name, ...(code ? { code } : {}), stack: stack?.split("\n").filter(line => /^ {4}at /.test(line)).slice(0, 5).join("\n") } } : {}) });
+  return problem;
+};
+
 export const install = (app: OpenAPIHono<Env>) => {
   app.notFound(c => { c.set("failure", { problem: "not-found" }); return problemAnswer(c, new Problem("not-found"), c.get("requestId")); });
-  app.onError((error, c) => {
-    const problem = toProblem(error);
-    const { name, stack, code } = error as Error & { code?: string };
-    c.set("failure", { problem: problem.kind, ...(PROBLEMS[problem.kind][0] >= 500 ? { error: { name, ...(code ? { code } : {}), ...(stack ? { stack: stack.split("\n").slice(0, 6).join("\n") } : {}) } } : {}) });
-    return problemAnswer(c, problem, c.get("requestId"));
-  });
+  app.onError((error, c) => problemAnswer(c, noted(c, error), c.get("requestId")));
 };
 
 const ProblemShape = z.object({

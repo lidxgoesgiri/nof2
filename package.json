@@ -6,7 +6,7 @@
   "engines": { "node": "24.x" },
   "scripts": {
     "setup": "npm ci --prefix backend && docker compose up -d --wait && npm run reset",
-    "dev": "node backend/scripts/dev.ts",
+    "dev": "node --env-file-if-exists=.env backend/scripts/dev.ts",
     "reset": "node backend/scripts/reset.ts",
     "migrate": "node backend/scripts/migrate.ts",
     "seed": "node backend/scripts/seed.ts",
