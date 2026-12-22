@@ -12,6 +12,8 @@ Every child, story and family here is made up, or comes from a published paper. 
 
 The server of the listed family's home learns that a door was opened too, and nothing about the signs until a letter comes. Without the agents, nothing goes to a model provider. Every step has a button.
 
+A letter can hold a first name and a country, when both families allow it. The registry carries the letter, so its server reads them too. It does not keep them. [What a dishonest registry could do](limits.md#a-registry-learns-more-than-the-signs).
+
 ## What a registry holds
 
 For each question: its number, the number of the visit, the home it came from, whether the child is made up or from a paper, the number of that paper, the signs, the version of the rules the parent agreed to, when it arrived, and when it will be deleted. There is no field for a name or a story, so a home could not send one: a question with an extra field is refused ([`questions.ts`](../backend/src/registry/questions.ts)).
@@ -47,11 +49,13 @@ A site can also pay for the model itself. Its server then adds its own key and p
 
 One line per request: time, request number, site, method, route, status and duration, and for a fault its kind and its place in the code. The number of a question is left out. A visitor's address is turned into a code that is only used to count requests; the nightly round deletes those counts after two days. A [test](../backend/tests/logs.test.ts) reads the log of a whole visit and fails on a sign, a word of a family, or a key.
 
+The company that hosts a site can keep a log of its own, with the address of every request. Such an address can hold the number of a question or a door, and the six terms that a registry proposes to a home. It never holds a sign, a name or a key.
+
 ## How long things stay
 
 | What | Until |
 |---|---|
-| Everything of one visit, on all sites | 72 hours after it began. The nightly round removes it from the database within a day |
+| Everything of one visit, on all sites | 72 hours after it began. The nightly round removes it from the database, within about a day |
 | A question at a registry | The end of the visit, the registry's own limit, or the moment the parent takes it back |
 | The number of a question that was taken back | 73 hours, so that a late copy of it is refused |
 | A letter | The end of the visit |

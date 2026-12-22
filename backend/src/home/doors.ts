@@ -28,7 +28,7 @@ const TOLD = { shared_signs: [], first_names: ["first_name"], first_names_and_co
 export const ShareShape = z.strictObject({ first_name: z.string().min(1).max(40).optional(), country: z.string().min(1).max(60).optional() }).openapi("Share");
 type Share = z.infer<typeof ShareShape>;
 
-/** Settling never takes more than five packages. Without a limit, asking on and on would show everything a family accepts. */
+/** Settling never takes more than five packages, so this leaves room for one mistake. It is no protection: whoever asks cleverly knows all that a family accepts after five (docs/limits.md). */
 const MOST_PACKAGES = 6;
 
 /** Everything that happens to a door waits here for its turn. A door of another registry, or of a visit that is over, is not there. */

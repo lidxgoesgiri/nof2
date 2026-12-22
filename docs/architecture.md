@@ -40,7 +40,7 @@ sequenceDiagram
 3. **The registry keeps it sealed.** It refuses only what it can see in the question itself: too few signs, or rules that have changed since the parent read them. Otherwise it answers "received". [Why that answer gives nothing away](privacy.md#why-received-tells-nothing).
 4. **A coordinator opens the desk.** The registry compares its questions with its list at that moment ([`pairs.ts`](../backend/src/registry/pairs.ts)). The desk shows the pairs that pass the rule and a count of the questions that stay sealed. A child who joins the list later is compared with the old questions at the next look.
 5. **The coordinator decides.** They see the signs of both children side by side, how many of the 350 published children have each shared sign, and how often this rule is wrong. The verdict is "look closer", "not related" or "cannot tell". No agent has a tool for it.
-6. **Two homes are asked about terms.** The registry opens one door at each home. A courier agent for each door carries the same package there: language, channel, who is present, what is shared first, photos, and pace. The agent behind the door says which terms suit its family and what the family would rather have. Fixed rules work out the next package ([`package.js`](../agents/page/package.js)). A home answers at most six different packages, so nobody can go on asking until every wish is known.
+6. **Two homes are asked about terms.** The registry opens one door at each home. A courier agent for each door carries the same package there: language, channel, who is present, what is shared first, photos, and pace. The agent behind the door says which terms suit its family and what the family would rather have. Fixed rules work out the next package ([`package.js`](../agents/page/package.js)). A home answers at most six different packages; settling takes five at most.
 7. **One letter opens in two homes.** Both homes first hold the letter. Then the asking family's opens, then the other one ([`doors.ts`](../backend/src/registry/doors.ts)). A home refuses a letter under terms its family does not accept, or one that says more than was agreed.
 
 Until the letter opens, the parent can take the question back. Every registry deletes it, and doors that were opened for it close.
@@ -68,7 +68,7 @@ The rule is plain code without a model ([`match.ts`](../backend/src/reference/ma
 
 Someone else's number gets the same "not found" as a number that does not exist. The routes and their answers are in [`contract/`](../contract), written from the code.
 
-A visit is a private copy of the demo that lasts 72 hours. Going from one site to the next takes a link that works once, within five minutes, and only between the sites on the way of the demo ([`passes.ts`](../backend/src/platform/passes.ts)).
+A visit is a private copy of the demo that lasts 72 hours. Going from one site to the next takes a link that works once, within five minutes, and only between the sites on the way of the demo ([`passes.ts`](../backend/src/platform/passes.ts)). The site you leave signs that link, so [these sites have to trust each other with your visit](limits.md#changing-seats-is-part-of-the-demo).
 
 ## When something breaks
 

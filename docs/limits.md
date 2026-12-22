@@ -23,13 +23,23 @@ The sites have separate addresses, databases and keys, and they treat each other
 
 Each registry gets a question under another random number. In this demo they also get the number of the visit, so that you can walk from one site to the next. Even without it, two registries could recognise a question by its exact list of signs. A family that does not want this has to choose its registries accordingly.
 
+## A registry learns more than the signs
+
+The registry carries the letter between the two homes. Its server reads the first names and the country that the families allow in it, and it does not keep them. A dishonest registry could ask a home for them and never send the letter. It could also put five well-chosen packages to a home, and then know everything that family would accept.
+
+Homes that encrypt the letter for each other would keep the names from the registry. This is not built.
+
 ## A family that runs its own server can see a little more
 
-No page tells a family that a registry has opened a door to it. A family that runs its home on its own server could read that from the database. It would know that a coordinator is looking closer, but not at whom.
+No page tells a family that a registry has opened a door to it. A family that runs its home on its own server could read that from the database, and would know that a coordinator is looking closer. In this demo its server could also open the coordinator's desk, for the reason below.
 
 ## Changing seats is part of the demo
 
-You can walk from the parent's page to a coordinator's desk and on to the other family, without an account. That is how one visitor can see all sides. In real use, coordinators would sign in to their own registry, and no link would lead there from a family's page. Whoever gets your link within five minutes sits down in your visit; there is nothing private in it.
+You can walk from the parent's page to a coordinator's desk and on to the other family, without an account. That is how one visitor can see all sides. In real use, coordinators would sign in to their own registry, and no link would lead there from a family's page.
+
+The site you leave signs the link to the next one. A dishonest site could sign one for itself. Within a visit, the asking family's home could then sit down at the desk of a registry, and a registry at the page of the other family.
+
+Whoever gets your link within five minutes sits down in your visit, and a link from somebody else puts you in theirs. All families in it are made up. Do not type anything private.
 
 ## Agents can change the page without asking
 
