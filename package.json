@@ -1,0 +1,15 @@
+{
+  "name": "nof2",
+  "private": true,
+  "type": "module",
+  "license": "Apache-2.0",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "setup": "npm ci --prefix backend && docker compose up -d --wait && npm run reset",
+    "dev": "node backend/scripts/dev.ts",
+    "reset": "node backend/scripts/reset.ts",
+    "migrate": "node backend/scripts/migrate.ts",
+    "typecheck": "node backend/node_modules/typescript/bin/tsc -p backend",
+    "test": "node --test --test-isolation=none \"backend/src/**/*.test.ts\" \"backend/tests/**/*.test.ts\""
+  }
+}
