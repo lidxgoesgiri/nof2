@@ -2,7 +2,7 @@
 
 **Helps parents of a child without a diagnosis ask many patient registries at once: is there another child like mine?**
 
-> Status: in development. The servers can ask registries, read back what each one holds, and take a question back. Coordinators can not decide on pairs yet, and there are no pages.
+> Status: in development. The servers can ask registries, read back what each one holds, and take a question back. Coordinators can compare a question with a listed child and decide. Families can not be put in touch yet, and there are no pages.
 
 ## The name
 
