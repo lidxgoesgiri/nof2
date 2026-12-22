@@ -1,12 +1,12 @@
 import { CARE, job } from "./shared.js";
 
 /** @param {import("./shared.js").Where} where @returns {import("./shared.js").Network} */
-export const familyHelper = ({ site, registries }) => {
+export const familyHelper = ({ site, registries, asks }) => {
   const partners = registries.map(({ origin, slug, name }) => ({ url: `${origin}/${slug}_front`, label: `${name} registry` }));
   return {
     folder: "", name: "family_helper", front_man: "helper", brand: `N of 2: ${site.name}`, actions: "family-helper", partners,
     description: "Helps the parent of a child without a diagnosis ask patient registries, in private, whether they know another child with the same signs.",
-    sample_queries: ["Read my story and find the signs in it.", "I don't want companies to read this. Which registries fit?", "Ask the registries I ticked.", "What happened to my question?", "Take my question back."],
+    sample_queries: asks ? ["Read my story and find the signs in it.", "I don't want companies to read this. Which registries fit?", "Ask the registries I ticked.", "What happened to my question?", "Take my question back."] : ["Letters only, please."],
     agentTools: ["read_story", "find_signs", "draft_signs", "show_asks", "ask_registries", "take_back", "draft_contact_terms"],
     agents: [{
       name: "helper", function: job("Helps the parent whose page this is."),

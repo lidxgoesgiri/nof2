@@ -5,12 +5,12 @@ Every child, story and family here is made up, or comes from a published paper. 
 | | The story | The ticked signs | Whether a child is close | What a family wants for a first contact |
 |---|---|---|---|---|
 | **The parent** | Yes | Yes | Only by letter | Their own |
-| **Server of the asking family's home** | Not kept. It passes on to the model when this site pays for one | Yes | It learns that a registry has opened a door, but no page shows this | Its own family's |
+| **Server of the asking family's home** | Not kept. It reads the chat when the parent has no AI key of their own | Yes | It learns that a registry has opened a door, but no page shows this | Its own family's |
 | **Each registry that was asked** | No | Yes | Yes, in its own list | Only yes or no to what it proposes, and what the family would rather have |
 | **The other family** | No | Only the shared ones, in the letter | Only by letter | No |
 | **The model provider** | Yes, when the parent lets an agent read it | Yes, when an agent works with them | When a coordinator uses an agent | What a parent types in the chat, and answers to proposals |
 
-The server of the listed family's home learns that a door was opened too, and nothing about the signs until a letter comes. Without the agents, nothing goes to a model provider. Every step has a button.
+The server of the listed family's home learns that a door was opened too, and nothing about the signs until a letter comes. Nothing goes to a model provider without an AI key, or without the agents. Every step has a button.
 
 A letter can hold a first name and a country, when both families allow it. The registry carries the letter, so its server reads them too. It does not keep them. [What a dishonest registry could do](limits.md#a-registry-learns-more-than-the-signs).
 
@@ -39,11 +39,11 @@ The key to a family's door travels as private data that the runtime keeps out of
 
 No agent can give a verdict, open a contact or send a letter. Sending a question and taking one back open a dialog first. It shows the exact signs and registries.
 
-## Your own model key
+## Who answers in the chat
 
-A visitor can use their own key. The browser sends it straight to the provider they chose, never to one of these eight sites. On `localhost` only, the contest's runtime also keeps it in a cookie, so that the local sites share it.
+With a key of their own, visitors talk to the provider they chose. The browser sends the key and the chat straight there, never to one of these eight sites. On `localhost` only, the contest's runtime also keeps the key in a cookie, so that the local sites share it.
 
-A site can also pay for the model itself. Its server then adds its own key and passes the text of the chat on ([`proxy.ts`](../backend/src/llm/proxy.ts)). It keeps nothing of the chat, and it refuses pictures and files.
+Without a key, the chat goes to the site that the page belongs to, and a script there answers ([`script.ts`](../backend/src/llm/script.ts)). A site can also pay for a model. Its server then adds its own key and passes the text of the chat on ([`proxy.ts`](../backend/src/llm/proxy.ts)). In both cases the site keeps nothing of the chat, and it refuses pictures and files.
 
 ## What the logs hold
 

@@ -42,13 +42,13 @@ Every family and every registry is a site of its own, with its own agents, addre
 | Consent | The page asks before another site's agent is called, and shows the exact words before a question is sent or taken back | [`agents.spec.ts`](e2e/agents.spec.ts) |
 | Private data between agents | The key to a family's door never reaches a model | [`agents.spec.ts`](e2e/agents.spec.ts) reads every request to the model |
 | The contest's runtime and builder | Used as published | [Fingerprints are compared](agents/official.test.ts) |
-| [Otari](https://otari.ai) | The site can pay for the model, or visitors use their own key straight from their browser | [`model-proxy.test.ts`](backend/tests/model-proxy.test.ts). No real call yet |
+| The visitor's own AI key | It goes straight from the browser to the provider, by default [Otari](https://otari.ai). Without a key, a script on the site plays the same agents and says so | [`agents.spec.ts`](e2e/agents.spec.ts), [`model-proxy.test.ts`](backend/tests/model-proxy.test.ts). No real model has been called yet |
 
 [More about the agents](agents/README.md).
 
 ## Try it
 
-You need Node 24, Docker, and Chrome for the browser tests. No model key is needed: without one, a script answers in the chat instead of a model.
+You need Node 24, Docker, and Chrome for the browser tests. No AI key is needed: without one, a script answers in the chat. It knows the questions that the page suggests.
 
 ```sh
 npm run setup    # installs, starts a local Postgres, creates and fills eight databases
@@ -86,7 +86,8 @@ npm run dev      # http://localhost:4101 to http://localhost:4108
 | Eight separate sites, signed requests between them, matching, talks about terms, letters | Real code, run by the tests over HTTP and in Chrome |
 | 350 children on the registries' lists | Published, de-identified case reports. [Sources](docs/data.md) |
 | The six registries, their rules, two stories and four families | Made up, and labelled on the pages |
-| The model in local runs | A script. A real model has not been tried yet |
+| The assistant without an AI key | A script. It uses the agents' real tools, knows the suggested questions, and says that it is a script |
+| The assistant with an AI key | The same agents, run by a real model. That has not been tried yet |
 | Walking from the parent to the coordinator and to the other family | [Part of the demo](docs/limits.md#changing-seats-is-part-of-the-demo), not of real use |
 
 ## Others who work on this

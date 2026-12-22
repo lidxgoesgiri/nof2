@@ -26,12 +26,12 @@ const SIGNS = new Map(vocabulary.map(({ id, name, plain }) => [id, { id, name, p
 export const samplesFor = site => Object.fromEntries(Object.entries(samples).filter(([, { home }]) => home === site).map(([id, { source, label, pmid, story, can_ask, signs, also_ok }]) =>
   [id, { source, label, pmid, story, can_ask, signs: [...signs, ...also_ok].map(sign => SIGNS.get(sign)) }]));
 
-/** @param {string} id @param {"local" | "production"} environment */
-export const networksOf = (id, environment) => {
-  const { sites, site_pays } = directory, place = id => ({ id, name: sites[id].name, slug: sites[id].slug, origin: directory[environment][id].origin }), site = place(id);
-  const of = kind => Object.keys(sites).filter(id => sites[id].kind === kind).map(place), where = { site, homes: of("home"), registries: of("registry") };
-  // A visitor's own key goes straight to the provider. Our server only passes on calls that this site pays for.
-  const router = site_pays[environment] ? { base_url: `${site.origin}/api/llm/v1`, mock: false, publisher_funded: true, byok_router: OTARI } : { base_url: OTARI, mock: false, byok_router: OTARI };
+/** @param {string} id @param {"local" | "production"} environment @param {boolean} [pays] Whether this site has a key for visitors who have none. */
+export const networksOf = (id, environment, pays = directory.site_pays) => {
+  const { sites } = directory, place = id => ({ id, name: sites[id].name, slug: sites[id].slug, origin: directory[environment][id].origin }), site = place(id);
+  const of = kind => Object.keys(sites).filter(id => sites[id].kind === kind).map(place), where = { site, homes: of("home"), registries: of("registry"), asks: Object.values(samples).some(({ home, can_ask }) => home === id && can_ask) };
+  // A visitor's own key goes straight to the provider. Without one, the page asks this site: it passes the call on with its own key, or a script answers.
+  const router = { base_url: `${site.origin}/api/llm/v1`, ...(pays ? { mock: false, publisher_funded: true } : { mock: true }), byok_router: OTARI };
   return (sites[id].kind === "home" ? [familyHelper, familyDoor] : [registryFront, coordinatorDesk]).map(network => ({ ...network(where), site_name: network === registryFront || network === coordinatorDesk ? `${site.name} registry` : site.name, router }));
 };
 /** @typedef {ReturnType<typeof networksOf>[number]} Published */
@@ -59,7 +59,7 @@ const manifestOf = ({ name, front_man, brand, description, sample_queries, partn
 });
 
 /** @param {Published} network */
-const pageOf = ({ page: { title, start, heading, text } }) => `<!doctype html>
+const pageOf = ({ page: { title, start, heading, text }, router: { mock } }) => `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
@@ -81,7 +81,7 @@ const pageOf = ({ page: { title, start, heading, text } }) => `<!doctype html>
       <div id="panel"><p>Opening the page…</p></div>
       <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
         <h2 id="assistant-heading">Ask the assistant</h2>
-        <p class="assistant-note">Your messages, and what the assistant reads on this page, go to a language model. With your own key they go straight to the provider you choose below. You confirm anything that cannot be undone before it happens.</p>
+        <p class="assistant-note">Without an AI key of your own, ${mock ? "a script on this site answers" : "your messages go to a language model that this site pays for"}. With your own key, your messages and what the assistant reads on this page go straight to the provider you choose below. You confirm anything that cannot be undone before it happens.</p>
         <p id="assistant-status" role="status">Connecting the assistant… If this message stays, it could not load. Everything on this page also works without it.</p>
         <div id="agent-app">
           <div data-ns-slot="header"></div>
@@ -128,10 +128,10 @@ export const registerActions = actions => register(actions, ${shares.list}(BROWS
   return stdout.split("\n").filter(line => line.startsWith("WARNING"));
 };
 
-/** @param {string} id @param {"local" | "production"} environment @param {string} out */
-export const build = async (id, environment, out) => {
+/** @param {string} id @param {"local" | "production"} environment @param {string} out @param {boolean} [pays] */
+export const build = async (id, environment, out, pays) => {
   await rm(out, { recursive: true, force: true });
-  const networks = networksOf(id, environment), warnings = await Promise.all(networks.map(network => writeFolder(path.join(out, network.folder), network)));
+  const networks = networksOf(id, environment, pays), warnings = await Promise.all(networks.map(network => writeFolder(path.join(out, network.folder), network)));
   if (directory.sites[id].kind === "home") {
     await writeFile(path.join(out, "samples.json"), JSON.stringify(samplesFor(id)));
     await cp(path.join(HERE, "page/vocabulary.json"), path.join(out, "vocabulary.json"));

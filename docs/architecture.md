@@ -77,7 +77,8 @@ A visit is a private copy of the demo that lasts 72 hours. Going from one site t
 | A registry does not answer | "waiting" for that registry; the others go on | The same copy is sent again when the page looks, and once a night |
 | A letter stops halfway | "sending" at the desk; both homes show nothing, or the asking home shows its letter | The desk and the nightly round finish it. Until then nobody can send another one |
 | The parent takes the question back at that moment | The question is gone | Both doors close and keep no letter |
-| The model is missing or over its budget | A sentence that says so | Every step also has a button |
+| The visitor has no AI key | "Without an AI key it only knows these questions", with a button for each | A script on the site plays the agents with their real tools ([`script.ts`](../backend/src/llm/script.ts)). Every step also has a button |
+| The model does not answer, or a limit is reached | A sentence that says so | Every step also has a button |
 
 Each row has tests: [`asks.test.ts`](../backend/tests/asks.test.ts), [`interruptions.test.ts`](../backend/tests/interruptions.test.ts) and [`buttons.spec.ts`](../e2e/buttons.spec.ts).
 

@@ -1,5 +1,5 @@
 import { raiseLimits } from "./limits.js";
-import { askFirst } from "./panel.js";
+import { askFirst, el } from "./panel.js";
 
 /** @typedef {{ title: string, sentence: string, details: Record<string, string>, confirm: string, decline: string }} Dialog */
 
@@ -20,6 +20,17 @@ const showCard = request => {
   if (at && at !== document.body && !at.closest("#agent-app")) return;
   title.tabIndex = -1;
   title.focus();
+};
+
+/** The questions this network suggests, as buttons that ask them in the chat. @param {string[]} queries */
+const suggestions = queries => {
+  const box = el("div", { className: "suggestions" }, queries.map(words => el("button", { type: "button", onclick: () => {
+    /** @type {HTMLInputElement} */ (document.querySelector("#ns-input")).value = words;
+    /** @type {HTMLButtonElement} */ (document.querySelector("#ns-send")).click();
+  } }, words)));
+  box.setAttribute("role", "group");
+  box.setAttribute("aria-label", "Questions to start with");
+  return box;
 };
 
 /**
@@ -47,9 +58,10 @@ export const startAssistant = async (greeting, dialogs = {}) => {
       inChat();
       return decision;
     };
-    status.textContent = paid ? "The assistant is ready." : "The assistant needs your own AI provider key. Add it under AI model settings below. Everything else on this page works without it.";
+    status.textContent = paid ? `The assistant is ready.${engine.mockLLM ? " Without an AI key it only knows these questions:" : ""}` : "The assistant needs your own AI provider key. Add it under AI model settings below. Everything else on this page works without it.";
     const first = document.querySelector("#ns-msgs .ns-msg.bot");
     if (paid && first) first.textContent = greeting;
+    if (paid) status.after(suggestions(engine.top.manifest.networks[0].sample_queries));
   } catch (error) {
     status.textContent = "The assistant could not load. Everything on this page also works without it.";
     console.error("The assistant did not start", error);

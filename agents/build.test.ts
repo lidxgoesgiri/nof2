@@ -43,12 +43,16 @@ test("each courier carries the key to one door and brings one home's answer back
   assert.deepEqual(json("home-a", "door", "family_door.network.json").tools[0].allow, { to_upstream: { sly_data: ["door_answer"] } });
 });
 
-test("the visitor's own key goes to the provider, and the site's proxy only serves who has none", async () => {
-  const router = (dir: string) => JSON.parse(readFileSync(path.join(dir, "agent-manifest.json"), "utf8")).llm_router, online = path.join(out, "online");
-  assert.deepEqual(router(at("reg-4", "desk")), { base_url: `${origin("reg-4")}/api/llm/v1`, mock: false, publisher_funded: true, byok_router: "https://api.otari.ai/api/v1" });
-  await build("home-a", "production", online);
-  assert.equal(DIRECTORY.site_pays.production, false, "once the sites pay online, the lines below change");
-  assert.deepEqual(router(online), { base_url: "https://api.otari.ai/api/v1", mock: false, byok_router: "https://api.otari.ai/api/v1" });
+test("the visitor's own key goes to the provider, and the site itself only answers who has none", async () => {
+  const router = (dir: string) => JSON.parse(readFileSync(path.join(dir, "agent-manifest.json"), "utf8")).llm_router, note = (dir: string) => /<p class="assistant-note">(.*?)<\/p>/.exec(readFileSync(path.join(dir, "index.html"), "utf8"))![1]!;
+  const online = path.join(out, "online"), paid = path.join(out, "paid"), byok_router = "https://api.otari.ai/api/v1";
+  // Marked as no real model: a script answers.
+  assert.deepEqual(router(at("reg-4", "desk")), { base_url: `${origin("reg-4")}/api/llm/v1`, mock: true, byok_router });
+  await Promise.all([build("home-a", "production", online), build("home-a", "production", paid, true)]);
+  assert.deepEqual(router(online), { base_url: "https://n-of-2.vercel.app/api/llm/v1", mock: true, byok_router });
+  assert.deepEqual(router(paid), { base_url: "https://n-of-2.vercel.app/api/llm/v1", mock: false, publisher_funded: true, byok_router });
+  assert.match(note(online), /a script on this site answers.*With your own key.*straight to the provider/);
+  assert.match(note(paid), /a language model that this site pays for.*With your own key.*straight to the provider/);
   assert.ok(!files(online).some(file => !file.includes(`${path.sep}runtime${path.sep}`) && readFileSync(file, "utf8").includes("localhost")), "nothing online points at this computer");
 });
 

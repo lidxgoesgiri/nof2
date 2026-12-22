@@ -1,7 +1,11 @@
-/** The runtime marks an answer from a model with this name as scripted, so nobody takes it for a real one. */
+// What answers a visitor when this site has no model key and the visitor has none either. It plays the agents of the networks from fixed rules, with their own tools.
+/** The runtime marks an answer from a model with this name as "no real model", so nobody takes it for one. */
 const NAME = "neuro-san-mock-n-of-2";
+/** For whatever it does not know. It must not look as if somebody had understood. */
+const UNKNOWN = "No AI key is set, so a script answers. It only knows the questions suggested on this page. To ask anything else, add your own key under AI model settings. Every step also works with the buttons.";
 
-type Message = { role: string, content: string | null, tool_calls?: { id: string, function: { name: string } }[], tool_call_id?: string };
+type Message = { role: string, content: string | null, tool_calls?: { id?: string | undefined, function: { name: string } }[] | undefined, tool_call_id?: string | undefined };
+type Asked = { messages: Message[], tools?: { function: { name: string } }[] | undefined, stream?: boolean | undefined };
 /** What one agent knows when it is its turn: the request, its tools, and what they answered since that request. */
 type Turn = { said: string, tools: string[], answers: { tool: string, text: string, result: any }[] };
 type Reply = string | [tool: string, args?: object][];
@@ -15,7 +19,7 @@ const STORIES: [quote: string, phrase: string][] = [
   ["still chokes on dry food", "poor swallowing"], ["His knees and wrists ache", "joint pain"], ["he runs a fever", "fever"],
 ];
 /** Every registry numbers its rules in the same order. */
-const RULES: [about: RegExp, number: string][] = [[/compan|share/i, "4"], [/research/i, "3"], [/take|back/i, "6"], [/who|read/i, "2"], [/./, "1"]];
+const RULES: [about: RegExp, number: string][] = [[/compan|share/i, "4"], [/research/i, "3"], [/take.*back/i, "6"], [/\bcontact/i, "5"], [/who.*read/i, "2"], [/how long|keep/i, "1"]];
 const LETTERS = /letters only/i, REFUSED = "The coordinator did not allow this call.";
 /** Longer than the piece of a request that the runtime puts on a consent card by itself. */
 const COMPANIES = "Do you share questions with companies? A parent wants to know this before asking about a child, and does not want a company to read the signs. Please name the section of your rules that says so.";
@@ -29,12 +33,14 @@ const AGENTS: Record<string, (turn: Turn) => Reply> = {
     if (/story/i.test(said)) return last ? `${last.text} Please tick the ones that are right.` : [["story_listener", { request: said }]];
     if (/registries fit|companies/i.test(said)) return last ? answers.map(({ text }) => text).join("\n\n") : tools.filter(tool => tool.endsWith("_front")).map(tool => [tool, { request: COMPANIES }]);
     if (LETTERS.test(said)) return last ? trouble(last) ?? "Your wish is on the page. Keep it with the button there." : [["website_draft_contact_terms", { channel: ["letters"] }]];
+    const back = /take.*back/i.test(said), ask_now = /ticked/i.test(said);
+    if (!back && !ask_now && !/happened/i.test(said)) return UNKNOWN;
     if (!last) return [["website_show_asks"]];
     if (trouble(last)) return trouble(last)!;
     const { ready, asks, ask, envelopes } = last.result, states = (list: { registry: string, state: string }[]) => list.map(({ registry, state }) => `${registry}: ${state}`).join(", ");
     if (last.tool !== "website_show_asks") return `Done. ${ask}: ${states(envelopes)}.`;
-    if (/back/i.test(said) && asks.length) return [["website_take_back", { ask: asks[0].ask, registries: asks[0].envelopes.map(({ registry }: { registry: string }) => registry) }]];
-    if (/ticked|^ask/i.test(said)) return ready.signs.length < 4 || !ready.registries.length ? "Tick at least four signs and one registry first." : [["website_ask_registries", { registries: ready.registries, signs: ready.signs }]];
+    if (back && asks.length) return [["website_take_back", { ask: asks[0].ask, registries: asks[0].envelopes.map(({ registry }: { registry: string }) => registry) }]];
+    if (ask_now) return ready.signs.length < 4 || !ready.registries.length ? "Tick at least four signs and one registry first." : [["website_ask_registries", { registries: ready.registries, signs: ready.signs }]];
     return asks.length ? asks.map((one: { ask: string, envelopes: { registry: string, state: string }[] }) => `${one.ask}: ${states(one.envelopes)}.`).join("\n") : "You have not asked anything yet.";
   },
   "You read a parent's story": ({ answers }) => {
@@ -47,14 +53,17 @@ const AGENTS: Record<string, (turn: Turn) => Reply> = {
     return trouble(marked) ?? `I marked ${marked.result.kept.length} signs.`;
   },
   "You are the front desk": ({ said, answers: [rules] }) => {
+    const number = RULES.find(([about]) => about.test(said))?.[1];
+    if (!number) return UNKNOWN;
     if (!rules) return [["website_read_policy"]];
-    const section = rules.result?.sections?.find(({ id }: { id: string }) => id.slice(1) === RULES.find(([about]) => about.test(said))![1]);
+    const section = rules.result?.sections?.find(({ id }: { id: string }) => id.slice(1) === number);
     return section ? `${rules.result.registry}, section ${section.id}: ${section.text}` : trouble(rules) ?? "The rules do not say.";
   },
   "You are the desk clerk": ({ said, answers }) => {
     const last = answers.at(-1), pair = said.match(/\bP\d+\b/)?.[0];
     if (/send/i.test(said)) return 'Only you can send a letter: use the button "Send the letter to both families".';
     if (/note/i.test(said) && pair) return last ? last.text : [["pair_reader", { request: `Read ${pair} and write a note.` }]];
+    if (!/terms|my eyes/i.test(said)) return UNKNOWN;
     if (!/terms/i.test(said)) return !last ? [["website_read_desk"]] : trouble(last) ?? `${last.result.pairs.map((one: { pair: string, same: number, close: number }) => `${one.pair}: ${one.same} the same, ${one.close} close.`).join(" ") || "No pair waits."} Sealed questions: ${last.result.sealed}.`;
     if (answers.some(({ text }) => text === REFUSED)) return "You did not allow a call, so nothing was settled.";
     if (last?.tool !== "website_draft_package") return [["website_draft_package", !last && LETTERS.test(said) ? { prefer: { channel: "letters" } } : {}]];
@@ -88,13 +97,12 @@ export const play = (messages: Message[], tools: string[]): Reply => {
   const from = messages.findLastIndex(({ role }) => role === "user"), since = messages.slice(from + 1), calls = new Map(since.flatMap(({ tool_calls }) => tool_calls ?? []).map(({ id, function: { name } }) => [id, name]));
   const script = Object.entries(AGENTS).find(([first]) => messages[0]?.content?.startsWith(first))?.[1];
   const answers = since.filter(({ role }) => role === "tool").map(({ tool_call_id, content }) => ({ tool: calls.get(tool_call_id!) ?? "", ...parsed(content ?? "") }));
-  return script?.({ said: messages[from]?.content ?? "", tools, answers }) ?? "This computer has no model key, so a script wrote this sentence.";
+  return script?.({ said: messages[from]?.content ?? "", tools, answers }) ?? UNKNOWN;
 };
 
-/** Answers in the OpenAI format from fixed rules, so the page can be tried without a key. */
-export const scriptedModel = async (request: Request): Promise<Response> => {
-  if (request.method !== "POST" || !new URL(request.url).pathname.endsWith("/chat/completions")) return new Response("not found", { status: 404 });
-  const { messages, tools = [], stream } = await request.json() as { messages: Message[], tools?: { function: { name: string } }[], stream?: boolean }, reply = play(messages, tools.map(tool => tool.function.name)), said = typeof reply === "string";
+/** Answers in the OpenAI format. */
+export const scriptedAnswer = ({ messages, tools = [], stream }: Asked): Response => {
+  const reply = play(messages, tools.map(tool => tool.function.name)), said = typeof reply === "string";
   const message = said ? { role: "assistant", content: reply } : { role: "assistant", content: "", tool_calls: reply.map(([name, args = {}], index) => ({ index, id: `call-${crypto.randomUUID()}`, type: "function", function: { name, arguments: JSON.stringify(args) } })) };
   const finish_reason = said ? "stop" : "tool_calls";
   if (!stream) return Response.json({ model: NAME, choices: [{ index: 0, message, finish_reason }] });
