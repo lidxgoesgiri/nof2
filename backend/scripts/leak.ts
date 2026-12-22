@@ -13,7 +13,8 @@ import { startSites } from "../tests/harness.ts";
 import { allClosed, matched } from "../tests/story.ts";
 import { dealer, readOntology, readPapers } from "./lib/cohort.ts";
 
-const QUESTIONS = 200, TAKEN_BACK = 150, SLOW_HOME_MS = 300;
+// Each question goes out three times. On a busy computer, once was too few to find the built-in leak: 2 of 12 runs missed it.
+const QUESTIONS = 200, TIMES = 3, TAKEN_BACK = 150, SLOW_HOME_MS = 300;
 type Child = { id: string; signs: string[]; reference_bar: number; arrives_later: boolean };
 type Asked = { registry: RegistryId; signs: string[] };
 const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
@@ -61,7 +62,9 @@ export default async () => {
   const { rows: [world] } = await sites.db("home-a").query<{ id: string; expires_at: Date }>("SELECT id, expires_at FROM worlds"), desks = {} as Record<RegistryId, ReturnType<typeof sites.visitor>>;
   for (const { id, policy } of (await family.get("/registries")).body.registries) policies[id as RegistryId] = policy.version;
   for (const id of REGISTRY_IDS) { desks[id] = sites.visitor(id); await desks[id].post("/seats", { pass: (await family.post("/passes", { to: id })).body.url.split("#pass=")[1] }); }
-  const leave = ({ registry, signs }: Asked, port?: number) => () => ask(registry, "PUT", randomUUID(), { world: { id: world!.id, expires_at: world!.expires_at.toISOString() }, source: "fictional", signs, policy_version: policies[registry] }, port);
+  const leave = ({ registry, signs }: Asked, port: number) => () => ask(registry, "PUT", randomUUID(), { world: { id: world!.id, expires_at: world!.expires_at.toISOString() }, source: "fictional", signs, policy_version: policies[registry] }, port);
+
+  const often = (asked: Asked[], at = doors) => Array.from({ length: TIMES }, () => asked.map(one => leave(one, at[one.registry].port))).flat();
 
   // The mistake this design avoids: a registry that writes a match down while it answers.
   const eager = Object.fromEntries(await Promise.all(REGISTRY_IDS.map(async id => {
@@ -96,8 +99,8 @@ export default async () => {
   return {
     about: { reference_version: REFERENCE.version, where: "on one computer, over HTTP, signed by a home" },
     checks: [
-      { name: "Leaving a question, with and without a close child in the list", round: async () => ({ match: questions.match.map(one => leave(one)), none: questions.none.map(one => leave(one)) }) },
-      { name: "The same, at a registry that writes a match down while it answers", control: true, round: async () => ({ match: questions.match.map(one => leave(one, eager[one.registry].port)), none: questions.none.map(one => leave(one, eager[one.registry].port)) }) },
+      { name: "Leaving a question, with and without a close child in the list", round: async () => ({ match: often(questions.match), none: often(questions.none) }) },
+      { name: "The same, at a registry that writes a match down while it answers", control: true, round: async () => ({ match: often(questions.match, eager), none: often(questions.none, eager) }) },
       { name: "Reading a question back, with and without an open contact", round: async () => { kept ??= await talks(); return { match: each(kept.match, "GET"), none: each(kept.none, "GET") }; } },
       { name: "Taking a question back, with and without an open contact and a second home that is slow", round: async () => { const { match, none } = kept ?? await talks(); kept = undefined; return { match: each(match, "DELETE"), none: each(none, "DELETE") }; } },
     ],
