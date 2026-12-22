@@ -40,12 +40,13 @@ const samePage = (site: Site): MiddlewareHandler<Env> => async (c, next) => {
   await next();
 };
 
-/** Size, seat, limit, page: the same order everywhere, before the shape of the request is looked at. */
-export const seated = (site: Site, limit: keyof Limits, { writes = false } = {}): MiddlewareHandler<Env>[] => [
+/** Size, seat, limit, page: the same order everywhere, before the shape of the request is looked at. A reviewer of the blind review only reaches what is opened for reviewers. */
+export const seated = (site: Site, limit: keyof Limits, { writes = false, reviewers = false } = {}): MiddlewareHandler<Env>[] => [
   smallBody,
   async (c, next) => {
     const seat = await seatOf(c, site);
     if (!seat) throw new Problem("no-seat");
+    if (seat.role === "reviewer" && !reviewers) throw new Problem("not-found");
     c.set("seat", seat);
     await next();
   },
@@ -101,7 +102,7 @@ export const seatRoutes = (site: Site) => {
     responses: { 200: answer(z.object({ url: z.url(), expires_at: z.iso.datetime() }), "Works once, within five minutes"), ...refusals("no-seat", "origin-not-allowed", "payload-too-large", "pass-not-offered", "rate-limited") },
   }), async c => {
     const { to } = c.req.valid("json"), { world } = c.get("seat"), { directory, environment } = site.config, exp = Math.floor(Date.now() / 1000) + PASS_SECONDS;
-    if (world.kind !== "visitor" || !roleBehind(site.id, to, "visitor")) throw new Problem("pass-not-offered");
+    if (!roleBehind(site.id, to, "visitor")) throw new Problem("pass-not-offered");
     const token = signPass(site.keys, { id: randomUUID(), iss: site.id, aud: to, world: { id: world.id, expires_at: world.expiresAt.toISOString() }, kind: "visitor", exp });
     return c.json({ url: `${directory[environment][to].origin}/${isRegistryId(to) ? "desk/" : ""}#pass=${token}`, expires_at: new Date(exp * 1000).toISOString() }, 200);
   });

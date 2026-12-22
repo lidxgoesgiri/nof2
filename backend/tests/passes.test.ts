@@ -140,5 +140,5 @@ test("Aster signs the pass of a reviewer itself; it lasts as long as the review 
 test("a reviewer gets no pass to a home", async () => {
   const reviewer = sites.visitor("reg-1"), exp = Math.floor(Date.now() / 1000) + 86_400;
   await reviewer.post("/seats", { pass: forged("reg-1", { aud: "reg-1", kind: "review", world: { id: randomUUID(), expires_at: soon(24) }, exp }) });
-  assert.deepEqual(problem(await reviewer.post("/passes", { to: "home-b" })), [422, "pass-not-offered"]);
+  assert.deepEqual(problem(await reviewer.post("/passes", { to: "home-b" })), [404, "not-found"]);
 });
