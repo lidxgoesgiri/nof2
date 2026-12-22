@@ -166,18 +166,18 @@ test("wishes stay with the family, one set for each child", async ({ page }) => 
   await expect(page.getByRole("button", { name: "Keep these wishes" })).toBeDisabled();
 });
 
-test("start over opens a new world, and only after a yes", async ({ page }) => {
+test("a new demo world opens only after a yes", async ({ page }) => {
   await page.goto("/");
   await ask(page, GIRL);
-  await press(page, "Start over");
-  const dialog = page.getByRole("dialog", { name: "Start over?" });
+  await press(page, "Open a new demo world");
+  const dialog = page.getByRole("dialog", { name: "Open a new demo world?" });
   await page.keyboard.press("Enter");
   await expect(dialog).toBeVisible();
   await dialog.getByRole("button", { name: "Keep this one" }).click();
   await says(page, "Nothing changed.");
   await expect(question(page, "A1")).toBeVisible();
-  await press(page, "Start over");
-  await dialog.getByRole("button", { name: "Start over" }).click();
+  await press(page, "Open a new demo world");
+  await dialog.getByRole("button", { name: "Open a new one" }).click();
   await expect(question(page, "A1")).toHaveCount(0);
   await expect(page.getByRole("checkbox", { name: "Tremor", exact: true })).not.toBeChecked();
 });
@@ -304,7 +304,7 @@ test("whoever reviews blindly decides alone, and nothing on the page pushes or l
   await expect(page.getByRole("heading", { name: "Ask the assistant" })).toHaveCount(0);
   await expect(page.getByPlaceholder("Type a request…")).toHaveCount(0);
   await expect(page.getByText("wrong pairs for each right one")).toHaveCount(0);
-  await expect(page.getByRole("button", { name: "Start over" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Open a new demo world" })).toHaveCount(0);
   await press(page, /^Open P1$/);
   await press(page, "Cannot tell");
   await expect(page.getByText("You decided on 1 of 20 pairs.")).toBeVisible();

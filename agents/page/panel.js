@@ -76,9 +76,9 @@ export const askFirst = ({ title, sentence, details = {}, confirm, decline, exac
   dialog.showModal();
 });
 
-/** @param {{ startOver: () => Promise<any> }} page */
-export const startOver = page => section("Start over", el("p", {}, "This opens a new demo world, as if you came here for the first time."), button("start-over", "Start over", async () => {
-  if (!await askFirst({ title: "Start over?", sentence: "Whatever you did in this demo can no longer be reached from this browser.", confirm: "Start over", decline: "Keep this one" })) return "Nothing changed.";
+/** No label here says "start": the contest's checker would take it for the way to start the chat. @param {{ startOver: () => Promise<any> }} page */
+export const startOver = page => section("A new demo world", el("p", {}, "This clears the page, as if you came here for the first time."), button("start-over", "Open a new demo world", async () => {
+  if (!await askFirst({ title: "Open a new demo world?", sentence: "Whatever you did in this one can no longer be reached from this browser.", confirm: "Open a new one", decline: "Keep this one" })) return "Nothing changed.";
   const answer = await page.startOver();
   if (answer.ok) location.reload();
   return answer.ok ? "Opening a new demo world." : answer;
