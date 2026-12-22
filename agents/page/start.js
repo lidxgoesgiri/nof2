@@ -32,7 +32,11 @@ export const readingPage = path => {
  */
 export const startPage = async (page, { view, greeting, dialogs, opened }) => {
   const box = /** @type {Element} */ (document.querySelector("#panel")), pass = passFromLink();
-  const show = () => draw(box, page.get().seat.ok ? view() : [el("p", {}, why(page.get().trouble)), el("button", { type: "button", onclick: () => location.reload() }, "Try again")]);
+  const show = () => {
+    // A press counts only when it ends on the button it began on, so nothing is drawn while one is held down.
+    if (box.querySelector(":active")) { setTimeout(show, 50); return; }
+    draw(box, page.get().seat.ok ? view() : [el("p", {}, why(page.get().trouble)), el("button", { type: "button", onclick: () => location.reload() }, "Try again")]);
+  };
   // The seat is the first thing a page stores. The assistant waits for it, because the site's model proxy asks for one.
   const seated = new Promise(resolve => { const stop = page.subscribe(() => { stop(); resolve(undefined); }); });
   const started = page.start(pass);

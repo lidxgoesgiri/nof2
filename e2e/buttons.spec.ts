@@ -52,6 +52,27 @@ test("a family asks six registries, one coordinator looks closer, and both famil
   await expect(letter).not.toContainText("Lucía");
 });
 
+test("no press is lost on a slow connection: not while the last step ends, and not while the page draws itself again", async ({ page }) => {
+  await page.goto("/");
+  await ask(page, GIRL);
+  await press(page, "Go to the desk of Dahlia");
+  await press(page, "Open P1");
+  await page.route("**/api/v1/desk", async route => { await new Promise(resolve => setTimeout(resolve, 500)); await route.continue(); });
+  await press(page, "Look closer");
+  // This button is there as soon as the verdict is kept. The desk is still being read again then.
+  await press(page, "Open a contact");
+  await says(page, "Both homes were asked to open a door.");
+
+  await page.getByRole("button", { name: "End this contact without a letter" }).hover();
+  await page.mouse.down();
+  const read = page.waitForResponse("**/api/v1/desk");
+  await page.evaluate(() => document.dispatchEvent(new Event("visibilitychange")));
+  await (await read).finished();
+  await page.waitForTimeout(200);
+  await page.mouse.up();
+  await says(page, "This contact is closed.");
+});
+
 test("a child who joins the list later is compared with the questions that stayed sealed", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("radio", { name: "Made-up boy, nine years old" }).check();
