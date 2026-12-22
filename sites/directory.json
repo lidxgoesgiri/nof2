@@ -77,36 +77,36 @@
   },
   "production": {
     "home-a": {
-      "origin": "https://nof2.vercel.app",
-      "public_key": ""
+      "origin": "https://n-of-2.vercel.app",
+      "public_key": "B-6qaw4gmlU2VeeZZK0muP5XzZjsuowRWxW_3urcKj8"
     },
     "home-b": {
       "origin": "https://nof2-home-b.vercel.app",
-      "public_key": ""
+      "public_key": "d5jFIqwons10lmY9LZVsYQlevjrRSk-7bp8jSFViLLU"
     },
     "reg-1": {
       "origin": "https://nof2-aster.vercel.app",
-      "public_key": ""
+      "public_key": "jCQ_VuMqo2yiSZapkuSQyvsOCVApusirlCm3e-Kkp0w"
     },
     "reg-2": {
       "origin": "https://nof2-birch.vercel.app",
-      "public_key": ""
+      "public_key": "UXXMWYr9HQFqx_elqfkhWyEfY8hHTr3VVCqth3FXscI"
     },
     "reg-3": {
       "origin": "https://nof2-cedar.vercel.app",
-      "public_key": ""
+      "public_key": "sxC1Qt67L34_ZWFxY1zoMmZPoFTWxqBTXs2DZbjphq8"
     },
     "reg-4": {
       "origin": "https://nof2-dahlia.vercel.app",
-      "public_key": ""
+      "public_key": "yWpn75kJatcIvk2NPnhwXkvdPDirsDApkR53yNveaEM"
     },
     "reg-5": {
       "origin": "https://nof2-elm.vercel.app",
-      "public_key": ""
+      "public_key": "gToRrfsHEtiwcj6t1fQHKm8Ed0WzuYlieO4t4YP2exw"
     },
     "reg-6": {
       "origin": "https://nof2-fern.vercel.app",
-      "public_key": ""
+      "public_key": "3LpXykYX5YNgfqfx7OZWy_jNJ5mGSj0VvknnH2D5MyM"
     }
   },
   "site_pays": {
