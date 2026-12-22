@@ -9,7 +9,8 @@ import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { loadConfig } from "../src/platform/config.ts";
 import { DIRECTORY, isRegistryId, SITE_IDS, type SiteId } from "../src/platform/directory.ts";
-import { migrate } from "./lib/migrate.ts";
+import { fewAtOnce } from "./lib/few-at-once.ts";
+import { limitTime, migrate } from "./lib/migrate.ts";
 import { secretsOf } from "./lib/secrets.ts";
 import { seedChildren } from "./lib/seed.ts";
 import { projectOf, vercel } from "./lib/vercel.ts";
@@ -27,8 +28,8 @@ if (!onlyBuild) {
 
 const work = mkdtempSync(path.join(tmpdir(), "nof2-release-"));
 const each = async (name: string, todo: (id: SiteId, copy: string) => Promise<unknown>) => {
-  const queue = SITE_IDS.values(), since = performance.now();
-  await Promise.all(Array.from({ length: AT_ONCE }, async () => { for (const id of queue) await todo(id, path.join(work, id)); }));
+  const since = performance.now();
+  await fewAtOnce(SITE_IDS, AT_ONCE, id => todo(id, path.join(work, id)));
   console.log(`ok   ${name} (${Math.round((performance.now() - since) / 1000)} s)`);
 };
 try {
@@ -44,7 +45,7 @@ try {
   if (!onlyBuild) {
     await each("databases up to date, lists filled", async id => {
       const pool = new pg.Pool({ connectionString: secretsOf(id).MIGRATION_DATABASE_URL, max: 1 });
-      try { await migrate(pool, DIRECTORY.sites[id].kind); if (isRegistryId(id)) await seedChildren(pool, id); } finally { await pool.end(); }
+      try { await limitTime(pool); await migrate(pool, DIRECTORY.sites[id].kind); if (isRegistryId(id)) await seedChildren(pool, id); } finally { await pool.end(); }
     });
     await each("eight deployments", (_, copy) => vercel(`deploy --prebuilt --prod --yes --env COMMIT_SHA=${commit}`, { cwd: copy }));
     await each("every site runs this commit", async id => {
@@ -53,4 +54,7 @@ try {
     });
     console.log(run("npm run --silent smoke -- --online"));
   }
-} finally { rmSync(work, { recursive: true, force: true }); }
+} finally {
+  // Windows may still hold a file. That must not take the place of the reason why a release stopped.
+  try { rmSync(work, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }); } catch (error) { console.error(`Could not delete ${work}: ${(error as Error).message}`); }
+}

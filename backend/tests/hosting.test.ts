@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { setTimeout as wait } from "node:timers/promises";
 import vercel from "../../vercel.json" with { type: "json" };
+import { fewAtOnce } from "../scripts/lib/few-at-once.ts";
 import { headersFor } from "../scripts/lib/pages.ts";
 import { DIRECTORY, SITE_IDS } from "../src/platform/directory.ts";
 
@@ -50,4 +52,18 @@ test("on this computer the same rules name this computer's addresses", () => {
 test("a folder without its last slash leads to the folder, so that its files are found", () => {
   assert.deepEqual(vercel.redirects, [{ source: "/:folder(door|desk)", destination: "/:folder/", permanent: false }]);
   assert.deepEqual(vercel.rewrites, [{ source: "/api/(.*)", destination: { service: "backend" } }, { source: "/(.*)", destination: { service: "frontend" } }]);
+});
+
+test("a release that fails halfway starts nothing new, waits for what still runs, and names the first reason", async () => {
+  const begun: string[] = [], ended: string[] = [];
+  await assert.rejects(fewAtOnce(SITE_IDS, 3, async id => {
+    begun.push(id);
+    await wait(id === "home-b" ? 10 : 40);
+    if (id !== "home-a") throw new Error(`${id} did not work`);
+    ended.push(id);
+  }), { message: "home-b did not work" });
+  assert.deepEqual([begun, ended], [["home-a", "home-b", "reg-1"], ["home-a"]]);
+  const all: string[] = [];
+  await fewAtOnce(SITE_IDS, 3, async id => { all.push(id); });
+  assert.deepEqual(all, SITE_IDS);
 });

@@ -10,8 +10,9 @@ const say = async (page: Page, words: string) => {
 };
 /** The newest thing the assistant said. */
 const answer = (page: Page) => page.locator("#ns-msgs .ns-msg.bot").last();
-/** Answers the card that asks before an agent of another site is called. */
-const answerCard = (page: Page, partner: string, choice: "Allow" | "Always allow" | "Decline") => page.getByRole("group", { name: `Contact ${partner} on your behalf?` }).last().getByRole("button", { name: choice, exact: true }).click();
+/** Answers the cards that ask before agents of other sites are called, in whatever order they come. */
+const answerCards = (page: Page, answers: Record<string, "Allow" | "Always allow" | "Decline">) => Promise.all(Object.entries(answers).map(([partner, choice]) =>
+  page.getByRole("group", { name: `Contact ${partner} on your behalf?` }).last().getByRole("button", { name: choice, exact: true }).click()));
 const tickQuoted = async (page: Page) => { for (const sign of await page.getByRole("checkbox", { name: /, from / }).all()) await sign.check(); };
 
 test("the helper reads the story, asks the ticked registries, and takes the question back", async ({ page }) => {
@@ -53,7 +54,8 @@ test("the helper compares the rules of six registries, each asked at its own sit
   await page.goto("/");
   await ready(page);
   await say(page, "I don't want companies to read this. Which registries fit?");
-  for (const name of NAMES) await answerCard(page, `${name} registry`, "Allow");
+  await expect(page.getByRole("group", { name: "Contact Aster registry on your behalf?" })).toContainText(/“Do you share questions with companies\? .* Please name the section of your rules that says so\.”/);
+  await answerCards(page, Object.fromEntries(NAMES.map(name => [`${name} registry`, "Allow"])));
   for (const name of NAMES) await expect(answer(page)).toContainText(`${name}, section ${name[0]}4: `);
   expect([...read].sort()).toEqual(["4103", "4104", "4105", "4106", "4107", "4108"]);
 });
@@ -93,8 +95,7 @@ test("a home the coordinator does not want to call is left alone, and nothing is
   await page.getByRole("button", { name: "Open P1" }).click();
   await openContact(page);
   await say(page, "Settle the contact terms for this pair.");
-  await answerCard(page, "The asking family's home", "Allow");
-  await answerCard(page, "The listed family's home", "Decline");
+  await answerCards(page, { "The asking family's home": "Allow", "The listed family's home": "Decline" });
   await expect(answer(page)).toContainText("You did not allow a call, so nothing was settled.");
   await expect(page.getByRole("button", { name: "Ask both homes about the first package" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Send the letter to both families" })).toHaveCount(0);
@@ -122,7 +123,7 @@ test("the desk clerk settles the terms with both homes, and the coordinator send
   await expect(answer(page)).toContainText("Nothing changed: no_open_contact.");
   await openContact(page);
   await say(page, "Settle the contact terms for this pair.");
-  for (const home of ["The asking family's home", "The listed family's home"]) await answerCard(page, home, "Always allow");
+  await answerCards(page, { "The asking family's home": "Always allow", "The listed family's home": "Always allow" });
   await expect(answer(page)).toContainText("Both families accept these terms: interpreter, letters, coordinator_present, shared_signs, never, within_a_month.");
   await expect(page.getByRole("table", { name: "Round 2" })).toBeVisible();
   // The keys went to both doors twice, but no model was ever told one.

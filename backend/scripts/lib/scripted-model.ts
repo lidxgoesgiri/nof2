@@ -17,6 +17,8 @@ const STORIES: [quote: string, phrase: string][] = [
 /** Every registry numbers its rules in the same order. */
 const RULES: [about: RegExp, number: string][] = [[/compan|share/i, "4"], [/research/i, "3"], [/take|back/i, "6"], [/who|read/i, "2"], [/./, "1"]];
 const LETTERS = /letters only/i, REFUSED = "The coordinator did not allow this call.";
+/** Longer than the piece of a request that the runtime puts on a consent card by itself. */
+const COMPANIES = "Do you share questions with companies? A parent wants to know this before asking about a child, and does not want a company to read the signs. Please name the section of your rules that says so.";
 /** Why nothing happened, when nothing did. */
 const trouble = ({ text, result }: Turn["answers"][number]) => result?.ok === true ? undefined : result?.reason ? `Nothing changed: ${result.reason}.` : `Nothing happened. ${text.slice(0, 200)}`;
 
@@ -25,7 +27,7 @@ const AGENTS: Record<string, (turn: Turn) => Reply> = {
   "You are the helper": ({ said, tools, answers }) => {
     const last = answers.at(-1);
     if (/story/i.test(said)) return last ? `${last.text} Please tick the ones that are right.` : [["story_listener", { request: said }]];
-    if (/registries fit|companies/i.test(said)) return last ? answers.map(({ text }) => text).join("\n\n") : tools.filter(tool => tool.endsWith("_front")).map(tool => [tool, { request: "Do you share questions with companies?" }]);
+    if (/registries fit|companies/i.test(said)) return last ? answers.map(({ text }) => text).join("\n\n") : tools.filter(tool => tool.endsWith("_front")).map(tool => [tool, { request: COMPANIES }]);
     if (LETTERS.test(said)) return last ? trouble(last) ?? "Your wish is on the page. Keep it with the button there." : [["website_draft_contact_terms", { channel: ["letters"] }]];
     if (!last) return [["website_show_asks"]];
     if (trouble(last)) return trouble(last)!;

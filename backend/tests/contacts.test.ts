@@ -242,6 +242,19 @@ test("seeding again loses no verdict and no contact (T27)", async () => {
   assert.deepEqual([await count(), (await story.get()).body.state], [before, "talking"]);
 });
 
+test("taking a question back asks the database as often with an open contact as without one (T20)", async () => {
+  const db = sites.db("reg-4"), { connect } = db, asked: number[] = [];
+  for (const { question_id } of [await talking(), await matched(sites)]) {
+    let times = 0;
+    db.connect = (async () => { const client = await connect(); return Object.create(client, { query: { value: (...one: [string, unknown[]]) => { times++; return client.query(...one); } } }); }) as typeof connect;
+    await sites.signed("home-a", "reg-4", "DELETE", `/questions/${question_id}`);
+    db.connect = connect;
+    asked.push(times);
+  }
+  assert.ok(asked[0]);
+  assert.equal(asked[0], asked[1]);
+});
+
 test("a question goes back in the same time with an open contact as without one (T20)", async () => {
   for (const { question_id } of [await talking(), await matched(sites)]) {
     const started = performance.now();

@@ -14,7 +14,7 @@ The family's page now offers seven registries. [`example.csv`](example.csv) hold
 
 ## The list
 
-Save it as CSV, one child in each row. Commas, semicolons and tabs all work.
+Save it as CSV in UTF-8 (Excel calls that "CSV UTF-8"), one child in each row. Commas, semicolons and tabs all work.
 
 | Column | What goes in |
 |---|---|
@@ -23,7 +23,7 @@ Save it as CSV, one child in each row. Commas, semicolons and tabs all work.
 | `diagnosis` | The published diagnosis with its number, such as `OMIM:620727 Ullrich congenital muscular dystrophy 1B` |
 | `signs` | At least three signs of the body, with semicolons between them. Each is a code (`HP:0002650`), an official name (`Ptosis`) or an everyday one (`Drooping upper eyelid`) of the [Human Phenotype Ontology](https://hpo.jax.org/) |
 
-Other columns may stay in the file. The kit does not copy them.
+Other columns may stay in the file. The kit does not copy them. No two children may have exactly the same signs: the desk shows the closest child, and of two such children neither is the closest.
 
 When something is wrong, the kit writes nothing. It names every mistake with its row, and offers the nearest signs for a word it does not know:
 
@@ -49,6 +49,6 @@ This also takes back any other change of yours in `sites/` and in `vercel.json`.
 
 - **Only published children.** This demo has no consent form and no sign-in for coordinators ([limits](../../docs/limits.md#before-a-real-family-could-use-it)). Do not put a patient of your own on a list. The kit asks for a PubMed number, but it does not look the paper up.
 - **Nine registries at most**, on one computer.
-- **Lists of about 60 children** are what the matching was [measured](../../evidence/matching.md) with. Nobody has tried much longer ones. Two children with exactly the same signs hide each other, because neither is the closest.
+- **Lists of about 60 children** are what the matching was [measured](../../evidence/matching.md) with. Nobody has tried much longer ones.
 - `npm test` passes with an added registry. The stories in Chrome are written for the first six, so `npm run e2e` and `npm run verify` do not.
 - **Nothing goes online.** The kit writes down an address such as `nof2-ginkgo.vercel.app` for later, but that site does not exist until somebody creates and releases it.

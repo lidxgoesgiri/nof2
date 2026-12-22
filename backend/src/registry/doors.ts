@@ -62,13 +62,15 @@ export const endContact = async (tx: Queryable, contact: Contact, reason: Reason
   return rowCount === 1;
 };
 
-/** For a question that is about to go, together with its contacts. A letter that both families have stays with them. */
-export const endTalks = async (tx: Queryable, question_id: string): Promise<string[]> => {
-  const { rows } = await tx.query<Doors>(`SELECT k.asker_door_id, k.listed_door_id, q.home_id AS asker_home, c.home_id AS listed_home FROM contacts k JOIN questions q ON q.id = k.question_id JOIN children c ON c.id = k.child_id
-    WHERE q.id = $1 AND k.state NOT IN ('sent', 'closed') FOR UPDATE OF k`, [question_id]);
-  for (const talk of rows) await oweClosing(tx, talk);
-  return rows.flatMap(doorsOf);
-};
+/**
+ * For a question that is about to go, together with its contacts. A letter that both families have stays with them.
+ * One statement, whether or not there is anything to close: a second one would take longer, and an asking home could read that from the clock.
+ */
+export const endTalks = async (tx: Queryable, question_id: string): Promise<string[]> => (await tx.query<{ door_id: string }>(
+  `WITH talks AS (SELECT k.asker_door_id, k.listed_door_id, q.home_id AS asker_home, c.home_id AS listed_home FROM contacts k JOIN questions q ON q.id = k.question_id JOIN children c ON c.id = k.child_id
+     WHERE q.id = $1 AND k.state NOT IN ('sent', 'closed') FOR UPDATE OF k)
+   INSERT INTO door_closings (door_id, home_id) SELECT asker_door_id, asker_home FROM talks UNION ALL SELECT listed_door_id, listed_home FROM talks
+   ON CONFLICT (door_id) DO UPDATE SET attempts = door_closings.attempts + 1 RETURNING door_id`, [question_id])).rows.map(({ door_id }) => door_id);
 
 const problemIn = (reply: Reply | undefined): string | undefined => (reply && reply.status >= 400 ? reply.body?.type?.replace("/problems/", "") : undefined);
 export const isGone = (reply: Reply | undefined): boolean => reply?.status === 410;

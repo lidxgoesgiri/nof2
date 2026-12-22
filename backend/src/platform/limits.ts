@@ -10,10 +10,10 @@ export const LIMITS = {
   passes: { max: 60, seconds: HOUR },
   /** sending, retrying and taking back questions, by address */
   askWrites: { max: 30, seconds: HOUR },
-  /** reads that make this server call other sites, by address */
-  askReads: { max: 120, seconds: 10 * MINUTE },
+  /** reads that make this server call other sites, by address. A page that waits for a registry reads 50 times in ten minutes, and people share addresses */
+  askReads: { max: 300, seconds: 10 * MINUTE },
   /** everything else that needs a seat, by address */
-  seated: { max: 240, seconds: 10 * MINUTE },
+  seated: { max: 600, seconds: 10 * MINUTE },
   /** proposals put to one family, by door */
   doorChecks: { max: 60, seconds: 10 * MINUTE },
   /** signed requests, by the site that signed them */
@@ -23,7 +23,7 @@ export const LIMITS = {
   /** wrong signatures and wrong door secrets, by address */
   refused: { max: 60, seconds: MINUTE },
   /** model calls, by address and for the whole site */
-  modelPerMinute: { max: 60, seconds: MINUTE },
+  modelPerHour: { max: 400, seconds: HOUR },
   modelPerDay: { max: 1200, seconds: DAY },
   modelHomePerDay: { max: 3000, seconds: DAY },
   modelRegistryPerDay: { max: 2000, seconds: DAY },

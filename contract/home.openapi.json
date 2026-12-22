@@ -338,18 +338,13 @@
                 },
                 "policy_version": {
                   "type": "string"
-                },
-                "changed_at": {
-                  "type": "string",
-                  "format": "date-time"
                 }
               },
               "required": [
                 "registry_id",
                 "state",
                 "refusal",
-                "policy_version",
-                "changed_at"
+                "policy_version"
               ]
             }
           }

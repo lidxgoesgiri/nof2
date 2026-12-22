@@ -15,13 +15,13 @@ export const homePanel = home => () => {
 
   const need = Math.max(4, ...registries.filter(({ id }) => chosen.includes(id)).map(({ policy }) => policy?.min_signs ?? 0)), can = ready.signs.length >= need && ready.registries.length > 0;
   const asking = [
-    section("The signs", el("fieldset", {}, el("legend", {}, "Tick the signs that are right. Nothing leaves this page before you ask."), home.signs().map(({ id, plain, quote, ticked }) =>
+    section("The signs", el("fieldset", {}, el("legend", {}, "Tick the signs that are right. Nothing goes to a registry before you ask."), home.signs().map(({ id, plain, quote, ticked }) =>
       choice("checkbox", { id: `sign-${id}`, checked: ticked, onchange: event => home.tick(id, event.target.checked) }, plain, quote && [", from ", el("q", {}, quote)])))),
     section("The registries", el("fieldset", {}, el("legend", {}, "Tick the registries you want to ask"), registries.map(({ id, name, origin, policy }) => el("div", {},
       choice("checkbox", { id: `registry-${id}`, checked: chosen.includes(id) && Boolean(policy), disabled: !policy, onchange: event => home.choose(id, event.target.checked) }, name),
       policy ? el("details", { id: `rules-${id}` }, el("summary", {}, `The rules of ${name} in short`), listOf(factsInWords(policy.facts, policy.min_signs)), el("p", {}, link(origin, `Read all rules of ${name}`))) : el("p", {}, `${name} does not answer right now.`))))),
-    section("Ask", el("p", {}, can ? `This goes to ${ready.registries.join(", ")}: ${ready.signs.join("; ")}. The story and the child's name stay here.` : `Tick at least ${need} signs and one registry first.`),
-      button("ask", can ? `Ask ${count(ready.registries.length, "registry", "registries")} about ${count(ready.signs.length, "sign")}` : "Ask the registries", async () => {
+    section("Ask", el("p", {}, can ? `This goes to ${ready.registries.join(", ")}: ${ready.signs.join("; ")}. The story and the child's name do not.` : `Tick at least ${need} signs and one registry first.`),
+      button(`ask-${sample}`, can ? `Ask ${count(ready.registries.length, "registry", "registries")} about ${count(ready.signs.length, "sign")}` : "Ask the registries", async () => {
         const answer = await home.ask();
         return answer.ok ? "Your question is on its way. Its state is under Your questions." : answer;
       }, { disabled: !can })),
@@ -44,9 +44,9 @@ export const homePanel = home => () => {
       child?.story ? el("blockquote", { id: "story" }, child.story) : child?.pmid ? el("p", {}, "This child is described in a medical paper: ", paper(child.pmid), ". The signs below are the ones the paper names.") : el("p", {}, "This child is on the list of a registry already, so there is nothing to ask from here. A letter from that registry shows up below.")),
     child?.can_ask && asking,
     asks.length > 0 && section("Your questions", el("p", {}, "Sealed means that a registry keeps the question to itself. A coordinator only gets to read it when a child on its list is close, and it is compared again whenever a child joins. This page never learns which of the two it is."), asks.map(question)),
-    wishes && section("Your wishes for a first contact", el("p", {}, "Tick everything that suits you, the best first. No other family ever sees this list: a registry only hears yes or no to what it proposes, and what you would rather have."), Object.entries(now ?? {}).map(([term, list]) => wish(term, list)),
+    wishes && section("Your wishes for a first contact", el("p", {}, "Tick everything that suits you, the best first. No other family ever sees this list: a registry only hears yes or no to what it proposes, and what you would rather have. The registry carries the letter, so it can also read a name or a country that you allow in it."), Object.entries(now ?? {}).map(([term, list]) => wish(term, list)),
       wishes.draft && el("p", {}, empty?.length ? `Tick at least one choice under ${empty.join(" and ")}.` : "These changes are not kept yet.", " ",
-        button("keep-wishes", "Keep these wishes", async () => { const answer = await home.keepTerms(); return answer.ok ? "Your wishes are kept." : answer; }, { disabled: Boolean(empty?.length) }), " ", button("drop-wishes", "Drop the changes", async () => { home.dropTerms(); return "The changes are gone."; }))),
+        button(`keep-wishes-${sample}`, "Keep these wishes", async () => { const answer = await home.keepTerms(); return answer.ok ? "Your wishes are kept." : answer; }, { disabled: Boolean(empty?.length) }), " ", button(`drop-wishes-${sample}`, "Drop the changes", async () => { home.dropTerms(); return "The changes are gone."; }))),
     section("Letters", letters.length ? letters.map(({ registry_name, opened_at, shared_signs, terms, other }) => el("article", {}, el("h3", {}, `A letter from the ${registry_name} registry`), el("p", {}, "Opened ", when(opened_at), "."),
       el("p", {}, "Another family's child has these signs too: ", shared_signs.map((/** @type {any} */ { plain, name }) => plain ?? name).join("; "), "."),
       el("p", {}, other.first_name ? `The other child is called ${other.first_name}${other.country ? ` and lives in ${other.country}` : ""}.` : "The other family did not tell a name, as you both agreed."),

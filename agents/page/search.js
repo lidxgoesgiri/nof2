@@ -1,4 +1,4 @@
-// Finds signs in the public list by the words people use. It runs in the visitor's browser: no phrase leaves the page.
+// Finds signs in the public list by the words people use. It runs in the visitor's browser, so a search sends nothing.
 
 /** @typedef {{ id: string, name: string, plain: string[] }} Entry A sign with its official name and every everyday name. */
 

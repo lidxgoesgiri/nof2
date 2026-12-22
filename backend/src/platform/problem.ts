@@ -3,7 +3,7 @@ import type { Context } from "hono";
 /** Every way a request can be turned down: its status and the title a person reads. */
 export const PROBLEMS = {
   "invalid-request": [400, "The request is not valid"],
-  "no-seat": [401, "No seat at this site"],
+  "no-seat": [401, "This visit is over. Reload the page to start a new one."],
   "bad-signature": [401, "The signature was not accepted"],
   "pass-not-valid": [401, "This link can no longer be used"],
   "origin-not-allowed": [403, "Only this site's own page may do this"],

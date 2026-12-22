@@ -1,6 +1,6 @@
 import { startAssistant } from "./assistant.js";
 import { BROWSER } from "./api.js";
-import { draw, el, tell, why } from "./panel.js";
+import { draw, tell, tryAgain, why } from "./panel.js";
 import { createStore, takeSeat } from "./state.js";
 
 /** How often a page looks again while something is still on its way, in milliseconds. */
@@ -27,15 +27,15 @@ export const readingPage = path => {
 };
 
 /**
- * @param {{ get: () => { trouble: string | null, seat: { ok: boolean, is_new: boolean } }, subscribe: (listener: () => void) => () => void, start: (pass?: string) => Promise<any>, refresh: () => Promise<any>, unsettled: () => boolean }} page
- * @param {{ view: () => any[], greeting: string, dialogs?: Parameters<typeof startAssistant>[1], opened?: string }} looks
+ * @param {{ get: () => { trouble: string | null, seat: { ok: boolean, is_new: boolean, role?: string } }, subscribe: (listener: () => void) => () => void, start: (pass?: string) => Promise<any>, refresh: () => Promise<any>, unsettled: () => boolean }} page
+ * @param {{ view: () => any[], greeting: string | (() => string), dialogs?: Parameters<typeof startAssistant>[1], opened?: string }} looks
  */
 export const startPage = async (page, { view, greeting, dialogs, opened }) => {
   const box = /** @type {Element} */ (document.querySelector("#panel")), pass = passFromLink();
   const show = () => {
     // A press counts only when it ends on the button it began on, so nothing is drawn while one is held down.
     if (box.querySelector(":active")) { setTimeout(show, 50); return; }
-    draw(box, page.get().seat.ok ? view() : [el("p", {}, why(page.get().trouble)), el("button", { type: "button", onclick: () => location.reload() }, "Try again")]);
+    draw(box, page.get().seat.ok ? view() : tryAgain(page.get().trouble));
   };
   // The seat is the first thing a page stores. The assistant waits for it, because the site's model proxy asks for one.
   const seated = new Promise(resolve => { const stop = page.subscribe(() => { stop(); resolve(undefined); }); });
@@ -43,17 +43,20 @@ export const startPage = async (page, { view, greeting, dialogs, opened }) => {
   await seated;
   page.subscribe(show);
   show();
-  const assistant = startAssistant(greeting, dialogs);
+  // Whoever reviews blindly decides alone.
+  const alone = page.get().seat.role === "reviewer", assistant = alone ? undefined : startAssistant(typeof greeting === "string" ? greeting : greeting(), dialogs);
+  if (alone) document.querySelector("#assistant")?.remove();
   await started;
   const { trouble, seat } = page.get();
-  if (trouble && seat.ok) tell(trouble === "pass-not-valid" ? "That link can no longer be used, so this is a new demo world." : why(trouble));
+  if (trouble && seat.ok) tell(trouble !== "pass-not-valid" ? why(trouble) : `That link can no longer be used${seat.is_new ? ", so this is a new demo world." : ". You are still in the visit you had here."}`);
   else if (seat.is_new && opened) tell(opened);
   show();
 
   let looking = false;
   const look = async () => { if (looking || document.hidden) return; looking = true; await page.refresh(); looking = false; };
   setInterval(() => { if (page.unsettled()) look(); }, LOOK_AGAIN);
-  // Somebody who comes back from another page of the demo wants to see what changed there.
+  // Somebody who comes back from another page of the demo wants to see what changed there, also when both stood side by side.
   document.addEventListener("visibilitychange", look);
+  window.addEventListener("focus", look);
   await assistant;
 };

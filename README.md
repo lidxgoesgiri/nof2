@@ -1,6 +1,6 @@
 # N of 2
 
-**Helps parents of a child without a diagnosis ask many patient registries at once: is there another child like mine? The child's story stays with the family.**
+**Helps parents of a child without a diagnosis ask many patient registries at once: is there another child like mine? The child's story never goes to a registry or to another family.**
 
 [How it works](docs/architecture.md) · [Who sees what](docs/privacy.md) · [Limits](docs/limits.md) · [Data](docs/data.md) · [API](contract)
 

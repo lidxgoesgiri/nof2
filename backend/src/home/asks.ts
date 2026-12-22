@@ -25,7 +25,7 @@ const AskShape = z.object({
   id: Id, sample_id: z.string(), source: Source, signs: z.array(z.string()), created_at: z.iso.datetime(), taken_back_at: z.iso.datetime().nullable(),
   envelopes: z.array(z.object({
     registry_id: z.enum(REGISTRY_IDS), state: z.enum(["waiting", "sealed", "refused", "taking_back", "taken_back"]), refusal: z.enum(REFUSALS).nullable(),
-    policy_version: z.string(), changed_at: z.iso.datetime(),
+    policy_version: z.string(),
   })),
 }).openapi("Ask");
 type Ask = z.infer<typeof AskShape>;
@@ -70,13 +70,10 @@ export const sendOut = async (site: Site, requestId: string, { world, ask, quiet
 const asksOf = async (site: Site, world: string, id?: string): Promise<Ask[]> => {
   const { rows } = await site.db.query<Omit<Ask, "created_at" | "taken_back_at"> & { created_at: Date; taken_back_at: Date | null }>(
     `SELECT id, sample_id, source, signs, created_at, taken_back_at, (
-       SELECT json_agg(json_build_object('registry_id', registry_id, 'state', state, 'refusal', refusal, 'policy_version', policy_version, 'changed_at', changed_at) ORDER BY registry_id)
+       SELECT json_agg(json_build_object('registry_id', registry_id, 'state', state, 'refusal', refusal, 'policy_version', policy_version) ORDER BY registry_id)
        FROM envelopes WHERE ask_id = asks.id) AS envelopes
      FROM asks WHERE world_id = $1 AND ($2::uuid IS NULL OR id = $2) ORDER BY created_at DESC, id`, [world, id ?? null]);
-  return rows.map(ask => ({
-    ...ask, created_at: ask.created_at.toISOString(), taken_back_at: ask.taken_back_at?.toISOString() ?? null,
-    envelopes: ask.envelopes.map(envelope => ({ ...envelope, changed_at: new Date(envelope.changed_at).toISOString() })),
-  }));
+  return rows.map(ask => ({ ...ask, created_at: ask.created_at.toISOString(), taken_back_at: ask.taken_back_at?.toISOString() ?? null }));
 };
 const askOf = async (site: Site, world: string, id: string): Promise<Ask> => {
   const [ask] = await asksOf(site, world, id);

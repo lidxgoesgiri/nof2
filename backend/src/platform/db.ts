@@ -5,7 +5,7 @@ import type { Config } from "./config.ts";
 export type Queryable = Pick<pg.Pool, "query">;
 
 export const makePool = ({ databaseUrl, environment }: Pick<Config, "databaseUrl" | "environment">): pg.Pool => {
-  const pool = new pg.Pool({ connectionString: databaseUrl, max: 3, connectionTimeoutMillis: 8000, idleTimeoutMillis: 5000, statement_timeout: 15_000 });
+  const pool = new pg.Pool({ connectionString: databaseUrl, max: 3, connectionTimeoutMillis: 8000, idleTimeoutMillis: 5000 });
   // An idle connection that the server closes must not end the whole process.
   pool.on("error", () => {});
   if (environment === "production") attachDatabasePool(pool);
