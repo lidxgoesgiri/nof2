@@ -2,9 +2,9 @@
 
 **Helps parents of a child without a diagnosis ask many patient registries at once: is there another child like mine? The child's story never goes to a registry or to another family.**
 
-[How it works](docs/architecture.md) · [Who sees what](docs/privacy.md) · [Limits](docs/limits.md) · [Data](docs/data.md) · [API](contract)
+**[Open the demo](https://n-of-2.vercel.app)** · [How it works](docs/architecture.md) · [Who sees what](docs/privacy.md) · [Limits](docs/limits.md) · [Data](docs/data.md) · [API](contract)
 
-> Status: the whole way from a question to a letter works on your own computer, with buttons and with agents. The pages have no design yet, nothing is online yet, and the agents have only been tested with a scripted model.
+> Status: all eight sites are online, and the whole way from a question to a letter works there, with buttons and with agents. The pages have no design yet, and the agents have only been tested with a script in place of a real model.
 
 ## The problem
 
@@ -37,7 +37,7 @@ Every family and every registry is a site of its own, with its own agents, addre
 
 | Part | What it does here | Proof |
 |---|---|---|
-| [Agentic web specification](https://github.com/cognizant-ai-labs/agentic-web) | Sixteen public pages with nine agent networks | The contest's checker [passes all sixteen](evidence/conformance.json) |
+| [Agentic web specification](https://github.com/cognizant-ai-labs/agentic-web) | Sixteen public pages with nine agent networks | The contest's checker [passes all sixteen online](evidence/conformance.json) |
 | Calls between sites | The parent's helper asks each registry's own agent about its rules. Two couriers carry a proposal to the doors of two homes | [`agents.spec.ts`](e2e/agents.spec.ts) |
 | Consent | The page asks before another site's agent is called, and shows the exact words before a question is sent or taken back | [`agents.spec.ts`](e2e/agents.spec.ts) |
 | Private data between agents | The key to a family's door never reaches a model | [`agents.spec.ts`](e2e/agents.spec.ts) reads every request to the model |
@@ -48,18 +48,20 @@ Every family and every registry is a site of its own, with its own agents, addre
 
 ## Try it
 
-You need Node 24, Docker, and Chrome for the browser tests. No AI key is needed: without one, a script answers in the chat. It knows the questions that the page suggests.
+No account and no AI key is needed: without a key, a script answers in the chat. It knows the questions that the page suggests. Every visit is a private copy of the demo, and it lasts 72 hours.
+
+1. Open https://n-of-2.vercel.app. Tick the signs of the girl in the story, or first type "Read my story and find the signs in it." in the chat. Then ask all six registries.
+2. All six say that they have the question, sealed. Press "See what each registry holds of A1".
+3. Go to the desk of Dahlia. Open the pair that waits there, look closer, and open a contact.
+4. Ask both homes about the proposed terms until they agree. Then send the letter.
+5. Go to the other family's page. The letter is there, and the first family has the same one.
+
+On your own computer you need Node 24, Docker, and Chrome for the browser tests:
 
 ```sh
 npm run setup    # installs, starts a local Postgres, creates and fills eight databases
 npm run dev      # http://localhost:4101 to http://localhost:4108
 ```
-
-1. Open http://localhost:4101. Tick the signs of the girl in the story, or first type "Read my story and find the signs in it." in the chat. Then ask all six registries.
-2. All six say that they have the question, sealed. Press "See what each registry holds of A1".
-3. Go to the desk of Dahlia. Open the pair that waits there, look closer, and open a contact.
-4. Ask both homes about the proposed terms until they agree. Then send the letter.
-5. Go to the other family's page. The letter is there, and the first family has the same one.
 
 ## Check it
 
@@ -71,7 +73,7 @@ npm run dev      # http://localhost:4101 to http://localhost:4108
 | `npm run smoke` | One visit through all eight sites over plain HTTP |
 | `npm run e2e` | Whole stories in Chrome, with buttons and with agents |
 | `npm run conformance` | The contest's own checker, fetched at the commit in [`agents/official.json`](agents/official.json) |
-| `npm run leak` | Whether an answer gives away that there is a match. [How it works](tools/leak-check/README.md), [last run](evidence/leak.json) |
+| `npm run leak` | Whether an answer gives away that there is a match. [How it works](tools/leak-check/README.md), last run [on one computer](evidence/leak.json) and [online](evidence/leak-online.json) |
 | `npm run measure` | How often the matching rule is right. [The numbers](evidence/matching.md) |
 
 ## Two tools to take along

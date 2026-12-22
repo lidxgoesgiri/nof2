@@ -1,179 +1,163 @@
 {
   "checker": "https://github.com/cognizant-ai-labs/agentic-web/blob/a54a1e499ad0f8166752795cb13210b87b4eb0e9/conformance/check_site.mjs",
   "version": "1.0.0",
-  "checked_at": "2026-12-22T10:09:27.634Z",
+  "checked_at": "2026-12-22T15:36:54.121Z",
   "pages": [
     {
-      "url": "http://localhost:4101/",
+      "url": "https://n-of-2.vercel.app/",
+      "result": "PASS",
+      "passed": 27,
+      "of": 28,
+      "remarks": [
+        "info P2: A real model accepts the page's request"
+      ]
+    },
+    {
+      "url": "https://n-of-2.vercel.app/door/",
       "result": "PASS",
       "passed": 26,
       "of": 28,
       "remarks": [
-        "warn S2: The site uses HTTPS",
-        "warn M4: The manifest names a default or BYOK LLM router"
-      ]
-    },
-    {
-      "url": "http://localhost:4101/door/",
-      "result": "PASS",
-      "passed": 25,
-      "of": 28,
-      "remarks": [
-        "warn S2: The site uses HTTPS",
-        "warn M4: The manifest names a default or BYOK LLM router",
+        "info P2: A real model accepts the page's request",
         "info P4: The page asks before an action marked irreversible"
       ]
     },
     {
-      "url": "http://localhost:4102/",
+      "url": "https://nof2-home-b.vercel.app/",
+      "result": "PASS",
+      "passed": 27,
+      "of": 28,
+      "remarks": [
+        "info P2: A real model accepts the page's request"
+      ]
+    },
+    {
+      "url": "https://nof2-home-b.vercel.app/door/",
       "result": "PASS",
       "passed": 26,
       "of": 28,
       "remarks": [
-        "warn S2: The site uses HTTPS",
-        "warn M4: The manifest names a default or BYOK LLM router"
-      ]
-    },
-    {
-      "url": "http://localhost:4102/door/",
-      "result": "PASS",
-      "passed": 25,
-      "of": 28,
-      "remarks": [
-        "warn S2: The site uses HTTPS",
-        "warn M4: The manifest names a default or BYOK LLM router",
+        "info P2: A real model accepts the page's request",
         "info P4: The page asks before an action marked irreversible"
       ]
     },
     {
-      "url": "http://localhost:4103/",
+      "url": "https://nof2-aster.vercel.app/",
       "result": "PASS",
-      "passed": 25,
+      "passed": 26,
       "of": 28,
       "remarks": [
-        "warn S2: The site uses HTTPS",
-        "warn M4: The manifest names a default or BYOK LLM router",
+        "info P2: A real model accepts the page's request",
         "info P4: The page asks before an action marked irreversible"
       ]
     },
     {
-      "url": "http://localhost:4103/desk/",
+      "url": "https://nof2-aster.vercel.app/desk/",
       "result": "PASS",
-      "passed": 25,
+      "passed": 26,
       "of": 28,
       "remarks": [
-        "warn S2: The site uses HTTPS",
-        "warn M4: The manifest names a default or BYOK LLM router",
+        "info P2: A real model accepts the page's request",
         "info P4: The page asks before an action marked irreversible"
       ]
     },
     {
-      "url": "http://localhost:4104/",
+      "url": "https://nof2-birch.vercel.app/",
       "result": "PASS",
-      "passed": 25,
+      "passed": 26,
       "of": 28,
       "remarks": [
-        "warn S2: The site uses HTTPS",
-        "warn M4: The manifest names a default or BYOK LLM router",
+        "info P2: A real model accepts the page's request",
         "info P4: The page asks before an action marked irreversible"
       ]
     },
     {
-      "url": "http://localhost:4104/desk/",
+      "url": "https://nof2-birch.vercel.app/desk/",
       "result": "PASS",
-      "passed": 25,
+      "passed": 26,
       "of": 28,
       "remarks": [
-        "warn S2: The site uses HTTPS",
-        "warn M4: The manifest names a default or BYOK LLM router",
+        "info P2: A real model accepts the page's request",
         "info P4: The page asks before an action marked irreversible"
       ]
     },
     {
-      "url": "http://localhost:4105/",
+      "url": "https://nof2-cedar.vercel.app/",
       "result": "PASS",
-      "passed": 25,
+      "passed": 26,
       "of": 28,
       "remarks": [
-        "warn S2: The site uses HTTPS",
-        "warn M4: The manifest names a default or BYOK LLM router",
+        "info P2: A real model accepts the page's request",
         "info P4: The page asks before an action marked irreversible"
       ]
     },
     {
-      "url": "http://localhost:4105/desk/",
+      "url": "https://nof2-cedar.vercel.app/desk/",
       "result": "PASS",
-      "passed": 25,
+      "passed": 26,
       "of": 28,
       "remarks": [
-        "warn S2: The site uses HTTPS",
-        "warn M4: The manifest names a default or BYOK LLM router",
+        "info P2: A real model accepts the page's request",
         "info P4: The page asks before an action marked irreversible"
       ]
     },
     {
-      "url": "http://localhost:4106/",
+      "url": "https://nof2-dahlia.vercel.app/",
       "result": "PASS",
-      "passed": 25,
+      "passed": 26,
       "of": 28,
       "remarks": [
-        "warn S2: The site uses HTTPS",
-        "warn M4: The manifest names a default or BYOK LLM router",
+        "info P2: A real model accepts the page's request",
         "info P4: The page asks before an action marked irreversible"
       ]
     },
     {
-      "url": "http://localhost:4106/desk/",
+      "url": "https://nof2-dahlia.vercel.app/desk/",
       "result": "PASS",
-      "passed": 25,
+      "passed": 26,
       "of": 28,
       "remarks": [
-        "warn S2: The site uses HTTPS",
-        "warn M4: The manifest names a default or BYOK LLM router",
+        "info P2: A real model accepts the page's request",
         "info P4: The page asks before an action marked irreversible"
       ]
     },
     {
-      "url": "http://localhost:4107/",
+      "url": "https://nof2-elm.vercel.app/",
       "result": "PASS",
-      "passed": 25,
+      "passed": 26,
       "of": 28,
       "remarks": [
-        "warn S2: The site uses HTTPS",
-        "warn M4: The manifest names a default or BYOK LLM router",
+        "info P2: A real model accepts the page's request",
         "info P4: The page asks before an action marked irreversible"
       ]
     },
     {
-      "url": "http://localhost:4107/desk/",
+      "url": "https://nof2-elm.vercel.app/desk/",
       "result": "PASS",
-      "passed": 25,
+      "passed": 26,
       "of": 28,
       "remarks": [
-        "warn S2: The site uses HTTPS",
-        "warn M4: The manifest names a default or BYOK LLM router",
+        "info P2: A real model accepts the page's request",
         "info P4: The page asks before an action marked irreversible"
       ]
     },
     {
-      "url": "http://localhost:4108/",
+      "url": "https://nof2-fern.vercel.app/",
       "result": "PASS",
-      "passed": 25,
+      "passed": 26,
       "of": 28,
       "remarks": [
-        "warn S2: The site uses HTTPS",
-        "warn M4: The manifest names a default or BYOK LLM router",
+        "info P2: A real model accepts the page's request",
         "info P4: The page asks before an action marked irreversible"
       ]
     },
     {
-      "url": "http://localhost:4108/desk/",
+      "url": "https://nof2-fern.vercel.app/desk/",
       "result": "PASS",
-      "passed": 25,
+      "passed": 26,
       "of": 28,
       "remarks": [
-        "warn S2: The site uses HTTPS",
-        "warn M4: The manifest names a default or BYOK LLM router",
+        "info P2: A real model accepts the page's request",
         "info P4: The page asks before an action marked irreversible"
       ]
     }

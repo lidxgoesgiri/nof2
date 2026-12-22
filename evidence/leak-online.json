@@ -1,0 +1,37 @@
+{
+  "measured_at": "2026-12-22T15:45:04.611Z",
+  "reference_version": "hp-2026-12-09+panel-347+r1",
+  "where": "the six registries on the internet, asked from one computer far away, signed by a home",
+  "checks": [
+    {
+      "name": "Leaving a question, with and without a close child in the list",
+      "requests": 400,
+      "differences": [],
+      "p": [
+        0.74
+      ],
+      "guessed_right": 0.491,
+      "median_ms": {
+        "match": 292,
+        "none": 291
+      },
+      "leak": false
+    },
+    {
+      "name": "The same, with 10 ms added when there is a close child",
+      "control": true,
+      "requests": 800,
+      "differences": [],
+      "p": [
+        9e-11,
+        0.000015
+      ],
+      "guessed_right": 0.625,
+      "median_ms": {
+        "match": 308,
+        "none": 301
+      },
+      "leak": true
+    }
+  ]
+}

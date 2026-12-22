@@ -42,8 +42,10 @@ It ends with exit code 1 when it finds a leak. Point it only at a site that is y
 
 `npm run leak` asks the six sample registries of this project over HTTP, on one computer. One run is kept in [`evidence/leak.json`](../../evidence/leak.json). How they are asked is in [`backend/scripts/leak.ts`](../../backend/scripts/leak.ts).
 
+`npm run leak:online` asks the same registries on the internet, from one computer far away ([one run](../../evidence/leak-online.json), [how](../../backend/scripts/leak-online.ts)). It found no difference there. Its control adds 10 ms to every match, and it did find those.
+
 The first run found a real leak. Taking a question back took 3.86 ms when a coordinator had already opened a contact and 3.41 ms when not, because there was one more thing to write down. Whoever called the slower answer a match was right 60 times in 100. Now every question goes back after the same tenth of a second.
 
 ## What it can not tell
 
-The times are from one computer. Over the internet they mix with the network, which hides small differences from an observer and from this tool alike.
+It only finds a difference that is larger than the noise. Over the internet the network makes that noise, and it hides small differences from this tool and from an observer in the same place alike. An observer closer to the server sees more.

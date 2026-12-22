@@ -16,11 +16,11 @@ import { dealer, readOntology, readPapers } from "./lib/cohort.ts";
 // Each question goes out three times. On a busy computer, once was too few to find the built-in leak: 2 of 12 runs missed it.
 const QUESTIONS = 200, TIMES = 3, TAKEN_BACK = 150, SLOW_HOME_MS = 300;
 type Child = { id: string; signs: string[]; reference_bar: number; arrives_later: boolean };
-type Asked = { registry: RegistryId; signs: string[] };
+export type Asked = { registry: RegistryId; signs: string[] };
 const wait = (ms: number) => new Promise(done => setTimeout(done, ms));
 
 /** Questions from real papers, two by two: one with a close child in that registry and one without, both with as many signs. */
-const pairsOfQuestions = (fewest: (registry: RegistryId) => number): { match: Asked[]; none: Asked[] } => {
+export const pairsOfQuestions = (fewest: (registry: RegistryId) => number): { match: Asked[]; none: Asked[] } => {
   const shuffle = dealer(20), pairs: [Asked, Asked][] = [];
   const questions = readPapers(readOntology()).map(([first]) => [...new Set(first!.yes)].filter(sign => REFERENCE.has(sign)).slice(0, 12)).filter(signs => signs.length >= 4);
   for (const registry of REGISTRY_IDS) {
