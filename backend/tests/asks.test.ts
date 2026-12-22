@@ -53,7 +53,7 @@ test("one approval sends the chosen signs to the chosen registries, and each kee
   assert.equal(first.status, 201);
   assert.deepEqual({ ...first.body, created_at: null, envelopes: null }, { id, sample_id: "f1", source: "fictional", signs, created_at: null, taken_back_at: null, envelopes: null });
   assert.deepEqual(states(first), Object.fromEntries(REGISTRY_IDS.slice(0, 5).map(r => [r, "sealed"])));
-  for (const envelope of first.body.envelopes) assert.deepEqual(Object.keys(envelope).sort(), ["changed_at", "policy_version", "refusal", "registry_id", "state"], "nothing about pairs or contacts, and no question number");
+  for (const envelope of first.body.envelopes) assert.deepEqual(Object.keys(envelope).sort(), ["policy_version", "refusal", "registry_id", "state"], "nothing about pairs or contacts, and no question number");
   const seen = await visitor.get(`/asks/${id}/seen`);
   assert.equal(seen.status, 200);
   assert.deepEqual(seen.body.seen.map((s: any) => [s.registry_id, s.answer, s.row.signs, s.row.home_id, s.row.source, s.row.pmid]), REGISTRY_IDS.slice(0, 5).map(r => [r, "holds", signs, "home-a", "fictional", null]));
