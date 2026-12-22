@@ -88,7 +88,7 @@ test("what the site does not offer is refused before it is counted", async () =>
 test("the limits stop a visitor and then the whole site, in words a visitor can use", async () => {
   const site = sites.sites["reg-1"].site, visitor = await seated("reg-1"), full = { max: 0, seconds: 86400 }, usual = { ...site.config.limits };
   try {
-    for (const [name, words] of [["modelPerMinute", /minute/], ["modelPerDay", /today/], ["modelRegistryPerDay", /today.*your own Otari key.*every step works without a model/s]] as const) {
+    for (const [name, words] of [["modelPerHour", /hour/], ["modelPerDay", /today/], ["modelRegistryPerDay", /today.*your own Otari key.*every step works without a model/s]] as const) {
       Object.assign(site.config.limits, usual, { [name]: full });
       const answer = await visitor.post(PATH, HELLO);
       refused(answer, 429, words, "reg-1");
@@ -99,6 +99,8 @@ test("the limits stop a visitor and then the whole site, in words a visitor can 
   } finally { Object.assign(site.config.limits, usual); }
   assert.equal(calls.length, 1);
   assert.ok(LIMITS.modelPerDay.max >= 20 * 55, "20 full visits a day from one address");
+  assert.ok(LIMITS.modelPerHour.max >= 6 * 55, "six of them in one hour");
+  assert.ok(3 * LIMITS.modelPerHour.max < LIMITS.modelRegistryPerDay.max, "three addresses cannot use up a site's day in one hour");
 });
 
 test("what goes wrong at the provider is never shown", async () => {

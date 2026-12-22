@@ -21,7 +21,7 @@ const SAYS = {
   reviewer: [401, "The review pages work without a model, so that every answer is the reviewer's own."],
   long: [413, `This chat has become too long. Start a new one, or use ${BUTTONS}`],
   shape: [400, `This message cannot be answered here. Start a new chat, or use ${BUTTONS}`],
-  fast: [429, `Too many messages in one minute. Wait a moment, or use ${BUTTONS}`],
+  fast: [429, `Too many messages from your address within one hour. ${OWN_KEY}`],
   used: [429, `This demo has used its model budget for today. ${OWN_KEY}`],
   busy: [429, `The model is busy. Try again in a moment, or use ${BUTTONS}`],
   lost: [502, `The model did not answer. Try again in a moment, or use ${BUTTONS}`],
@@ -81,7 +81,7 @@ export const modelProxy = (site: Site) => {
       const { data: asked } = Asked.safeParse(await c.req.json().catch(() => undefined));
       if (!asked) return refuse(c, "shape");
       const address = addressOf(c, site);
-      for (const [limit, who, why] of [["modelPerMinute", address, "fast"], ["modelPerDay", address, "used"], [siteDay, "everyone", "used"]] as const) {
+      for (const [limit, who, why] of [["modelPerHour", address, "fast"], ["modelPerDay", address, "used"], [siteDay, "everyone", "used"]] as const) {
         const wait = await countUse(site, `${limit}:${who}`, config.limits[limit]);
         if (wait !== undefined) return refuse(c, why, wait);
       }
