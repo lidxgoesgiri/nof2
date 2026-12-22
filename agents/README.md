@@ -13,11 +13,11 @@ The page asks on a card before an agent of another site is called. Sending a que
 
 ## What stays out of the model
 
-- The key to a family's door, and the package that goes there. They travel as `sly_data`, which the runtime keeps away from the model. Each courier carries the key to one door only.
+- The key to a family's door. It travels as `sly_data`, which the runtime keeps away from the model. Each courier carries the key to one door only.
 - Names, question numbers and child numbers. Agents and people use short names such as `A1` and `P1`.
 - Whether a registry has a close child. No page of a family ever learns that.
 
-Which package comes next is worked out by fixed rules in [`page/package.js`](page/package.js), the same ones for the agents and for the button.
+A package of terms and the answer to it travel as `sly_data` too. The models at both ends read them, because they have to put them into words, but no model can change what arrives. Which package comes next is worked out by fixed rules in [`page/package.js`](page/package.js), the same ones for the agents and for the button.
 
 ## Folders
 

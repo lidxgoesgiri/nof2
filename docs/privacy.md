@@ -1,0 +1,58 @@
+# Who sees what
+
+Every child, story and family here is made up, or comes from a published paper. The rules below are written for real families all the same, and the code follows them.
+
+| | The story | The ticked signs | Whether a child is close | What a family wants for a first contact |
+|---|---|---|---|---|
+| **The parent** | Yes | Yes | Only by letter | Their own |
+| **Server of the asking family's home** | Not kept. It passes on to the model when this site pays for one | Yes | It learns that a registry has opened a door, but no page shows this | Its own family's |
+| **Each registry that was asked** | No | Yes | Yes, in its own list | Only yes or no to what it proposes, and what the family would rather have |
+| **The other family** | No | Only the shared ones, in the letter | Only by letter | No |
+| **The model provider** | Yes, when the parent lets an agent read it | Yes, when an agent works with them | When a coordinator uses an agent | What a parent types in the chat, and answers to proposals |
+
+The server of the listed family's home learns that a door was opened too, and nothing about the signs until a letter comes. Without the agents, nothing goes to a model provider. Every step has a button.
+
+## What a registry holds
+
+For each question: its number, the number of the visit, the home it came from, whether the child is made up or from a paper, the number of that paper, the signs, the version of the rules the parent agreed to, when it arrived, and when it will be deleted. There is no field for a name or a story, so a home could not send one: a question with an extra field is refused ([`questions.ts`](../backend/src/registry/questions.ts)).
+
+The button "See what each registry holds" asks every registry for that row and shows it to the parent.
+
+Each registry gets the question under another random number. [Registries that work together can still link them](limits.md).
+
+## Why "received" tells nothing
+
+A family that heard "we may have somebody" and then nothing would be worse off than before. A registry that hinted at it would also tell a stranger who is on its list. So:
+
+- A registry does not compare a question when it arrives. It compares when a coordinator opens the desk.
+- It answers every question it keeps with the same status, headers and words.
+- Taking a question back takes at least a tenth of a second, whether or not a contact was open.
+- The family's page says "sealed" for all of them, and says that it does not know more.
+
+[`tools/leak-check`](../tools/leak-check/README.md) tries to tell the two kinds of question apart from the outside, by content and by time. It found a real leak in an early version. The [last run](../evidence/leak.json) found none, and did find the leak that is built into its control.
+
+## What agents never get
+
+The key to a family's door travels as private data that the runtime keeps out of every model call. A [test](../e2e/agents.spec.ts) reads every request to the model and fails if one holds a key. Each courier can pass on the key to one door only. Agents know questions and pairs by short names such as `A1` and `P1`, and no action gives them the name of a child. [More about the agents](../agents/README.md#what-stays-out-of-the-model).
+
+No agent can give a verdict, open a contact or send a letter. Sending a question and taking one back open a dialog first. It shows the exact signs and registries.
+
+## Your own model key
+
+A visitor can use their own key. The browser sends it straight to the provider they chose, never to one of these eight sites. On `localhost` only, the contest's runtime also keeps it in a cookie, so that the local sites share it.
+
+A site can also pay for the model itself. Its server then adds its own key and passes the text of the chat on ([`proxy.ts`](../backend/src/llm/proxy.ts)). It keeps nothing of the chat, and it refuses pictures and files.
+
+## What the logs hold
+
+One line per request: time, request number, site, method, route, status and duration, and for a fault its kind and its place in the code. The number of a question is left out. A visitor's address is turned into a code that is only used to count requests; the nightly round deletes those counts after two days. A [test](../backend/tests/logs.test.ts) reads the log of a whole visit and fails on a sign, a word of a family, or a key.
+
+## How long things stay
+
+| What | Until |
+|---|---|
+| Everything of one visit, on all sites | 72 hours after it began. The nightly round removes it from the database within a day |
+| A question at a registry | The end of the visit, the registry's own limit, or the moment the parent takes it back |
+| The number of a question that was taken back | 73 hours, so that a late copy of it is refused |
+| A letter | The end of the visit |
+| Doors that still have to be closed at a home | At most seven days |
