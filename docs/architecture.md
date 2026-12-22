@@ -84,4 +84,12 @@ Each row has tests: [`asks.test.ts`](../backend/tests/asks.test.ts), [`interrupt
 
 ## One site online
 
-[`vercel.json`](../vercel.json) describes one project with two services: the public folders and the API. `npm run keys` makes the secrets of each site and writes only the public keys into the repository. `npm run release` builds all eight sites from the newest commit, updates their databases, uploads them, and walks one visit through them. Nothing is online yet.
+[`vercel.json`](../vercel.json) describes one project with two services: the public folders and the API. `npm run keys` makes the secrets of each site and writes only the public keys into the repository. `npm run release` builds all eight sites from the newest commit, updates their databases, uploads them, and walks one visit through them.
+
+| Site | Address |
+|---|---|
+| The asking family's home | https://n-of-2.vercel.app |
+| The other family's home | https://nof2-home-b.vercel.app |
+| Registries | [Aster](https://nof2-aster.vercel.app), [Birch](https://nof2-birch.vercel.app), [Cedar](https://nof2-cedar.vercel.app), [Dahlia](https://nof2-dahlia.vercel.app), [Elm](https://nof2-elm.vercel.app), [Fern](https://nof2-fern.vercel.app) |
+
+Each address answers `/api/v1/health` with the commit it runs.

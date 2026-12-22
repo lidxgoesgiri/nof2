@@ -19,9 +19,11 @@ The list of signs is in English. An agent may be able to read a story in another
 
 It plays the same agents and uses their real tools, but it only knows the questions that a page suggests and the two made-up stories. It says so when it is asked anything else. A visitor who adds an AI key gets a real model with the same instructions. Nobody has tried one yet, so we do not know how well it follows them.
 
+A free key may reach its limit. To compare the rules of six registries, the helper asks six other sites, and that takes at least 14 calls to the model, some of them at the same time. When a provider refuses one, the chat says so, and the buttons still work.
+
 ## One team made all eight sites
 
-The sites have separate addresses, databases and keys, and they treat each other as strangers. The same people wrote all of them, though, and they are meant to run with one hosting provider. Six real registries would bring their own staff, rules and doubts. No coordinator, genetic counsellor or parent outside the team has tried it yet.
+The sites have separate addresses, databases and keys, and they treat each other as strangers. The same people wrote all of them, though, and they run with one hosting provider. Six real registries would bring their own staff, rules and doubts. No coordinator, genetic counsellor or parent outside the team has tried it yet.
 
 ## Registries that work together can link a question
 
@@ -49,9 +51,9 @@ Whoever gets your link within five minutes sits down in your visit, and a link f
 
 An agent can mark signs in the story, fill in wishes for a first contact, or draft a note. Those stay on the page until the person presses a button. Nothing goes to a registry or to another family without a yes.
 
-## Time was only measured on one computer
+## Small differences in time can hide in the network
 
-The [leak check](../tools/leak-check/README.md) compares answer times over HTTP on one computer. Over the internet they mix with the network. Nobody has measured them online yet.
+The [leak check](../tools/leak-check/README.md) compares how long the registries take to answer with and without a close child in their lists. It found no difference on one computer, and none over the internet from one place far away, where it does find one of 10 ms ([the numbers](../evidence/leak-online.json)). Smaller ones could stay hidden there. Somebody with a server next to a registry could measure more finely than we did.
 
 ## Before a real family could use it
 
