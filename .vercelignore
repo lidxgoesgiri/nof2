@@ -1,0 +1,12 @@
+# If somebody deploys this folder by hand, only what the sites are built from goes along.
+# `npm run release` does not need this: it builds from a fresh copy of a commit.
+/*
+!/agents
+!/backend
+!/frontend
+!/sites
+!/vercel.json
+/backend/scripts
+/backend/tests
+/backend/third_party
+/frontend/dist

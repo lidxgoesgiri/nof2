@@ -1,0 +1,21 @@
+# Walks one visit through the eight sites on the internet, twice a day. GitHub sends a mail when it fails.
+# It uses only public addresses, so it needs no secret. Switch it on once the sites are online:
+#   gh variable set SITES_ONLINE --body true
+name: smoke
+on:
+  schedule:
+    - cron: "17 1,13 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  online:
+    if: vars.SITES_ONLINE == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: npm run smoke -- --online
