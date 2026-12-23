@@ -103,6 +103,65 @@ test("without a yes nothing leaves the page, and the ticks stay", async ({ page 
   expect(written).toEqual([]);
 });
 
+test("a question goes to the registries its dialog named, and to no other one that comes back meanwhile", async ({ page }) => {
+  let away = false;
+  await page.route("**/api/v1/registries*", changed(({ registries }) => ({ registries: registries.map((one: any) => one.id === "reg-1" && away ? { ...one, reachable: false, policy: null } : one) })));
+  await page.goto("/#question");
+  await ask(page, GIRL);
+  await takeBack(page, "A1");
+  away = true;
+  await page.goto("about:blank");
+  await page.goto("/#question");
+  await press(page, "Ask 5 registries about 7 signs");
+  await expect(letter(page).getByText("To Birch, Cedar, Dahlia, Elm, Fern, under the rules shown on this page.")).toBeVisible();
+  // Aster was asked before, so its tick comes back with it, behind the dialog.
+  away = false;
+  await lookAgain(page);
+  await expect(page.locator("#registry-reg-1")).toBeChecked();
+  const sent = page.waitForRequest(request => request.method() === "PUT");
+  await sendIt(page);
+  expect((await sent).postDataJSON().registries.map(({ id }: { id: string }) => id)).toEqual(["reg-2", "reg-3", "reg-4", "reg-5", "reg-6"]);
+});
+
+for (const [width, height] of [[1366, 641], [390, 664], [375, 667], [360, 640]] as const) test(`who gets the signs is in sight beside the yes, also in a window of ${width} × ${height}`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
+  await page.goto("/#question");
+  await tick(page, GIRL);
+  await press(page, "Tick all 6 registries");
+  await press(page, "Ask 6 registries about 7 signs");
+  await expect(letter(page).getByText("To Aster, Birch, Cedar, Dahlia, Elm, Fern, under the rules shown on this page.")).toBeInViewport({ ratio: 1 });
+  await expect(letter(page).getByRole("button", { name: "Send the signs" })).toBeInViewport({ ratio: 1 });
+});
+
+test("a press that has to wait says so, and pressing again adds nothing", async ({ page }) => {
+  await page.goto("/#question");
+  await ask(page, GIRL);
+  let go = () => {};
+  const held = new Promise<void>(done => { go = done; }), asking = page.getByRole("dialog", { name: "Take this question back?" });
+  await page.route("**/seen", async route => { await held; await route.continue(); });
+  await press(page, "See what each registry holds of A1");
+  for (let n = 0; n < 3; n += 1) await press(page, "Take A1 back");
+  await says(page, "The page is still busy with the last step. This one comes next.");
+  go();
+  await expect(asking).toHaveCount(1);
+  await asking.getByRole("button", { name: "Keep it" }).click();
+  await expect(asking).toHaveCount(0);
+  await says(page, "Nothing changed.");
+});
+
+test("a step that took long takes its excuse away when it is done", async ({ page }) => {
+  await page.goto("/#question");
+  await ask(page, GIRL);
+  let go = () => {};
+  const held = new Promise<void>(done => { go = done; });
+  await page.route("**/seen", async route => { await held; await route.continue(); });
+  await press(page, "See what each registry holds of A1");
+  await says(page, "Still working. This can take up to 15 seconds.");
+  go();
+  await expect(page.getByRole("table", { name: /^What each registry holds/ })).toBeVisible();
+  await says(page, "");
+});
+
 test("a question that could not be sent stays on the page, and sending it again makes only one", async ({ page }) => {
   await page.goto("/#question");
   await tick(page, GIRL);
