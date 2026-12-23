@@ -38,11 +38,11 @@ const hero = (/** @type {Facts} */ facts) => html`<section class="hero" aria-lab
 
 /** The parent's words fall away at the wall, and only the names of signs come out on its other side. */
 const cross = (/** @type {Facts} */ { told, stays }) => html`<section class="cross" id="how" aria-labelledby="how-title">
-  <div class="intro"><div class="band"><h2 id="how-title"><span>Registries get the signs.</span> <span>Never the story.</span></h2><p class="lead"><span>Seven signs cross the wall.</span> <span>The parent decides which ones are right.</span></p></div></div>
+  <div class="scene"><div class="intro"><div class="band"><h2 id="how-title"><span>Registries get the signs.</span> <span>Never the story.</span></h2><p class="lead"><span>Seven signs cross the wall.</span> <span>The parent decides which ones are right.</span></p></div></div>
   <div class="track"><div class="stage"><span class="eaves" aria-hidden="true"><i style="${tileOf("home-a", 2.4)}"></i>${raw(`<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path class="one-side" d="M-20 -20 100 100"/><path class="two-sides" d="M0 100 50 3 100 100"/></svg>`)}</span>
     <div class="band both-sides"><i class="indoors"></i><i class="leaf"></i><i class="wall"></i><p class="side a">The family's page</p><p class="side b">What a registry can get</p>
       <ol>${told.map(({ before, quote, after, sign }, n) => html`<li style="--i:${n}"><p class="tell"><span>${before}</span>${quote}<span>${after}</span></p><div class="goes" aria-hidden="true"><div class="move"><span class="slip">${quote}</span></div></div><div class="comes"><div class="move"><span class="slip"><i class="box"></i>${sign}</span></div></div></li>`)}<li class="stays"><p class="tell">${stays}</p></li></ol></div></div></div>
-  <div class="honest"><p class="band">If you bring your own AI key, the assistant's provider reads the story too. No registry does.</p></div>
+  </div><div class="honest"><p class="band">If you bring your own AI key, the assistant's provider reads the story too. No registry does.</p></div>
 </section>`;
 
 /** Three roofs for a window that is high, low, or narrow. */

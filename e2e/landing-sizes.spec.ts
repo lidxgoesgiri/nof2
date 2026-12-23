@@ -120,6 +120,17 @@ const otherScenes = async () => {
     if (p === .97 && (!seen($(".yes")) || [...homes, ...rows].some(at => text($(".yes")).some(line => touch(line, at))))) bad.add("the yes is missing or touches something");
   } else { $(".packages").scrollIntoView({ block: "center", behavior: "instant" }); await wait(); if (!seen($(".packages")) || !seen($(".yes"))) bad.add("the still form of the terms is not complete"); }
 
+  // A scene leaves as a whole. Its title stands in another box, which may not stay behind and lie on the words.
+  for (const [id, scene] of [["how", ".cross"], ["agree", ".agree"]] as const) if (wide && moves(`${scene} .stage`)) {
+    const track = $(`${scene} .track`), stage = $(".stage", track), apart = () => box($(`${scene} h2`)).top - box(stage).top;
+    await goTo(id, .97);
+    const before = apart();
+    for (const px of [80, 240, 480]) {
+      await goTo(id, 1 + px / (track.offsetHeight - stage.offsetHeight));
+      if (Math.abs(apart() - before) > 1) bad.add(`the title of ${scene} is ${Math.round(apart() - before)} px off its place, ${px} px after the end`);
+    }
+  }
+
   // The four steps
   for (const card of $$(".steps li")) {
     card.scrollIntoView({ block: "center", behavior: "instant" });

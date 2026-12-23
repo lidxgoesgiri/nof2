@@ -368,9 +368,10 @@ main.landing { display: block; overflow-x: clip; }
   /* The wall. Left of the middle is the inside of the family's house, right of it is everybody else. */
   .cross {
     --eave: calc(230 * var(--u)); --rise: calc(168 * var(--u)); --wall: calc(6 * var(--u)); --tale: calc(19 * var(--u)); --leading: 1.37; --slip: calc(42 * var(--u)); --by: calc(48 * var(--u));
-    display: grid; background: var(--sage-tint);
+    background: var(--sage-tint);
   }
-  .cross > :is(.intro, .track) { grid-area: 1 / 1; min-width: 0; }
+  .cross .scene { display: grid; }
+  .cross .scene > * { grid-area: 1 / 1; min-width: 0; }
   .cross .intro { position: relative; z-index: 2; pointer-events: none; }
   .cross .intro .band { padding-top: calc(44 * var(--u)); }
   .cross .intro .band > * { margin-left: calc(50% + var(--by)); }
@@ -403,7 +404,7 @@ main.landing { display: block; overflow-x: clip; }
   .slip { display: inline-flex; align-items: center; gap: 12px; min-height: var(--slip); padding: 4px calc(14 * var(--u)); border: 2px solid var(--pine); border-radius: 3px; background: var(--paper); font: 650 calc(17 * var(--u))/1.35 var(--ui); }
   .slip .box { flex: none; width: 20px; height: 20px; border: 2px solid var(--pine); border-radius: 3px; }
   .goes .slip { font: 450 calc(17 * var(--u))/1.35 var(--human); }
-  .honest { grid-row: 2; padding: 20px 0 22px; border-block: 2px solid var(--pine); background: var(--paper); font-size: calc(17 * var(--u)); }
+  .honest { padding: 20px 0 22px; border-block: 2px solid var(--pine); background: var(--paper); font-size: calc(17 * var(--u)); }
   @media (width >= 900px) and (height < 860px) {
     .cross { --eave: 206px; --rise: 150px; --tale: 17px; --leading: 1.27; --slip: 36px; }
     .cross .intro .band { padding-top: 28px; }
@@ -435,7 +436,8 @@ main.landing { display: block; overflow-x: clip; }
   }
   /* On a phone the wall lies across: the page above it, the signs below it. */
   @media (width < 900px) {
-    .cross { --eave: 44px; --rise: 44px; --by: 14px; --tale: 16px; --leading: 1.32; --slip: 34px; display: block; }
+    .cross { --eave: 44px; --rise: 44px; --by: 14px; --tale: 16px; --leading: 1.32; --slip: 34px; }
+    .cross .scene { display: block; }
     .cross .intro .band { padding: 64px 0 76px; }
     .cross .intro .band > * { margin-left: 0; }
     :is(.cross, .agree) .lead { margin-top: 12px; font-size: 18px; line-height: 27px; }
@@ -741,7 +743,8 @@ main.landing { display: block; overflow-x: clip; }
       :root[data-motion="on"] & {
         .agree .track { --pin: 200vh; height: calc(var(--pin) + var(--stage)); view-timeline: --agree block; view-timeline-inset: var(--head) var(--foot); }
         .agree .stage { position: sticky; top: var(--head); height: var(--stage); }
-        .agree .intro { position: sticky; top: var(--head); align-self: start; }
+        /* As high as the scene that it stands on, so that both leave together. */
+        .agree .intro { position: sticky; top: var(--head); align-self: start; height: var(--stage); }
         .agree .stage > .band { height: 100%; }
         .deal { display: block; }
         /* The table says the same to a screen reader. */
@@ -774,7 +777,7 @@ main.landing { display: block; overflow-x: clip; }
     @supports ((animation-timeline: view()) and (animation-range: 0% 100%)) {
       :root[data-motion="on"] & {
         .agree .track { --pin: 180vh; }
-        .agree .intro { position: relative; top: 0; }
+        .agree .intro { position: relative; top: 0; height: auto; }
         .twice .once { animation-range: contain calc(5% + 4% * var(--i)) contain calc(15% + 4% * var(--i)), contain calc(38% + 2% * var(--j)) contain calc(46% + 2% * var(--j)); }
         .rather { animation-range: contain calc(41% + 2% * var(--j)) contain calc(74% + 7% * var(--j)); }
         .twice .ghost { animation-name: hollow-small; }
@@ -787,7 +790,7 @@ main.landing { display: block; overflow-x: clip; }
       :root[data-motion="on"] & .cross {
         .track { --pin: 250vh; height: calc(var(--pin) + var(--stage)); view-timeline: --cross block; view-timeline-inset: var(--head) var(--foot); }
         .stage { position: sticky; top: var(--head); height: var(--stage); }
-        .intro { position: sticky; top: var(--head); align-self: start; }
+        .intro { position: sticky; top: var(--head); align-self: start; height: var(--stage); }
         .both-sides { height: 100%; }
         & li { --turn: var(--i); }
         .goes { display: block; z-index: 2; }
@@ -802,7 +805,7 @@ main.landing { display: block; overflow-x: clip; }
     @supports ((animation-timeline: view()) and (animation-range: 0% 100%)) {
       :root[data-motion="on"] & .cross {
         .track { --pin: 200vh; }
-        .intro { position: relative; top: 0; }
+        .intro { position: relative; top: 0; height: auto; }
         .both-sides { grid-template-rows: auto repeat(8, auto) var(--beam) auto repeat(7, minmax(0, 1fr)); padding-bottom: 10px; }
         & li { --turn: calc(6 - var(--i)); }
         .goes, .comes { overflow: visible; }
