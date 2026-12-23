@@ -107,6 +107,15 @@ const otherScenes = async () => {
   };
   if (moves(".cross .stage")) for (const p of [0, .3, .55, .97]) { await goTo("how", p); wall(false, p > .9); }
   else { $("#how").scrollIntoView({ behavior: "instant" }); await wait(); wall(true, true); }
+  // On a phone the signs fall out of the wall, and none of them falls across the name of the side it comes to.
+  if (moves(".cross .stage") && !wide) for (let p = 0; p <= 1; p += .05) {
+    await goTo("how", p);
+    const other = $(".side.b");
+    for (const one of $$(".comes .slip")) {
+      const { left, right, top, bottom } = box(one), out = Math.max(top, box(one.closest(".comes")!).top);
+      if (bottom > out && text(other).some(line => touch(line, { left, right, top: out, bottom }))) bad.add(`"${name(one)}" falls across "${name(other)}"`);
+    }
+  }
 
   // The terms
   if (moves(".agree .stage")) for (const p of [.33, .47, .6, .97]) {

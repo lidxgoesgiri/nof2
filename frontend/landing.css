@@ -800,17 +800,18 @@ main.landing { display: block; overflow-x: clip; }
       }
     }
   }
-  /* There the words fall through the wall. The lowest line goes first, so that no sign has to pass another. */
+  /* There the words fall through the wall. The lowest line goes first, so that no sign has to pass another, and the name of the other side stands on the wall, out of their way. */
   @media (prefers-reduced-motion: no-preference) and (375px <= width < 900px) and (height >= 660px), (prefers-reduced-motion: no-preference) and (360px <= width < 900px) and (height >= 740px) {
     @supports ((animation-timeline: view()) and (animation-range: 0% 100%)) {
       :root[data-motion="on"] & .cross {
         .track { --pin: 200vh; }
         .intro { position: relative; top: 0; height: auto; }
-        .both-sides { grid-template-rows: auto repeat(8, auto) var(--beam) auto repeat(7, minmax(0, 1fr)); padding-bottom: 10px; }
+        .both-sides { --beam: 28px; grid-template-rows: auto repeat(8, auto) var(--beam) auto repeat(7, minmax(0, 1fr)); padding-bottom: 10px; }
+        .side.b { z-index: 4; grid-row: 10; align-self: center; padding: 0; color: var(--paper); }
         & li { --turn: calc(6 - var(--i)); }
         .goes, .comes { overflow: visible; }
         & li > .goes { grid-area: calc(var(--i) + 2) / 1 / 10 / 2; clip-path: inset(-8px -20px 0); }
-        & li > .comes { grid-area: 11 / 1 / calc(var(--i) + 13) / 2; clip-path: inset(0 -20px -8px); }
+        & li > .comes { grid-area: 11 / 1 / calc(var(--i) + 13) / 2; margin-top: 3px; clip-path: inset(0 -20px -8px); }
         .goes .move { align-items: flex-start; padding: 0; animation-name: drop-in; }
         .comes .move { padding: 0; animation-name: drop-out; }
         .goes .slip { margin: -3px -2px 0; }
@@ -818,15 +819,14 @@ main.landing { display: block; overflow-x: clip; }
       }
     }
   }
-  /* Most phones, once their address bar takes its part. The name of the other side moves onto the wall. */
+  /* Most phones, once their address bar takes its part. */
   @media (prefers-reduced-motion: no-preference) and (375px <= width < 900px) and (660px <= height < 800px), (prefers-reduced-motion: no-preference) and (360px <= width < 375px) and (740px <= height < 820px) {
     @supports ((animation-timeline: view()) and (animation-range: 0% 100%)) {
       :root[data-motion="on"] & .cross {
         --tale: 15px; --leading: 1.27; --slip: min(34px, calc((var(--stage) - 318px) / 7 - 6px));
-        .both-sides { --beam: 28px; padding-bottom: 6px; }
+        .both-sides { padding-bottom: 6px; }
         .side.a { height: 10px; padding: 0; overflow: hidden; color: transparent; }
-        .side.b { z-index: 4; grid-row: 10; align-self: center; padding: 0; color: var(--paper); font-size: 15px; }
-        & li > .comes { margin-top: 3px; }
+        .side.b { font-size: 15px; }
         .comes .slip { font-size: 15px; }
         .comes .box { width: 16px; height: 16px; }
       }
