@@ -86,15 +86,21 @@ for (const [width, height] of [[1024, 768], [375, 812], [812, 375]] as const) te
 });
 
 test("in the column, all three answers to a question about another site are in sight", async ({ page }) => {
-  for (const [width, height] of [[1366, 641], [1440, 768], [1440, 900]] as const) {
+  for (const [width, height] of [[1366, 641], [1440, 768], [1280, 800], [1440, 900], [1920, 945]] as const) for (const opened of [false, true]) {
     await visit(page, width, height);
-    await askFromPage(page, COMPANIES);
+    // The questions to start with take the most room when somebody opens them again to pick the next one.
+    if (opened) {
+      const start = page.getByRole("group", { name: "Questions to start with" });
+      await start.getByRole("button", { name: "What happened to my question?" }).click();
+      await expect(talk(page)).toContainText("You have not asked anything yet.");
+      await page.getByText("The script knows these 5 questions").click();
+      await start.getByRole("button", { name: COMPANIES }).click();
+    } else await askFromPage(page, COMPANIES);
     const first = card(page, "Aster");
     await expect(first).toBeVisible();
-    const room = (await talk(page).boundingBox())!;
     for (const name of ["Allow", "Always allow", "Decline"]) {
-      const button = first.getByRole("button", { name, exact: true }), one = (await button.boundingBox())!;
-      expect(one.y + one.height, `${name}, ${height}`).toBeLessThanOrEqual(room.y + room.height);
+      const button = first.getByRole("button", { name, exact: true });
+      await expect(button, `${name}, ${width} × ${height}, ${opened ? "questions open" : "questions folded"}`).toBeInViewport({ ratio: 1 });
       await expect(button, "it can be pressed, but can it be seen?").toHaveCSS("opacity", "1");
     }
   }
