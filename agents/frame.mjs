@@ -2,6 +2,7 @@
 import reference from "../backend/data/reference.json" with { type: "json" };
 import { html, Markup } from "./page/html.js";
 import { house, icon, linings, placeOf } from "./page/house.js";
+import { tabLinks } from "./page/place.js";
 
 /** A plain house in the browser's tab: no pattern survives at that size. */
 const ICON = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g fill="#fff" stroke="#12352B" stroke-width="2.5" stroke-linejoin="round"><path d="M3 14 16 3l13 11z"/><path fill="#F3C4B8" d="M3 14h26v15H3z"/><path fill="#F9B233" d="M11 18h10v7H11z"/></g></svg>`)}`;
@@ -15,8 +16,8 @@ const FIRST = {
   home: html`<p>Opening the page…</p>`,
 };
 
-/** @param {string} start */
-const tabsOf = start => start === "front" || start === "desk" ? html`<nav class="tabs" aria-label="This registry">${[["front", "/", "The rules"], ["desk", "/desk/", "The desk"]].map(([page, href, words]) => html`<a href="${href}"${page === start && html` aria-current="page"`}>${words}</a>`)}</nav>` : "";
+/** @param {string} start @param {string} place */
+const tabsOf = (start, place) => start === "home" ? html`<nav class="tabs" aria-label="This home">${tabLinks(place)}</nav>` : start === "front" || start === "desk" ? html`<nav class="tabs" aria-label="This registry">${[["front", "/", "The rules"], ["desk", "/desk/", "The desk"]].map(([page, href, words]) => html`<a href="${href}"${page === start && html` aria-current="page"`}>${words}</a>`)}</nav>` : "";
 
 /** @param {import("./build.mjs").Published} network */
 export const frame = ({ site, first_home, page: { start, heading, line }, router: { mock } }) => {
@@ -37,7 +38,7 @@ export const frame = ({ site, first_home, page: { start, heading, line }, router
   <body data-place="${place}">
     ${linings()}
     <a class="skip" href="#content">Skip to the content</a>
-    <header class="head"><div class="mid"><a class="brand" href="${first_home}/">N of 2</a>${tabsOf(start)}${kind !== "home" && html`<a class="aside" href="${first_home}/#sent">Back to the asking family's page</a>`}</div></header>
+    <header class="head"><div class="mid"><a class="brand" href="${first_home}/">N of 2</a>${tabsOf(start, place)}${kind !== "home" && html`<a class="aside" href="${first_home}/#sent">Back to the asking family's page</a>`}</div></header>
     <div class="grid">
       <main id="content" tabindex="-1">
         <section class="place ${kind}"><div class="mid">${house(place, { size: "s", fold: start === "door" ? 1 : 0 })}<div><h1>${heading}</h1><p>${line}</p></div></div></section>

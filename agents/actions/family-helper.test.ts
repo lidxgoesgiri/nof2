@@ -19,24 +19,24 @@ const opened = async (browser = browserAt(sites, "home-a")) => {
 };
 const QUOTES = { "HP:0000966": "her skin stays dry", "HP:0002046": "she goes red and floppy within minutes", "HP:0000508": "Her eyelids have always hung low", "HP:0001337": "her hands shake", "HP:0002360": "she is awake until two" };
 const drafted = Object.entries(QUOTES).map(([id, quote]) => ({ id, quote }));
-/** A page whose parent let the story be read and ticked the first four signs, for Aster and Dahlia. */
+/** A page whose parent let the story be read, ticked the first four signs, and chose Aster and Dahlia. */
 const ticked = async () => {
   const page = await opened();
   await page.act("draft_signs", { signs: drafted });
-  for (const id of Object.keys(QUOTES).slice(0, 4)) page.home.tick(id, true);
+  page.home.tick(Object.keys(QUOTES).slice(0, 4), true);
+  page.home.chooseOnly(["reg-1", "reg-4"]);
   return page;
 };
 const READY = { signs: ["Decreased ability to sweat", "Heat intolerance", "Drooping upper eyelid", "Tremor"], registries: ["Aster", "Dahlia"] };
 
-test("the page opens with a story, no sign ticked, and every registry that answers chosen", async () => {
-  const { home, act } = await opened(), { seat, sample, registries, chosen } = home.get();
+test("the page opens with a story, and neither a sign nor a registry is ticked", async () => {
+  const { home, act } = await opened(), { seat, sample, registries } = home.get();
   assert.deepEqual([seat.is_new, sample], [true, "f1"]);
   assert.deepEqual(registries.slice(0, 6).map(({ name, reachable }) => [name, reachable]), [["Aster", true], ["Birch", false], ["Cedar", false], ["Dahlia", true], ["Elm", false], ["Fern", false]]);
-  assert.deepEqual(chosen, ["reg-1", "reg-4"]);
-  home.choose("reg-2", true);
-  assert.deepEqual(home.ready().registries, READY.registries, "a registry whose rules nobody could read is not asked");
   assert.deepEqual(await act("read_story"), { ok: true, sample: "f1", story: samples.f1.story });
-  assert.deepEqual(await act("show_asks"), { ok: true, ready: { signs: [], registries: READY.registries }, registries: registries.map(({ name, origin }) => ({ name, url: origin })), asks: [] });
+  assert.deepEqual(await act("show_asks"), { ok: true, ready: { signs: [], registries: [] }, registries: registries.map(({ name, origin }) => ({ name, url: origin })), asks: [] });
+  home.chooseOnly(["reg-1", "reg-2", "reg-4"]);
+  assert.deepEqual(home.ready().registries, READY.registries, "a registry whose rules nobody could read is not asked");
 });
 
 test("a phrase leads to at most five signs, and a sign is marked only with words that stand in the story", async () => {
@@ -87,26 +87,35 @@ test("the parent reads exactly what the agent wrote before anything is sent, and
   const right = ask_registries({ registries: [...READY.registries].reverse(), signs: READY.signs }), wrong = ask_registries({ registries: ["Aster"], signs: [...READY.signs, "Seizures"] });
   for (const word of [...READY.registries, ...READY.signs]) assert.ok(words(right).includes(word), word);
   assert.doesNotMatch(words(right), warning);
+  assert.equal(right.confirm, "Send the signs");
   assert.ok(words(wrong).includes("Seizures") && !words(wrong).includes("Dahlia"));
   assert.match(words(wrong), warning);
+  assert.equal(wrong.confirm, undefined, "there is no yes to something that would not happen");
 
   const { ask } = await act("ask_registries", READY), back = take_back({ ask, registries: READY.registries });
   for (const word of ["A1", ...READY.registries]) assert.ok(words(back).includes(word), word);
   assert.doesNotMatch(words(back), /nothing will/);
-  for (const args of [{ ask: "A7", registries: READY.registries }, { ask, registries: ["Aster"] }]) assert.match(words(take_back(args)), /nothing will be taken back/);
+  assert.equal(back.confirm, "Take it back");
+  for (const args of [{ ask: "A7", registries: READY.registries }, { ask, registries: ["Aster"] }]) {
+    assert.match(words(take_back(args)), /nothing will be taken back/);
+    assert.equal(take_back(args).confirm, undefined);
+  }
 });
 
 test("a page that is loaded again shows the ticks, the registries and the same numbers from what was asked", async () => {
   const { act, home, browser } = await ticked();
-  home.choose("reg-1", false);
-  await act("ask_registries", { ...READY, registries: ["Dahlia"] });
-  await act("take_back", { ask: "A1", registries: ["Dahlia"] });
+  home.choose("reg-4", false);
+  await act("ask_registries", { ...READY, registries: ["Aster"] });
+  await act("take_back", { ask: "A1", registries: ["Aster"] });
   home.pick("p3");
-  for (const { id } of home.signs().slice(0, 5)) home.tick(id, true);
+  home.tick(home.signs().slice(0, 5).map(({ id }) => id), true);
+  home.choose("reg-4", true);
   assert.equal((await act("ask_registries", (await act("show_asks")).ready)).ask, "A2");
   const { act: again, home: later } = await opened(browser);
-  assert.deepEqual([later.get().seat.is_new, later.get().sample, later.get().chosen], [false, "p3", ["reg-4"]]);
+  assert.deepEqual([later.get().seat.is_new, later.get().sample, later.chosen()], [false, "p3", ["reg-4"]]);
   assert.equal((await again("show_asks")).ready.signs.length, 5);
+  later.pick("f1");
+  assert.deepEqual(later.ready(), { ...READY, registries: ["Aster"] }, "the other child has its own ticks back");
   assert.deepEqual((await again("show_asks")).asks.map(({ ask, envelopes: [{ state }] }: any) => [ask, state]), [["A2", "sealed"], ["A1", "taken_back"]]);
 });
 
@@ -149,6 +158,7 @@ test("a question that got through unseen shows up when the next one is turned do
   home.tick("HP:0002360", true);
   assert.equal((await act("ask_registries", { ...READY, signs: [...READY.signs, "Difficulty sleeping"] })).reason, "already-asked");
   assert.deepEqual(home.get().asks.map(({ name, signs }) => [name, signs.length]), [["A1", 4]]);
+  assert.deepEqual([home.locked()?.name, home.ready()], ["A1", READY], "the ticks show what really went out, not what was ticked since");
 });
 
 test("without a connection every action says so and none throws", async () => {

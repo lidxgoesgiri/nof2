@@ -1,11 +1,9 @@
-import { nextCard, startDock } from "./dock.js";
+import { nextCard, quietTurn, startDock } from "./dock.js";
 import { html } from "./html.js";
 import { icon } from "./house.js";
 import { raiseLimits } from "./limits.js";
 import { askFirst } from "./parts.js";
 import { patch } from "./patch.js";
-
-/** @typedef {{ title: string, sentence: string, details: Record<string, string>, confirm: string, decline: string }} Dialog */
 
 const find = (/** @type {string} */ selector) => /** @type {HTMLElement} */ (document.querySelector(selector));
 /** After an answer the focus goes back to the conversation. On a phone the message box would bring up the keyboard. */
@@ -29,6 +27,26 @@ const ask = words => {
   find("#ns-send").click();
 };
 
+/** Whether somebody answers here, once that is known. */
+const { promise: answers, resolve: known } = Promise.withResolvers();
+/** Waits for a turn to run, or to be over. False when that takes too long. @param {boolean} runs @param {number} limit In milliseconds. @returns {Promise<boolean>} */
+const turn = (runs, limit) => new Promise(resolve => {
+  const bar = find(".ns-inputbar"), look = () => { if (bar.dataset.turnActive === String(runs)) end(true); }, watch = new MutationObserver(look), late = setTimeout(() => end(false), limit);
+  const end = (/** @type {boolean} */ yes) => { watch.disconnect(); clearTimeout(late); resolve(yes); };
+  watch.observe(bar, { attributeFilter: ["data-turn-active"] });
+  look();
+});
+/** Lets a button of the page ask the assistant for something, and waits until it is done. False when nobody answers. @param {string} words */
+export const sendToAssistant = async words => {
+  // What is said during a turn only guides that turn, so this waits for its own.
+  if (!await answers || !await turn(false, 60_000)) return false;
+  quietTurn(true);
+  ask(words);
+  const began = await turn(true, 10_000);
+  if (!began) quietTurn(false);
+  return began && await turn(false, 120_000);
+};
+
 /** Who answers here, first in one sentence, then the rest of it for where there is room. @param {any} engine @returns {[string, string?]} */
 const whoAnswers = engine => engine.mockLLM ? ["A script on this site answers."]
   : engine.publisherFundedLLM ? ["A language model that this site pays for answers."]
@@ -47,7 +65,7 @@ const startWith = (queries, script) => {
 
 /**
  * Puts the contest's runtime into this page. Its own page template does the same with a class; this is the part these pages need.
- * @param {string} greeting What the assistant can do here. @param {Record<string, (args: any) => Dialog>} dialogs What to ask before an action that cannot be undone. @param {boolean} [rest] Whether the page itself works.
+ * @param {string} greeting What the assistant can do here. @param {Record<string, (args: any) => import("./parts.js").Asking>} dialogs What to ask before an action that cannot be undone. @param {boolean} [rest] Whether the page itself works.
  */
 export const startAssistant = async (greeting, dialogs = {}, rest = true) => {
   const box = find("#assistant"), folder = new URL("../", import.meta.url), ours = (/** @type {any} */ item) => item.origin === folder.origin && Object.hasOwn(dialogs, item.action);
@@ -76,14 +94,17 @@ export const startAssistant = async (greeting, dialogs = {}, rest = true) => {
     // What it can do on this page, action by action. The runtime puts this list above the conversation, where it takes the room of a message.
     find(".ns-settings-body").append(find(".ns-action-status"));
     say(...whoAnswers(engine));
-    if (engine.mockLLM || engine.publisherFundedLLM || (engine.byokKey && engine.byokKey !== "demo")) {
+    const somebody = Boolean(engine.mockLLM || engine.publisherFundedLLM || (engine.byokKey && engine.byokKey !== "demo"));
+    if (somebody) {
       if (first) first.textContent = greeting;
       startWith(engine.top.manifest.networks[0].sample_queries, script);
     }
     startDock();
     delete box.dataset.state;
+    known(somebody);
   } catch (error) {
     box.dataset.state = "failed";
+    known(false);
     say(`The assistant could not load.${rest ? " Everything on this page also works without it." : ""}`);
     console.error("The assistant did not start", error);
   }

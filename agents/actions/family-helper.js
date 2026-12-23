@@ -16,19 +16,21 @@ const envelopesAt = home => ({ envelopes }) => envelopes.map(({ registry_id, sta
 
 /**
  * What the parent reads before an action that cannot be undone: the words the agent gave, as they are. When the page says something else,
- * the action refuses afterwards, and the parent reads that here already.
- * @param {Home} home
+ * the action would refuse, so the parent reads that here and cannot say yes. The page's own buttons ask with the same words.
+ * @param {Home} home @returns {Record<"ask_registries" | "take_back", (args: any) => import("../page/parts.js").Asking>}
  */
 export const dialogsOf = home => ({
   ask_registries: (/** @type {{ registries: string[], signs: string[] }} */ { registries, signs }) => ({
-    title: "Send this question?", sentence: "Only these signs go to these registries: no story and no name. You can take them back at any time.", confirm: "Send the signs", decline: "Don't send",
-    details: { Registries: registries.join(", "), Signs: signs.join("; "), ...(!(same(registries, home.ready().registries) && same(signs, home.ready().signs)) && { "Please note": "This is not what is ticked on the page, so nothing will be sent." }) },
+    title: "Send this question?", sentence: "Only these signs go to these registries: no story and no name. You can take them back at any time.", decline: "Don't send",
+    lists: /** @type {[string, string[]][]} */ ([[`These ${signs.length} signs go`, signs], ["These stay here", ["The story", "Every name", "Where the family lives"]]]),
+    to: `To ${registries.join(", ")}, under the rules shown on this page. In this demo nobody can read them after 72 hours.`,
+    ...(same(registries, home.ready().registries) && same(signs, home.ready().signs) ? { confirm: "Send the signs" } : { warning: "This is not what is ticked on the page, so nothing will be sent." }),
   }),
   take_back: (/** @type {{ ask: string, registries: string[] }} */ { ask, registries }) => {
     const found = home.get().asks.find(({ name }) => name === ask);
     return {
-      title: "Take this question back?", sentence: "The registries delete the signs. A letter that was already sent stays.", confirm: "Take it back", decline: "Keep it",
-      details: { Question: ask, Registries: registries.join(", "), ...(!(found && same(registries, envelopesAt(home)(found).map(({ registry }) => registry))) && { "Please note": "This is not what the page shows, so nothing will be taken back." }) },
+      title: "Take this question back?", sentence: "The registries delete the signs. A letter that was already sent stays.", decline: "Keep it", details: { Question: ask, Registries: registries.join(", ") },
+      ...(found && same(registries, envelopesAt(home)(found).map(({ registry }) => registry)) ? { confirm: "Take it back" } : { warning: "This is not what the page shows, so nothing will be taken back." }),
     };
   },
 });
@@ -66,8 +68,9 @@ export const actionsOf = home => {
           const sign = offered.find(one => one.id === id);
           if (!sign) left_out.push({ id, reason: (await home.vocabulary().catch(() => null))?.ids.has(id) === false ? "unknown_sign" : "not_offered_for_this_sample" });
           else if (!bare(story).includes(bare(quote))) left_out.push({ id, reason: "quote_not_in_story" });
-          else { home.quote(id, quote); kept.push({ id, plain: sign.plain, quote }); }
+          else kept.push({ id, plain: sign.plain, quote });
         }
+        if (kept.length) home.quote(kept);
         return { ok: true, kept, left_out };
       },
     }, {

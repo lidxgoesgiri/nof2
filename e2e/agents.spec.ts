@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import { GIRL, letter, press, question, room } from "./story.ts";
 
 // The agents, tools, consent cards and dialogs here are the real ones. Only the model is a script (backend/src/llm/script.ts), as online for a visitor without a key.
 const NAMES = ["Aster", "Birch", "Cedar", "Dahlia", "Elm", "Fern"];
@@ -13,30 +14,36 @@ const answer = (page: Page) => page.locator("#ns-msgs .ns-msg.bot").last();
 /** Answers the cards that ask before agents of other sites are called, in whatever order they come. */
 const answerCards = (page: Page, answers: Record<string, "Allow" | "Always allow" | "Decline">) => Promise.all(Object.entries(answers).map(([partner, choice]) =>
   page.getByRole("group", { name: `Contact ${partner} on your behalf?` }).last().getByRole("button", { name: choice, exact: true }).click()));
-const tickQuoted = async (page: Page) => { for (const sign of await page.getByRole("checkbox", { name: /, from / }).all()) await sign.check(); };
+/** The signs the assistant marked, each with the words it came from. */
+const marked = (page: Page) => page.getByRole("checkbox", { name: / from / });
 
 test("the helper reads the story, asks the ticked registries, and takes the question back", async ({ page }) => {
   await page.goto("/");
   await ready(page);
   await say(page, "Read my story and find the signs in it.");
   await expect(answer(page)).toContainText("I marked 7 signs.");
-  await expect(page.locator("q")).toHaveCount(7);
-  await expect(page.getByRole("checkbox", { name: "Tremor", exact: false }).first()).not.toBeChecked();
+  await expect(marked(page)).toHaveCount(7);
+  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
   await say(page, "Ask the registries I ticked.");
   await expect(answer(page)).toContainText("Tick at least four signs and one registry first.");
-  await tickQuoted(page);
+  await press(page, "Tick the 7 marked signs");
+  await press(page, "Tick all 6 registries");
 
   await say(page, "Ask the registries I ticked.");
-  const send = page.getByRole("dialog", { name: "Send this question?" });
-  await expect(send.getByText("Decreased ability to sweat; Heat intolerance; Drooping upper eyelid; Tremor; Difficulty sleeping; Unsteady walk; Nasal speech")).toBeVisible();
+  const send = letter(page);
+  await expect(send.getByRole("listitem")).toHaveText([...GIRL, "The story", "Every name", "Where the family lives"]);
+  await expect(send.getByText("To Aster, Birch, Cedar, Dahlia, Elm, Fern, under the rules shown on this page.")).toBeVisible();
+  await expect(send.getByText("Technical details")).toBeVisible();
   await send.getByRole("button", { name: "Don't send" }).click();
   await expect(answer(page)).toContainText("Nothing happened.");
-  await expect(page.getByRole("heading", { name: "Your questions" })).toHaveCount(0);
+  await expect(page).not.toHaveURL(/#sent$/);
 
   await say(page, "Ask the registries I ticked.");
   await send.getByRole("button", { name: "Send the signs" }).click();
   await expect(answer(page)).toContainText("Done. A1: ");
-  await expect(page.getByText(/ has it, sealed\.$/)).toHaveCount(6);
+  // The page turns to where the question is now.
+  await expect(page).toHaveURL(/#sent$/);
+  await expect(question(page, "A1").getByText(/ has it, sealed\.$/)).toHaveCount(6);
   await say(page, "What happened to my question?");
   await expect(answer(page)).toContainText("A1: Aster: sealed");
 
@@ -93,13 +100,15 @@ test("the helper compares the rules of six registries, each asked at its own sit
 });
 
 test("wishes for a first contact are put on the page, and only the parent keeps them", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#wishes");
   await ready(page);
-  await page.getByRole("checkbox", { name: "Video call" }).check();
+  await press(page, "Video call");
+  await room(page, "New question");
   await say(page, "Letters only, please.");
   await expect(answer(page)).toContainText("Your wish is on the page.");
-  await expect(page.getByRole("checkbox", { name: "Letters (choice 1)" })).toBeChecked();
-  await expect(page.getByRole("checkbox", { name: "Voice call" })).not.toBeChecked();
+  await expect(page).toHaveURL(/#wishes$/);
+  await expect(page.getByRole("button", { name: "Letters, choice 1" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Voice call", exact: true })).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByText("These changes are not kept yet.")).toBeVisible();
 });
 
@@ -109,9 +118,9 @@ const atTheDesk = async (page: Page) => {
   await ready(page);
   await say(page, "Read my story and find the signs in it.");
   await expect(answer(page)).toContainText("I marked 7 signs.");
-  await tickQuoted(page);
-  await page.getByRole("button", { name: "Ask 6 registries about 7 signs" }).click();
-  await page.getByRole("button", { name: "Go to the desk of Dahlia" }).click();
+  for (const step of ["Tick the 7 marked signs", "Tick all 6 registries", "Ask 6 registries about 7 signs"]) await press(page, step);
+  await letter(page).getByRole("button", { name: "Send the signs" }).click();
+  await press(page, "Sit at Dahlia's desk");
   await expect(page).toHaveURL("http://localhost:4106/desk/");
   await ready(page);
 };

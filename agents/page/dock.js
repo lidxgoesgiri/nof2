@@ -69,6 +69,11 @@ const followKeys = () => {
   for (const happens of ["focus", "blur"]) input.addEventListener(happens, look);
 };
 
+/** Whether a button of the page asked for the turn that runs. Then that button says what came of it. */
+let quiet = false;
+/** @param {boolean} on */
+export const quietTurn = on => { quiet = on; };
+
 /** Once, as soon as the runtime has put its parts into the page. */
 export const startDock = () => {
   const words = find("#ns-msgs"), input = find("#ns-input"), bar = find(".ns-inputbar");
@@ -94,6 +99,10 @@ export const startDock = () => {
     // The runtime scrolls to the end with every word of progress. A card that waits stays in view.
     if (isOpen() || waiting()) settle();
   }).observe(words, { childList: true, subtree: true });
-  new MutationObserver(() => { if (bar.dataset.turnActive === "false" && !isOpen() && !beside()) tell("The assistant has answered. Open the conversation to read it."); }).observe(bar, { attributeFilter: ["data-turn-active"] });
+  new MutationObserver(() => {
+    if (bar.dataset.turnActive !== "false") return;
+    if (!quiet && !isOpen() && !beside()) tell("The assistant has answered. Open the conversation to read it.");
+    quiet = false;
+  }).observe(bar, { attributeFilter: ["data-turn-active"] });
   followKeys();
 };

@@ -7,6 +7,7 @@ import { after, before, test } from "node:test";
 import samples from "../sites/samples.json" with { type: "json" };
 import { DIRECTORY, HOME_IDS, REGISTRY_IDS, SITE_IDS, type SiteId } from "../backend/src/platform/directory.ts";
 import { build, networksOf, writeFolder } from "./build.mjs";
+import { ROOMS } from "./page/place.js";
 import { ActionRegistry } from "./runtime/actions.js";
 import { AgentNetwork } from "./runtime/kernel.js";
 import { buildToolTable } from "./runtime/runner.js";
@@ -62,7 +63,9 @@ test("every page has a frame that works before any script runs", () => {
     assert.equal([...page.matchAll(/<h1[ >]/g)].length, 1, `${where}: one name for the place`);
     assert.match(page, new RegExp(`<title>[^<]*${DIRECTORY.sites[id].name}[^<]*, N of 2</title>`), where);
     assert.equal(new Set(ids).size, ids.length, `${where}: no id twice`);
-    for (const [, target] of page.matchAll(/(?:href|url\()="?#([\w-]+)/g)) assert.ok(ids.includes(target!), `${where}: #${target} is there`);
+    // A room of a home has an address, but nothing on the page may answer to it: a browser would jump there.
+    const rooms: string[] = folder ? [] : (ROOMS[DIRECTORY.sites[id].slug] ?? []).map(([room]) => room);
+    for (const [, target] of page.matchAll(/(?:href|url\()="?#([\w-]+)/g)) assert.equal(ids.includes(target!), !rooms.includes(target!), `${where}: #${target}`);
     for (const name of ["news", "panel", "assistant", "end"]) assert.ok(ids.includes(name), `${where}: #${name}`);
     // Nothing a page is dressed with comes from another address, and every font it names is published with it.
     const css = readFileSync(at(id, folder, "page.css"), "utf8"), fonts = [...css.matchAll(/url\("?(\/fonts\/[^")]+)/g)].map(([, font]) => font!);
@@ -70,6 +73,13 @@ test("every page has a frame that works before any script runs", () => {
     for (const font of fonts) assert.ok(existsSync(at(id, font)), `${where}: ${font}`);
     assert.doesNotMatch(css, /@import|url\("?(https?:)?\/\//, where);
   }
+});
+
+test("a home has one tab for each of its rooms, and its door has none", () => {
+  const tabs = (id: SiteId, folder = "") => [.../<nav class="tabs" aria-label="This home">(.*?)<\/nav>/s.exec(readFileSync(at(id, folder, "index.html"), "utf8"))?.[1]?.matchAll(/<a href="#(\w+)"( aria-current="page")?>([^<]+)</g) ?? []].map(([, room, now, words]) => [room, words, Boolean(now)]);
+  assert.deepEqual(tabs("home-a"), [["question", "New question", true], ["sent", "Sent", false], ["wishes", "Wishes", false], ["letters", "Letters", false]]);
+  assert.deepEqual(tabs("home-b"), [["letters", "Letters", true], ["wishes", "Wishes", false]]);
+  assert.deepEqual([tabs("home-a", "door"), tabs("reg-4")], [[], []]);
 });
 
 test("a door explains itself without a script", () => {

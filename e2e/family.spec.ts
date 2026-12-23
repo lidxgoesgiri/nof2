@@ -1,0 +1,380 @@
+import { expect, test, type Page, type Route } from "@playwright/test";
+import { ask, child, GIRL, letter, lookAgain, press, question, room, says, takeBack, tick } from "./story.ts";
+
+// The rooms of a family's home: what a parent finds there, and what the page does when something goes another way.
+const bar = (page: Page) => page.locator(".act"), ticked = (page: Page) => page.getByRole("checkbox", { checked: true }), marked = (page: Page) => page.getByRole("checkbox", { name: / from / });
+const guide = (page: Page) => page.getByRole("complementary", { name: "Demo guide" });
+const talks = (page: Page) => expect(page.getByPlaceholder("Type a request…")).toBeVisible();
+/** Passes an answer of the server on, with something in it changed. */
+const changed = (change: (body: any) => any) => async (route: Route) => { const answer = await route.fetch(); await route.fulfill({ response: answer, json: change(await answer.json()) }); };
+/** Says yes in the dialog that stands open. */
+const sendIt = (page: Page) => letter(page).getByRole("button", { name: "Send the signs" }).click();
+/** Everything somebody sees on the page in the one colour that waits for a person. */
+const marigold = (page: Page) => page.evaluate(() => [...document.querySelectorAll("main button, main a")].filter(one => getComputedStyle(one).backgroundColor === "rgb(249, 178, 51)" && one.checkVisibility()).map(one => one.textContent!.trim()));
+
+test("from the story to the letter in thirteen presses", async ({ page }) => {
+  const steps = ["Find the signs in this story", "Tick the 7 marked signs", "Tick all 6 registries", "Ask 6 registries about 7 signs", "Send the signs", "Sit at Dahlia's desk", "Open P1", "Look closer", "Open a contact",
+    "Ask both homes about the first package", "Ask both homes about the next package", "Send the letter to both families", "Go to the other family's page"];
+  await page.goto("/");
+  for (const step of steps) await press(page, step);
+  await expect(page.getByRole("heading", { name: "A letter from the Dahlia registry" })).toBeVisible();
+  expect(steps).toHaveLength(13);
+});
+
+test("nothing is ticked before somebody ticks it, and the page says what is still missing", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.getByRole("checkbox", { name: "Fern" })).toBeVisible();
+  await expect(ticked(page)).toHaveCount(0);
+  const says = async (words: string, can = false) => { await expect(bar(page).getByRole("status")).toHaveText(words); await expect(bar(page).getByRole("button")).toBeEnabled({ enabled: can }); };
+  await says("Tick at least 4 signs and one registry first.");
+  await tick(page, GIRL.slice(0, 4));
+  await says("4 signs ticked. Tick at least one registry.");
+  await tick(page, ["Fern"]);
+  await says("Fern needs 5 signs. You ticked 4.");
+  await page.getByRole("checkbox", { name: "Fern" }).uncheck();
+  await tick(page, ["Aster"]);
+  await says("4 signs to 1 registry", true);
+  // This child has thirteen signs on its list, one more than a question holds.
+  const signs = page.locator(".signs-of").getByRole("checkbox");
+  await expect(signs).toHaveCount(13);
+  for (const sign of await signs.all()) await sign.check();
+  await says("A question holds at most 12 signs. You ticked 13.");
+  await signs.last().uncheck();
+  await says("12 signs to 1 registry", true);
+});
+
+test("registries can be chosen by what they share, and a double click counts once", async ({ page }) => {
+  await page.goto("/");
+  await child(page, "A child from a paper, PMID 24613577");
+  await expect(page.locator("main").getByRole("link", { name: "PubMed 24613577" })).toHaveAttribute("href", "https://pubmed.ncbi.nlm.nih.gov/24613577/");
+  // After the first click "Untick all" stands in the same place.
+  await page.getByRole("button", { name: "Tick all 9 signs" }).dblclick();
+  await says(page, "9 signs are ticked.");
+  await expect(ticked(page)).toHaveCount(9);
+  await press(page, "Tick the 5 that share with nobody outside");
+  await says(page, "5 registries are ticked.");
+  await expect(page.getByRole("checkbox", { name: "Aster" })).not.toBeChecked();
+  await expect(page.getByRole("row", { name: /^Aster/ }).getByText("different from the others")).toHaveCount(2);
+  await press(page, "Tick all 6 registries");
+  await says(page, "6 registries are ticked.");
+  await press(page, "Untick all signs");
+  await press(page, "Untick all registries");
+  await expect(ticked(page)).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Untick all registries" })).toBeDisabled();
+});
+
+test("every room has an address, Back leaves one room, and a room begins at its top", async ({ page }) => {
+  await page.goto("/");
+  const at = (name: string) => expect(page.locator("main").getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
+  await at("The signs");
+  await page.evaluate(() => scrollTo(0, 500));
+  await room(page, "Wishes");
+  await at("Your wishes for a first contact");
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  await expect(page.getByRole("link", { name: "Wishes" })).toHaveAttribute("aria-current", "page");
+  await room(page, "Letters");
+  await at("Letters");
+  // The skip link leads into the room that is open. It is no other room.
+  await page.getByRole("link", { name: "Skip to the content" }).press("Enter");
+  await expect(page).toHaveURL(/#content$/);
+  await at("Letters");
+  await page.goBack();
+  await page.goBack();
+  await at("Your wishes for a first contact");
+  await page.goBack();
+  await at("The signs");
+  await page.goto("about:blank");
+  await page.goto("/#sent");
+  await expect(page.getByText("No question sent yet. Tick signs and registries under New question.")).toBeVisible();
+});
+
+test("without a yes nothing leaves the page, and the ticks stay", async ({ page }) => {
+  const written: string[] = [];
+  page.on("request", request => { if (request.method() === "PUT") written.push(request.url()); });
+  await page.goto("/");
+  await tick(page, [...GIRL.slice(0, 4), "Aster"]);
+  await press(page, "Ask 1 registry about 4 signs");
+  // It opens on its heading, so a stray Enter presses nothing.
+  await page.keyboard.press("Enter");
+  await expect(letter(page).getByRole("listitem")).toHaveText([...GIRL.slice(0, 4), "The story", "Every name", "Where the family lives"]);
+  await expect(letter(page).getByText("To Aster, under the rules shown on this page. In this demo nobody can read them after 72 hours.")).toBeVisible();
+  await letter(page).getByRole("button", { name: "Don't send" }).click();
+  await says(page, "Nothing was sent. Your ticks are still here.");
+  await press(page, "Close this message");
+  await press(page, "Ask 1 registry about 4 signs");
+  await page.keyboard.press("Escape");
+  await says(page, "Nothing was sent. Your ticks are still here.");
+  await expect(ticked(page)).toHaveCount(5);
+  expect(written).toEqual([]);
+});
+
+test("a question that could not be sent stays on the page, and sending it again makes only one", async ({ page }) => {
+  await page.goto("/");
+  await tick(page, GIRL);
+  await press(page, "Tick all 6 registries");
+  // The question gets through. Its answer does not.
+  await page.route("**/api/v1/asks/*", async route => { await route.fetch(); await route.abort(); });
+  await press(page, "Ask 6 registries about 7 signs");
+  await sendIt(page);
+  const failed = "Nothing changed on this page. This site did not answer. Check your connection and press the button again.";
+  await expect(bar(page)).toContainText(failed);
+  await says(page, failed);
+  await expect(page.locator(".news"), "it is written once").toHaveCSS("opacity", "0");
+  await expect(ticked(page)).toHaveCount(13);
+  await page.unroute("**/api/v1/asks/*");
+  await press(page, "Ask 6 registries about 7 signs");
+  await sendIt(page);
+  await says(page, "All 6 registries have it, sealed.");
+  await expect(page.locator("main").getByRole("article")).toHaveCount(1);
+});
+
+test("the guide knows the script of the demo, and leaves a question alone that does not follow it", async ({ page }) => {
+  await page.goto("/");
+  await ask(page, GIRL.slice(0, 5));
+  await expect(guide(page)).toContainText("This story is made to go on at Dahlia's desk, with exactly the 7 marked signs.");
+  await expect(guide(page)).toContainText("Only this guide knows that. A real family's page never does.");
+  await expect(guide(page).getByRole("button", { name: /^Sit at/ })).toHaveCount(0);
+  await guide(page).getByText("Other desks").click();
+  await expect(guide(page).getByRole("button", { name: /'s desk$/ })).toHaveCount(6);
+  await guide(page).getByRole("button", { name: "Take A1 back" }).click();
+  await page.getByRole("dialog", { name: "Take this question back?" }).getByRole("button", { name: "Take it back" }).click();
+  await expect(question(page, "A1").getByText(/ deleted it\.$/)).toHaveCount(6);
+  await expect(guide(page)).toHaveCount(0);
+});
+
+test("the guide's desk opens when the question has arrived there, and the page says when all have it", async ({ page }) => {
+  const late = (one: any) => one.registry_id === "reg-4" ? { ...one, state: "waiting" } : one;
+  await page.route("**/api/v1/asks/*", changed(asked => ({ ...asked, envelopes: asked.envelopes.map(late) })));
+  await page.goto("/");
+  await tick(page, GIRL);
+  await press(page, "Tick all 6 registries");
+  await press(page, "Ask 6 registries about 7 signs");
+  await sendIt(page);
+  await says(page, "Your question is on its way. Its state is under Sent.");
+  await expect(question(page, "A1").getByText(/ has it, sealed\.$/)).toHaveCount(5);
+  await expect(question(page, "A1").getByText("Dahlia did not get it yet. This page keeps trying.")).toHaveCount(1);
+  const sit = page.getByRole("button", { name: "Sit at Dahlia's desk" });
+  await expect(sit).toBeDisabled();
+  await expect(guide(page)).toContainText("Dahlia does not have the question yet. This page keeps trying.");
+  await lookAgain(page);
+  await says(page, "All 6 registries have it, sealed.");
+  await expect(sit).toBeEnabled();
+});
+
+test("a page that somebody comes back to no longer says that it opens another one", async ({ page }) => {
+  await page.goto("/");
+  await ask(page, GIRL);
+  await page.route("http://localhost:4106/**", route => route.abort("aborted"));
+  await press(page, "Sit at Dahlia's desk");
+  await says(page, "Opening the other page…");
+  // The browser kept the page as it was and shows it again.
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true })));
+  await says(page, "");
+});
+
+test("a child with an open question cannot ask another one, and the page says what to do", async ({ page }) => {
+  await page.goto("/");
+  await ask(page, GIRL);
+  await room(page, "New question");
+  await expect(bar(page)).toContainText("A1 is with 6 registries. Take it back before you ask again.");
+  await expect(page.getByRole("checkbox", { disabled: true })).toHaveCount(19);
+  await expect(ticked(page)).toHaveCount(13);
+  await child(page, "Made-up boy, nine years old");
+  await expect(bar(page)).toContainText("Tick at least 4 signs and one registry first.");
+  await child(page, "Made-up girl, five years old");
+  await bar(page).getByRole("link", { name: "See A1" }).click();
+  await takeBack(page, "A1");
+  await room(page, "New question");
+  await expect(page.getByRole("button", { name: "Ask 6 registries about 7 signs" })).toBeEnabled();
+});
+
+test("each marked sign points at its own words in the story", async ({ page }) => {
+  await page.goto("/");
+  await press(page, "Find the signs in this story");
+  await says(page, "The assistant marked 7 signs. Tick the ones that are right.");
+  await expect(page.locator(".story q")).toHaveCount(7);
+  await expect(page.getByRole("heading", { name: "Other signs you can tick" })).toBeVisible();
+  const under = (selector: string) => page.locator(selector).evaluateAll(all => all.map(one => { const { left, right, bottom } = one.getBoundingClientRect(); return [Math.round(left), Math.round(right), Math.round(bottom)]; }));
+  await page.getByRole("checkbox", { name: /^Tremor/ }).hover();
+  await expect(page.locator(".lines .hot").first()).toBeAttached();
+  // The heavier line lies under the words this sign came from, and under no others.
+  const [words] = await under(".story q:text('her hands shake')"), lines = await under(".lines .hot");
+  for (const [left, right] of lines) expect(left! >= words![0]! - 1 && right! <= words![1]! + 1).toBe(true);
+  await page.getByRole("checkbox", { name: /^Unsteady walk/ }).focus();
+  await expect(page.locator(".lines .hot")).not.toHaveCount(0);
+  expect(await under(".lines .hot")).not.toEqual(lines);
+});
+
+test("nobody has to wait for the assistant, and one that marks nothing says so", async ({ page }) => {
+  await page.route("**/api/llm/**", async route => { await new Promise(done => setTimeout(done, 1_500)); await route.abort(); });
+  await page.goto("/");
+  await talks(page);
+  await press(page, "Find the signs in this story");
+  await expect(page.getByRole("button", { name: "Reading the story…" })).toHaveAttribute("aria-busy", "true");
+  await tick(page, GIRL.slice(0, 5));
+  await press(page, "Tick all 6 registries");
+  await expect(page.getByRole("button", { name: "Ask 6 registries about 5 signs" })).toBeEnabled({ timeout: 1_000 });
+  await says(page, "The assistant could not mark the signs. Read the list and tick them yourself.");
+  await expect(ticked(page)).toHaveCount(11);
+});
+
+test("without the assistant the button that needs it says what to do instead", async ({ page }) => {
+  await page.route("**/runtime/**", route => route.abort());
+  await page.goto("/");
+  await press(page, "Find the signs in this story");
+  await says(page, "The assistant could not mark the signs. Read the list and tick them yourself.");
+});
+
+test("a sign somebody stands on keeps the focus when the assistant marks it", async ({ page }) => {
+  await page.goto("/");
+  await talks(page);
+  await page.getByRole("button", { name: "Find the signs in this story" }).evaluate((button: HTMLElement) => button.click());
+  const tremor = page.getByRole("checkbox", { name: /^Tremor/ });
+  await tremor.focus();
+  await expect(marked(page)).toHaveCount(7);
+  await expect(tremor).toBeFocused();
+  await expect(tremor).not.toBeChecked();
+});
+
+test("a registry that changed its rules turns the question down until the parent has read the new ones", async ({ page }) => {
+  let new_rules = false;
+  await page.route("**/api/v1/registries*", changed(({ registries }) => ({ registries: registries.map((one: any) => one.id === "reg-4" && new_rules ? { ...one, policy: { ...one.policy, version: "1f2e3d4c", facts: { ...one.policy.facts, keeps_question_days: 365 } } } : one) })));
+  await page.route("**/api/v1/asks/*", changed(asked => { new_rules = true; return { ...asked, envelopes: asked.envelopes.map((one: any) => one.registry_id === "reg-4" ? { ...one, state: "refused", refusal: "policy-changed" } : one) }; }));
+  await page.goto("/");
+  await tick(page, GIRL);
+  await press(page, "Tick all 6 registries");
+  await press(page, "Ask 6 registries about 7 signs");
+  await sendIt(page);
+  const asked = question(page, "A1");
+  await expect(asked.getByText("Dahlia changed its rules after you read them. Read the new rules, then agree or leave it.")).toBeVisible();
+  await expect(asked.getByRole("link", { name: /^Read all rules of Dahlia/ })).toHaveAttribute("href", "http://localhost:4106");
+  await room(page, "New question");
+  await expect(page.getByRole("row", { name: /^Dahlia/ }).locator(".changed")).toHaveText(/^1 year/);
+  await room(page, "Sent");
+  await press(page, "Agree to the new rules of Dahlia");
+  await says(page, "Dahlia was asked again.");
+  await expect(asked.getByText("Dahlia has it, sealed.")).toHaveCount(1);
+});
+
+test("what a registry calls itself is shown as it is written, also when it is long or looks like markup", async ({ page }) => {
+  const name = "<b>Rare</b> & Undiagnosed Children";
+  await page.route("**/api/v1/registries*", changed(({ registries }) => ({ registries: registries.map((one: any) => one.id === "reg-3" ? { ...one, name } : one) })));
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/");
+  await tick(page, [...GIRL.slice(0, 4), name]);
+  await press(page, "Ask 1 registry about 4 signs");
+  await expect(letter(page).getByText(`To ${name}, under the rules shown on this page.`)).toBeVisible();
+  await sendIt(page);
+  await expect(question(page, "A1").getByText(`${name} has it, sealed.`)).toHaveCount(1);
+  await expect(page.locator("main b b")).toHaveCount(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test("registries that are all away leave one sentence, and the page asks them again", async ({ page }) => {
+  await page.route("**/api/v1/registries*", changed(({ registries }) => ({ registries: registries.map((one: any) => ({ ...one, reachable: false, policy: null })) })));
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "The registries do not answer right now." })).toBeVisible();
+  await page.unroute("**/api/v1/registries*");
+  await lookAgain(page);
+  await expect(page.getByRole("checkbox", { name: "Aster" })).toBeVisible();
+});
+
+test("whoever comes back finds the page reading, not empty", async ({ page }) => {
+  await page.goto("/");
+  await ask(page, GIRL);
+  await page.route(/\/api\/v1\/(asks|letters|registries)$/, async route => { await new Promise(done => setTimeout(done, 1_200)); await route.continue(); });
+  await page.reload();
+  await expect(page.getByText("Reading your questions…")).toBeVisible();
+  await expect(page.getByText("No question sent yet.")).toHaveCount(0);
+  await expect(question(page, "A1")).toBeVisible();
+  await page.goto("about:blank");
+  await page.goto("/#letters");
+  await expect(page.getByText("Looking for letters…")).toBeVisible();
+  await expect(page.getByText("No letter yet.")).toBeVisible();
+});
+
+test("wishes that could not be kept stay on the page", async ({ page }) => {
+  await page.goto("/#wishes");
+  await press(page, "French");
+  await page.route("**/api/v1/contact-terms/*", route => route.abort());
+  await press(page, "Keep these wishes");
+  await expect(bar(page)).toContainText("Your wishes were not kept. This site did not answer. Press Keep these wishes again.");
+  await expect(page.getByRole("button", { name: "French, choice 3" })).toHaveAttribute("aria-pressed", "true");
+  await page.unroute("**/api/v1/contact-terms/*");
+  await press(page, "Keep these wishes");
+  await says(page, "Your wishes are kept.");
+});
+
+test("one thing at a time asks for the parent", async ({ page }) => {
+  await page.goto("/");
+  await expect.poll(() => marigold(page)).toEqual(["Find the signs in this story"]);
+  await press(page, "Find the signs in this story");
+  await expect.poll(() => marigold(page)).toEqual(["Tick the 7 marked signs"]);
+  await press(page, "Tick the 7 marked signs");
+  await expect.poll(() => marigold(page)).toEqual([]);
+  await press(page, "Tick all 6 registries");
+  await expect.poll(() => marigold(page)).toEqual(["Ask 6 registries about 7 signs"]);
+  // Somebody who ticked enough by hand is not sent back to the list.
+  await page.getByRole("checkbox", { name: /^Tremor/ }).uncheck();
+  await expect.poll(() => marigold(page)).toEqual(["Ask 6 registries about 6 signs"]);
+  await tick(page, []);
+  await page.getByRole("checkbox", { name: /^Tremor/ }).check();
+  await press(page, "Ask 6 registries about 7 signs");
+  await sendIt(page);
+  await expect.poll(() => marigold(page)).toEqual(["Sit at Dahlia's desk"]);
+  await room(page, "Wishes");
+  await expect.poll(() => marigold(page)).toEqual([]);
+  await press(page, "French");
+  await expect.poll(() => marigold(page)).toEqual(["Keep these wishes"]);
+});
+
+for (const width of [1440, 1200, 1024, 900, 640, 375, 320]) test(`every room fits a window of ${width} px, and a finger finds every control`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 800 });
+  await page.goto("/");
+  await press(page, "Find the signs in this story");
+  await says(page, "The assistant marked 7 signs. Tick the ones that are right.");
+  const fits = async (where: string) => {
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), where).toBe(width);
+    // Six envelopes in a row, a long name: nothing reaches over the edge of the card it lies on.
+    expect(await page.evaluate(() => [...document.querySelectorAll("main .question, main .guide, main .regs-card")].flatMap(card => { const { paddingRight, borderRightWidth } = getComputedStyle(card), edge = card.getBoundingClientRect().right - parseFloat(paddingRight) - parseFloat(borderRightWidth);
+      return [...card.querySelectorAll("*")].flatMap(one => !one.closest("svg") && one.checkVisibility() && one.getBoundingClientRect().right > edge + 1 ? [`${one.textContent!.trim().slice(0, 40)}: ${Math.round(one.getBoundingClientRect().right - edge)} px too far`] : []); })), where).toEqual([]);
+    const least = width < 900 ? 44 : 24;
+    expect(await page.evaluate(least => [...document.querySelectorAll("main button, main select, main summary, main label:has(input), .tabs a")].filter(one => one.checkVisibility({ visibilityProperty: true }))
+      .flatMap(one => { const { width, height } = one.getBoundingClientRect(); return height < least - .5 || width < least - .5 ? [`${one.textContent!.trim().slice(0, 40)}: ${Math.round(width)} × ${Math.round(height)}`] : []; }), least), where).toEqual([]);
+  };
+  await fits("New question");
+  for (const step of ["Tick the 7 marked signs", "Tick all 6 registries", "Ask 6 registries about 7 signs"]) await press(page, step);
+  await sendIt(page);
+  await press(page, "See what each registry holds of A1");
+  await expect(page.getByRole("table", { name: /^What each registry holds/ })).toBeVisible();
+  await page.getByText("Other desks").click();
+  await fits("Sent");
+  await room(page, "New question");
+  await fits("New question, locked");
+  await room(page, "Wishes");
+  await press(page, "French");
+  await fits("Wishes");
+  await room(page, "Letters");
+  await fits("Letters");
+});
+
+test("on a phone the story folds, and what a registry holds opens line by line", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/");
+  const whole = page.getByRole("button", { name: "Read the whole story" }), tall = async () => (await page.locator(".story").boundingBox())!.height, folded = await tall();
+  await expect(whole).toHaveAttribute("aria-expanded", "false");
+  // Until something is ticked, nothing covers the page but the assistant's bar.
+  await expect(bar(page)).toBeHidden();
+  await whole.click();
+  expect(await tall()).toBeGreaterThan(folded + 100);
+  await expect(page.getByRole("button", { name: "Show less" })).toHaveAttribute("aria-expanded", "true");
+  await ask(page, GIRL);
+  await press(page, "See what each registry holds of A1");
+  const row = page.getByRole("row", { name: /^Aster/ }), more = row.getByRole("button", { name: "More about what Aster holds" });
+  await expect(row.getByText("7 signs and no name")).toBeVisible();
+  await expect(row.getByText("Under rules")).toBeHidden();
+  await more.click();
+  await expect(more).toHaveAttribute("aria-expanded", "true");
+  await expect(row.getByRole("cell").nth(1)).toHaveText(/^[0-9a-f]{8}$/);
+  await expect(row.getByRole("cell").nth(1)).toBeVisible();
+});
