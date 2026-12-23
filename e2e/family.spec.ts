@@ -41,10 +41,14 @@ test("nothing is ticked before somebody ticks it, and the page says what is stil
 test("registries can be chosen by what they share, and a double click counts once", async ({ page }) => {
   await page.goto("/#question");
   await child(page, "A child from a paper, PMID 24613577");
-  await expect(page.locator("main").getByRole("link", { name: "PubMed 24613577" })).toHaveAttribute("href", "https://pubmed.ncbi.nlm.nih.gov/24613577/");
   // After the first click "Untick all" stands in the same place.
   await page.getByRole("button", { name: "Tick all 9 signs" }).dblclick();
   await says(page, "9 signs are ticked.");
+  // The paper opens beside this page. Whoever comes back from it finds what they ticked.
+  await page.context().route("https://pubmed.ncbi.nlm.nih.gov/**", route => route.fulfill({ contentType: "text/html", body: "The paper" }));
+  const paper = page.waitForEvent("popup");
+  await page.locator("main").getByRole("link", { name: "PubMed 24613577 (opens in a new tab)" }).click();
+  await expect(await paper).toHaveURL("https://pubmed.ncbi.nlm.nih.gov/24613577/");
   await expect(ticked(page)).toHaveCount(9);
   await press(page, "Tick the 5 that share with nobody outside");
   await says(page, "5 registries are ticked.");

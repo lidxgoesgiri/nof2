@@ -141,6 +141,9 @@ export const seat = (pass, to, at, words, { look = "", off = false } = {}) => bu
   return answer.reason === "no-seat" || answer.reason === "rate-limited" ? answer : { words: "This link could not be made. Press again." };
 }, { look: `${look} seat`, off, busy: "Opening the other page…", pre: house(at, { size: "xs" }) });
 
+/** A link to a paper. It opens beside this page, because Back would bring the page without what somebody ticked or wrote. @param {string} pmid */
+export const paper = pmid => html`<a href="https://pubmed.ncbi.nlm.nih.gov/${pmid}/" target="_blank" rel="noopener">PubMed ${pmid}<span class="vh"> (opens in a new tab)</span>${icon("out")}</a>`;
+
 /** What stands where a page's content cannot. @param {string} title @param {string} [words] @param {string} [look] Whether its button is the one that waits for somebody. */
 export const stateBlock = (title, words, look = "main") => html`<section class="state-block">${house(place(), { fold: .3 })}<div><h2>${title}</h2>${words && html`<p>${words}</p>`}${button("load-again", "Load the page again", async () => { location.reload(); }, { look })}</div></section>`;
 /** @param {...any} inside */

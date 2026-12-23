@@ -2,8 +2,10 @@
 
 /** The longest a page waits for an answer, in milliseconds. This site's server may wait eight seconds for a registry itself. */
 export const LONGEST = 15_000;
+/** And for what this site has at hand itself. */
+const SHORT = 8_000;
 /** @param {string} path Behind these two nobody waits for another site. */
-const limitOf = path => path === "/seats" || path === "/policy" ? 8_000 : LONGEST;
+const limitOf = path => path === "/seats" || path === "/policy" ? SHORT : LONGEST;
 
 /**
  * Talks to this site's own server. It never throws: what goes wrong comes back as { ok: false, reason },
@@ -28,7 +30,7 @@ export const apiOver = send => async (method, path, body, headers = {}) => {
 export const BROWSER = {
   call: apiOver((path, init) => fetch(path, init)),
   /** @param {string} name A file that is published with the page. */
-  file: async name => (await fetch(new URL(`../${name}`, import.meta.url))).json(),
+  file: async name => (await fetch(new URL(`../${name}`, import.meta.url), { signal: AbortSignal.timeout(SHORT) })).json(),
 };
 
 /** What an action answers with when the page itself says no. @param {string} reason */

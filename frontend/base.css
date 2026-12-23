@@ -69,6 +69,9 @@ main:focus-visible { outline: none; }
 }
 @media (width < 360px) { .btn { padding-block: 8px; white-space: normal; line-height: 20px; } }
 .icon { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+/* In running text an icon is as high as the letters, and stays with its link. */
+a:not([class]):has(> .icon) { white-space: nowrap; }
+a:not([class]) > .icon { width: 16px; height: 16px; margin-left: 4px; vertical-align: -2px; }
 .do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
 details[open] > summary > .icon { rotate: 180deg; }
 .error { display: flex; gap: 8px; color: var(--brick); }

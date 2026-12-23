@@ -4,7 +4,7 @@ import { sendToAssistant } from "./assistant.js";
 import { actionBar, allHaveIt, picker, reading } from "./home-parts.js";
 import { html } from "./html.js";
 import { house, icon, placeOf } from "./house.js";
-import { askFirst, button, count, stateBlock, whenChanged, why } from "./parts.js";
+import { askFirst, button, count, paper, stateBlock, whenChanged, why } from "./parts.js";
 import { patch } from "./patch.js";
 import { pieces } from "./story.js";
 import { FACTS } from "./words.js";
@@ -26,7 +26,7 @@ let whole = "";
 /** @param {Home} home */
 const story = home => {
   const { samples, sample } = home.get(), { story, pmid } = samples[sample];
-  if (!story) return html`<div class="card sheet-of"><p>This child is described in a medical paper: <a href="https://pubmed.ncbi.nlm.nih.gov/${pmid}/">PubMed ${pmid}</a>. The signs below are the ones the paper names.</p></div>`;
+  if (!story) return html`<div class="card sheet-of"><p>This child is described in a medical paper: ${paper(pmid ?? "")}. The signs below are the ones the paper names.</p></div>`;
   return html`<div class="card sheet-of story${whole !== sample && " folded"}"><p>${pieces(story, home.signs()).map(({ text, of }) => of.length ? html`<q data-of="${of.join(" ")}">${text}</q>` : text)}</p><div class="lines" data-own id="lines-${sample}" aria-hidden="true"></div></div>
     ${button("whole-story", whole === sample ? "Show less" : "Read the whole story", async () => { whole = whole === sample ? "" : sample; }, { look: "link unfold", free: true, also: html`aria-expanded="${String(whole === sample)}"` })}`;
 };

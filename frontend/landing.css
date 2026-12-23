@@ -3,7 +3,7 @@
 :root[data-view="landing"] { --tabs: 0px; }
 :root[data-view="landing"] .work, :root[data-view="rooms"] .landing { display: none; }
 /* An address that names a room shows it at once, before landing.js turns the marks of the two views over. */
-:root[data-view="rooms"] main.work { display: block !important; }
+:root[data-view="rooms"] main.work { display: flex !important; }
 /* --k and --u are one pixel of the drawings. --k follows the width of the page, for the houses, and both grow on a big screen. */
 .landing { --stage: calc(100svh - var(--head) - var(--foot)); --wide: 1280px; --k: min(1px, (100vw - 2 * var(--edge)) / 1280); --u: 1px; --title: min(48px, 3.6vw); }
 @media (width < 900px) { .landing { --title: 38px; } }
