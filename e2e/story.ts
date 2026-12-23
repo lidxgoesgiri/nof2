@@ -1,4 +1,6 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Page, type Route } from "@playwright/test";
+import { execFileSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 
 // What several stories do on a page, always by its own buttons.
 export const GIRL = ["Decreased ability to sweat", "Heat intolerance", "Drooping upper eyelid", "Tremor", "Difficulty sleeping", "Unsteady walk", "Nasal speech"];
@@ -32,3 +34,25 @@ export const takeBack = async (page: Page, name: string) => {
   await press(page, `Take ${name} back`);
   await page.getByRole("dialog", { name: "Take this question back?" }).getByRole("button", { name: "Take it back" }).click();
 };
+
+/** Passes an answer of the server on, with something in it changed. */
+export const changed = (change: (body: any) => any) => async (route: Route) => { const answer = await route.fetch(); await route.fulfill({ response: answer, json: change(await answer.json()) }); };
+/** Everything somebody sees on the page in the one colour that waits for a person. */
+export const marigold = (page: Page) => page.evaluate(() => [...document.querySelectorAll("main button, main a")].filter(one => getComputedStyle(one).backgroundColor === "rgb(249, 178, 51)" && one.checkVisibility()).map(one => one.textContent!.trim()));
+/** Nothing reaches over the edge of the window or of the card it lies on, and a finger finds every control. */
+export const fits = async (page: Page, where: string) => {
+  const { width } = page.viewportSize()!, least = width < 900 ? 44 : 24;
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${where}, ${width} px`).toBe(width);
+  expect(await page.evaluate(() => [...document.querySelectorAll("main .card, main .guide")].flatMap(card => { const { paddingRight, borderRightWidth } = getComputedStyle(card), edge = card.getBoundingClientRect().right - parseFloat(paddingRight) - parseFloat(borderRightWidth);
+    return [...card.querySelectorAll("*")].flatMap(one => !one.closest("svg, .lines, .vh") && one.checkVisibility() && one.getBoundingClientRect().right > edge + 1 ? [`${one.textContent!.trim().slice(0, 40)}: ${Math.round(one.getBoundingClientRect().right - edge)} px too far`] : []); })), `${where}, ${width} px`).toEqual([]);
+  expect(await page.evaluate(least => [...document.querySelectorAll("main button, main select, main textarea, main summary, main label:has(input), .tabs a")].filter(one => one.checkVisibility({ visibilityProperty: true }))
+    .flatMap(one => { const { width, height } = one.getBoundingClientRect(); return height < least - .5 || width < least - .5 ? [`${one.textContent!.trim().slice(0, 40)}: ${Math.round(width)} × ${Math.round(height)}`] : []; }), least), `${where}, ${width} px`).toEqual([]);
+};
+/** The desk of the blind review, which has twenty pairs. */
+export const review = async (page: Page) => {
+  await page.goto(execFileSync(process.execPath, [fileURLToPath(new URL("../backend/scripts/review.ts", import.meta.url)), "pass"], { encoding: "utf8" }).split("\n")[0]!);
+  await expect(page.getByText("You decided on 0 of 20 pairs.")).toBeVisible();
+};
+/** One row of a coordinator's list, and whatever stands open under it. */
+export const pair = (page: Page, name: string) => page.getByRole("listitem").filter({ has: page.getByRole("heading", { name, exact: true }) });
+export const comment = (page: Page) => page.getByRole("textbox", { name: "A comment, if you like" });

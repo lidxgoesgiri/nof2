@@ -85,6 +85,37 @@ test("a note keeps only sentences whose rows all exist, and stays on the page", 
   assert.equal(writes(), 0);
 });
 
+test("a pair can be put away, and is remembered as seen", async () => {
+  const { desk } = await opened();
+  await desk.open("P1");
+  desk.choose("again");
+  assert.deepEqual([desk.get().seen, desk.get().choosing], [[], "again"]);
+  desk.hide();
+  const { open, contact, choosing, seen } = desk.get();
+  assert.deepEqual({ open, contact, choosing, seen }, { open: null, contact: null, choosing: "", seen: ["P1"] });
+});
+
+test("a verdict uses the note up, and one that is written later stays", async () => {
+  const { act, desk } = await opened(), sentences = [{ text: "Both have tremor.", refs: ["S4"] }];
+  await act("draft_note", { pair: "P1", sentences });
+  desk.choose("again");
+  await desk.decide("cannot_tell");
+  assert.deepEqual([desk.get().notes.P1, desk.get().choosing], [undefined, ""]);
+  await act("draft_note", { pair: "P1", sentences });
+  assert.deepEqual(desk.get().notes.P1, sentences);
+});
+
+test("a step on a pair whose family took the question back says that the pair is gone", async () => {
+  for (const step of ["open", "decide", "openContact"] as const) {
+    const page = await opened(), { desk } = page;
+    if (step !== "open") await desk.open("P1");
+    if (step === "openContact") await desk.decide("look_closer");
+    assert.equal((await page.takeBack()).status, 200);
+    const { ok, reason } = step === "open" ? await desk.open("P1") : step === "decide" ? await desk.decide("look_closer") : await desk.openContact();
+    assert.deepEqual([ok, reason, desk.get().open, desk.get().desk!.pairs], [false, "no_such_pair", null, []], step);
+  }
+});
+
 for (const sample of ["f1", "f2"] as const) test(`the agents and the button settle ${sample} with the same packages, and both families get the same letter`, async () => {
   const page = await talking(sample), { desk, browser } = page, { first, settled } = STORIES[sample], agents = await settledByAgents(page);
   assert.deepEqual([agents.ok, agents.settled, agents.round, agents.package, agents.packages], [true, true, 2, settled, [first, settled]]);

@@ -1,0 +1,167 @@
+/* A coordinator's desk: what it keeps sealed, the pairs that wait, two children sign by sign, and a first contact. */
+.sum { font: 620 26px/32px var(--human); letter-spacing: -.01em; }
+.sum + h2 { margin-top: 28px; }
+.stack { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px 24px; margin-top: 16px; }
+.stack p { max-width: 58ch; }
+.stack p:only-child { grid-column: 1 / -1; }
+.stack + h2 { margin-top: 36px; }
+/* A closed envelope is the lower half of a house, so the pile leaves out what stands above it. */
+.pile { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; max-width: 450px; }
+.pile .house { margin-top: -26px; }
+.pile b { font-weight: 650; }
+/* Every sealed question is compared again: each flap lifts a little and closes. */
+.again .flap { animation: look-in var(--t-move) var(--e-fold) calc(var(--i) * 40ms); }
+.again .flap.out { animation-name: look-out; }
+@keyframes look-in { 50% { transform: rotateX(-135deg); } }
+@keyframes look-out { 50% { transform: rotateX(45deg); } }
+
+.pairs { display: grid; gap: 12px; margin-top: 16px; list-style: none; }
+.pairs > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.pairs > li:has(.pair-of):not(:last-child) { margin-bottom: 12px; }
+.pair-row { display: grid; grid-template-columns: 52px minmax(0, 1.2fr) minmax(0, 1fr) auto; align-items: center; gap: 8px 20px; padding: 16px 22px; transition: opacity var(--t-quick) var(--e-out); }
+.pair-row.open { border-bottom-width: 4px; }
+.pair-row h3, :is(.pair-of, .contact) > h3 { font-size: 26px; line-height: 32px; }
+.pair-row p > * { display: block; }
+.pair-row b { font-weight: 650; }
+.pair-row span { color: var(--pine-soft); font-size: 15px; line-height: 21px; }
+.pair-row .btn { min-width: 144px; }
+@starting-style { .pair-row { opacity: 0; } }
+
+.trust { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 8px 24px; margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--line); }
+.trust p { max-width: 68ch; }
+.trust .do { margin-top: 12px; }
+
+:is(.pair-of, .contact) { padding: 24px 26px 26px; }
+.pair-of > h3 + p { margin-top: 4px; }
+
+/* Two children side by side. The line between two signs is whole, dashed or dotted, and its word says the same. */
+.sides, .sides :is(thead, tbody) { display: block; }
+.sides { margin-top: 18px; overflow-wrap: anywhere; hyphens: auto; hyphenate-limit-chars: 18 6 6; }
+.sides tr { display: grid; grid-template-columns: minmax(0, 1.12fr) 128px minmax(0, 1fr) 132px; align-items: center; min-height: 44px; padding-block: 7px; font-size: 17px; line-height: 23px; }
+.sides :is(th, td) { padding: 0; }
+.sides thead tr { align-items: end; min-height: 40px; padding-block: 0 6px; font-size: 16px; line-height: 21px; }
+.sides thead :nth-child(2) { padding-right: 20px; text-align: center; }
+.sides thead :last-child { font-size: 15px; line-height: 19px; text-align: right; }
+.sides tbody { border-top: 2px solid var(--pine); }
+.sides tbody tr + tr { border-top: 1px solid var(--line); }
+.sides tbody th { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: baseline; padding-right: 14px; font-weight: 400; }
+.sides i { color: var(--pine-soft); font: 620 16px/23px var(--human); }
+.sides .seen { color: var(--pine-soft); font-size: 16px; text-align: right; }
+.tie { display: grid; align-items: center; justify-items: center; }
+.sides .tie { padding-right: 20px; }
+.tie > * { grid-area: 1 / 1; }
+.tie u { width: 100%; height: 2px; background: var(--ink, var(--pine)); transform-origin: 0 50%; transition: transform var(--t-move) var(--e-out) calc(var(--i) * 40ms); }
+.tie b { position: relative; padding: 0 8px; background: var(--paper); font-size: 15px; font-weight: 650; }
+.close .tie u { background: linear-gradient(90deg, transparent 2.5px, var(--ink, var(--pine)) 2.5px 8.5px, transparent 8.5px) center / 11px 2px repeat-x; }
+.far .tie u { background: linear-gradient(90deg, transparent 3px, var(--ink, var(--pine)) 3px 5px, transparent 5px) center / 8px 2px repeat-x; }
+@starting-style { .fresh .tie u { transform: scaleX(0); } }
+.only { margin-top: 14px; }
+
+.note { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 24px; margin-top: 20px; padding: 14px 18px; border: 1px solid var(--line); border-radius: 3px; overflow-wrap: anywhere; }
+.note h4 { font: 650 17px/27px var(--ui); letter-spacing: 0; }
+.verdict { display: grid; justify-items: start; gap: 14px; margin-top: 24px; padding-top: 20px; border-top: 2px solid var(--pine); transition: opacity var(--t-quick) var(--e-out); }
+.verdict > * { max-width: 100%; }
+.verdict .field { width: 100%; }
+.verdict textarea { width: 100%; height: auto; min-height: 98px; max-height: 320px; padding: 11px 14px; border: 1px solid var(--pine); border-radius: 8px; background: var(--paper); color: var(--pine); font: 400 17px/25px var(--ui); resize: vertical; field-sizing: content; }
+.verdict blockquote { max-width: 68ch; padding-left: 16px; border-left: 2px solid var(--pine); font: 450 18px/28px var(--human); overflow-wrap: anywhere; }
+.three { gap: 12px; }
+.three .btn { min-width: 150px; }
+@starting-style { .verdict :is(h4, blockquote, .link) { opacity: 0; } }
+.verdict :is(h4, blockquote, .link) { transition: opacity var(--t-quick) var(--e-out); }
+
+/* Two slips of paper that hold together, unless they name two diseases. */
+.source { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.source h4 { margin-bottom: 10px; }
+.cases { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.cases > div { padding: 12px 16px 14px; border: 1px solid var(--line); background: var(--paper); overflow-wrap: anywhere; transition: transform var(--t-move) var(--e-out); }
+.cases:not(.apart) > div + div { border-left: 0; }
+.cases p { font-size: 16px; line-height: 24px; }
+.cases.apart { gap: 32px; }
+.cases + p { margin-top: 12px; transition: opacity var(--t-quick) var(--e-out) var(--t-move); }
+@starting-style {
+  .apart > :first-child { transform: translate(var(--aside, 16px), var(--down, 0px)); }
+  .apart > :last-child { transform: translate(calc(var(--aside, 16px) * -1), calc(var(--down, 0px) * -1)); }
+  .cases + p { opacity: 0; }
+}
+
+/* A first contact. The two homes stand on one line: closed envelopes until both open their door. */
+.doors { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 18px 0 20px; }
+.doors > span { display: flex; align-items: flex-end; gap: 14px; padding: 0 20px; border-bottom: 2px solid var(--pine); }
+.doors > :nth-child(2) { flex-direction: row-reverse; }
+.doors > span > .house { margin-bottom: -3px; }
+.doors .flap { transition: transform var(--t-move) var(--e-fold); }
+.doors b { padding-bottom: 6px; color: var(--pine-soft); font-size: 16px; font-weight: 400; line-height: 22px; }
+.doors > :nth-child(2) b { text-align: right; }
+/* The same letter leaves for both homes at once. */
+.leaving { position: absolute; left: 50%; bottom: 10px; pointer-events: none; }
+.leaving .house { position: absolute; bottom: 0; left: -14px; opacity: 0; transform: translateX(calc(var(--way, 120px) * -1)); transition: transform var(--t-scene) var(--e-out), opacity var(--t-scene) var(--e-out); }
+.leaving .house + .house { transform: translateX(var(--way, 120px)); }
+@starting-style { .leaving .house, .leaving .house + .house { opacity: 1; transform: none; } }
+.status { font-weight: 650; }
+.round-of { margin-top: 18px; }
+.round-of h4 { margin-bottom: 6px; }
+.round-of summary { width: max-content; }
+.round :is(th, td) { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 22px; vertical-align: top; overflow-wrap: anywhere; }
+.round thead th { padding-block: 6px; border-bottom: 2px solid var(--pine); }
+.round tbody th { width: 172px; color: var(--pine-soft); font-weight: 400; }
+.round td { width: 30%; }
+.round .proposed { width: auto; font-weight: 650; }
+.round .refused .proposed span { text-decoration: line-through 2px; transition: text-decoration-color var(--t-move) var(--e-out); }
+.round :is(.yes, .no) { display: flex; gap: 8px; }
+.round .no { font-weight: 650; transition: opacity var(--t-quick) var(--e-out) var(--t-quick); }
+.round .icon { width: 18px; height: 18px; margin-top: 2px; }
+@starting-style { div > .round .refused .proposed span { text-decoration-color: transparent; } div > .round .no { opacity: 0; } }
+.contact .says, .contact .error { margin-top: 18px; }
+.contact .do { margin-top: 14px; }
+.contact > h4 { margin: 24px 0 8px; }
+
+@media (width < 900px) {
+  .stack { grid-template-columns: minmax(0, 1fr); }
+  .stack + h2 { margin-top: 28px; }
+  .pile .house { --w: 48px; margin-top: -22px; }
+  .sum { font-size: 23px; line-height: 29px; }
+  .trust { display: block; margin-top: 32px; }
+  .trust h3 { margin-bottom: 6px; }
+  :is(.trust, .contact) .do .btn { width: 100%; padding-block: 8px; white-space: normal; }
+  .contact .do .link { justify-content: center; width: 100%; }
+  :is(.pair-of, .contact) { padding: 16px 14px 20px; }
+  .pair-row h3, :is(.pair-of, .contact) > h3 { font-size: 23px; line-height: 29px; }
+  .note { grid-template-columns: minmax(0, 1fr); }
+  .note .btn { width: 100%; }
+  .doors { --way: 60px; }
+  .doors > span { gap: 8px; padding: 0; }
+  .doors b { font-size: 15px; }
+}
+@media (width < 700px) {
+  .pair-row { grid-template-columns: auto minmax(0, 1fr); padding: 14px 16px 16px; }
+  .pair-row :is(.when, .btn) { grid-column: 1 / -1; }
+  /* Two columns and a short line between them. How often a sign was seen stands under it. */
+  .sides tr { position: relative; grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr); align-items: start; padding-block: 9px 26px; font-size: 16px; line-height: 21px; }
+  .sides thead tr { padding-bottom: 8px; }
+  .sides thead :nth-child(2) { padding: 0; line-height: 18px; }
+  .sides thead :last-child { display: none; }
+  .sides tbody th { display: block; padding: 0; }
+  .sides tbody i { position: absolute; bottom: 5px; left: 0; font-size: 15px; line-height: 20px; }
+  .sides .seen { position: absolute; bottom: 5px; left: 34px; font-size: 15px; line-height: 20px; text-align: left; }
+  .sides .seen::before { content: "seen in "; }
+  .sides .tie { display: block; padding: 0; text-align: center; }
+  .tie u { display: block; width: 34px; margin: 9px auto 0; }
+  .tie b { padding: 0; line-height: 18px; }
+  .verdict .do, .verdict .do .btn { width: 100%; }
+  .cases { --aside: 0px; --down: 8px; grid-template-columns: minmax(0, 1fr); }
+  .cases.apart { gap: 16px; }
+  .cases:not(.apart) > div + div { border-top: 0; border-left: 1px solid var(--line); }
+  /* Each term is a block: what was proposed, and under it the two answers. */
+  .round, .round :is(tbody, tr, th, td) { display: block; }
+  .round thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .round tbody { border-top: 2px solid var(--pine); }
+  .round tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .round tbody :is(th, td) { width: auto; padding: 0; border: 0; }
+  .round tbody th { font-size: 15px; line-height: 20px; }
+  .round .proposed { margin-bottom: 6px; }
+  .round td[data-label] { display: grid; grid-template-columns: 104px minmax(0, 1fr); padding-top: 3px; font-size: 15px; line-height: 21px; }
+  .round td[data-label]::before { content: attr(data-label); color: var(--pine-soft); }
+}
+
+/* High contrast takes every background away, so the lines are drawn again in the colour of the text. */
+@media (forced-colors: active) { .tie u { --ink: CanvasText; forced-color-adjust: none; } }

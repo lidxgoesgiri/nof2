@@ -5,7 +5,7 @@ import { nameOf, reading, seat } from "./home-parts.js";
 import { html } from "./html.js";
 import { house, icon, placeOf } from "./house.js";
 import { askFirst, button, count, stateBlock } from "./parts.js";
-import { STATES, when } from "./words.js";
+import { SHORT, STATES, when } from "./words.js";
 
 /** @typedef {import("./home-parts.js").Home} Home */
 /** @typedef {import("./home.js").Ask} Ask */
@@ -31,13 +31,13 @@ const refusal = (home, ask, { registry_id, refusal }) => {
 const whole = new Set();
 /** What the registries answered just now when they were asked what they hold. @param {Home} home @param {Ask} ask @param {{ registry_id: string, answer: string, row: any }[]} rows */
 const held = (home, { id, name, sample_id }, rows) => {
-  const { signs } = home.get().samples[sample_id], order = signs.map(({ id }) => id), short = /** @type {const} */ ({ day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
+  const { signs } = home.get().samples[sample_id], order = signs.map(({ id }) => id);
   const words = (/** @type {any} */ { signs: ids }) => [...ids].sort((a, b) => order.indexOf(a) - order.indexOf(b)).map(id => signs.find(sign => sign.id === id)?.plain ?? id).join("; ");
   const row = (/** @type {typeof rows[number]} */ { registry_id, answer, row }) => {
     const registry = nameOf(home, registry_id), key = `more-${id}-${registry_id}`, open = whole.has(key);
     return html`<tr role="row" data-key="${registry_id}" class="${open && "whole"}"><th scope="row" role="rowheader"><a href="${home.get().registries.find(one => one.id === registry_id)?.origin}" target="_blank" rel="noopener">${registry}<span class="vh"> (its rules, in a new tab)</span></a>
       ${answer === "holds" && button(key, html`More<span class="vh"> about what ${registry} holds</span>`, async () => { if (!whole.delete(key)) whole.add(key); }, { look: "link more", free: true, also: html`aria-expanded="${String(open)}"` })}</th>
-      ${answer === "holds" ? html`<td role="cell">${count(row.signs.length, "sign")} and no name</td><td role="cell" class="rest" data-label="Under rules">${row.policy_version}</td><td role="cell" class="rest" data-label="Received">${when(row.received_at, { dateStyle: "medium", timeStyle: "short" })}</td><td role="cell" data-label="Deletes it by">${when(row.expires_at, short)}</td>`
+      ${answer === "holds" ? html`<td role="cell">${count(row.signs.length, "sign")} and no name</td><td role="cell" class="rest" data-label="Under rules">${row.policy_version}</td><td role="cell" class="rest" data-label="Received">${when(row.received_at, { dateStyle: "medium", timeStyle: "short" })}</td><td role="cell" data-label="Deletes it by">${when(row.expires_at, SHORT)}</td>`
       : answer === "holds_nothing" ? html`<td role="cell" colspan="4">${registry} holds nothing.</td>` : html`<td role="cell" colspan="4" class="says">${icon("alert")}${registry} did not answer. Read it again in a moment.</td>`}</tr>`;
   };
   const holding = rows.filter(({ answer }) => answer === "holds"), same = holding.every(({ row }) => words(row) === words(holding[0].row));

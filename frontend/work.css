@@ -49,6 +49,18 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: calc(100
 .seat { padding-left: 14px; }
 .seat .house { margin: -4px 0 -2px; }
 .seat:disabled .house { opacity: .5; }
+/* An envelope that was sent: a house without its windows. */
+.house.mail :is(.pane, .bars, .signs, .paper) { display: none; }
+.house.mail .front > rect:first-child { fill: var(--paper); }
+.field { display: grid; gap: 6px; font-size: 16px; line-height: 22px; }
+.field > span { font-weight: 650; }
+/* What two families agreed on */
+.terms { font: 400 17px/24px var(--ui); }
+.terms div { display: grid; grid-template-columns: 176px 1fr; gap: 16px; padding: 7px 0; border-top: 1px solid var(--line); }
+.terms div:last-child { border-bottom: 1px solid var(--line); }
+.terms dt { color: var(--pine-soft); }
+.terms dd { font-weight: 650; }
+@media (width < 600px) { .terms div { grid-template-columns: 1fr; gap: 0; } }
 .say { max-width: 64ch; }
 .say + p { margin-top: 12px; }
 

@@ -1,6 +1,4 @@
 /* The rooms of a family's home: a new question, what was sent, the wishes, the letters. */
-.field { display: grid; gap: 6px; font-size: 16px; line-height: 22px; }
-.field > span { font-weight: 650; }
 .pick-child { position: relative; max-width: 440px; }
 .pick-child + h2 { margin-top: 32px; }
 .pick-child select { width: 100%; min-height: 48px; padding: 0 44px 0 14px; border: 1px solid var(--pine); border-radius: 8px; background: var(--paper); color: var(--pine); font: 400 17px/24px var(--ui); text-overflow: ellipsis; cursor: pointer; appearance: none; }
@@ -187,8 +185,6 @@ h2 + .question { margin-top: 16px; }
 .env .name { display: block; margin-top: 8px; padding-left: 6px; font-size: 16px; line-height: 22px; overflow-wrap: anywhere; }
 .env .state { position: absolute; left: 0; top: 88.3cqi; display: grid; justify-items: center; width: 100%; font-size: 15px; line-height: 20px; font-weight: 650; transition: opacity var(--t-quick) var(--e-out) calc(var(--d) + var(--t-move)); }
 .env .state .icon { position: absolute; bottom: calc(100% + 11px); }
-.house.mail :is(.pane, .bars, .paper) { display: none; }
-.house.mail .front > rect:first-child { fill: var(--paper); }
 .house.mail .flap { transition: transform var(--t-move) var(--e-fold) var(--d), opacity var(--t-move) var(--e-out) var(--d); }
 .env:is([data-state="sealed"], [data-state="taking_back"]) .house { --fold: 1; }
 .env[data-state="waiting"] .house { --fold: .4; }
@@ -291,11 +287,6 @@ h2 + .question { margin-top: 16px; }
 .letter h4 { margin: 24px 0 8px; }
 .letter .when { color: var(--pine-soft); font: 400 16px/24px var(--ui); }
 .letter ul { columns: 2; column-gap: 32px; margin-bottom: 18px; padding-left: 20px; }
-.letter dl { font: 400 17px/24px var(--ui); }
-.letter dl div { display: grid; grid-template-columns: 176px 1fr; gap: 16px; padding: 7px 0; border-top: 1px solid var(--line); }
-.letter dl div:last-child { border-bottom: 1px solid var(--line); }
-.letter dt { color: var(--pine-soft); }
-.letter dd { font-weight: 650; }
 .after-letter { display: grid; gap: 8px; max-width: 720px; margin: 24px auto 0; }
 @starting-style {
   .letter.opens .wide > * { transform: rotateX(-180deg); }
@@ -309,7 +300,6 @@ h2 + .question { margin-top: 16px; }
 }
 @media (width < 600px) {
   .letter ul { columns: 1; }
-  .letter dl div { grid-template-columns: 1fr; gap: 0; }
 }
 
 /* High contrast takes every background away, so what is drawn with one is drawn again in the colour of the text. */
