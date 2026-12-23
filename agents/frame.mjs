@@ -18,8 +18,8 @@ const FIRST = {
   home: html`<p>Opening the page…</p>`,
 };
 
-/** What takes the place of these words when nothing came in time: early.js shows it, in the words that the page itself has for a site that is silent. @param {string} place */
-const late = place => html`<section class="state-block" id="late" role="alert" hidden>${house(place, { fold: .3 })}<div><h2>This site did not answer.</h2><p>Check your connection, then load the page again.</p><button type="button" class="btn main">Load the page again</button></div></section>`;
+/** What takes the place of these words when nothing came in time, in the words that the page itself has for a site that is silent. early.js shows it, and puts the house of the page beside it. */
+const LATE = html`<section class="state-block" id="late" role="alert" hidden><div><h2>This site did not answer.</h2><p>Check your connection, then load the page again.</p><button type="button" class="btn main">Load the page again</button></div></section>`;
 
 /** @param {string} start @param {string} place */
 const tabsOf = (start, place) => start === "home" ? html`<nav class="tabs" aria-label="This home">${tabLinks(place)}</nav>` : start === "front" || start === "desk" ? html`<nav class="tabs" aria-label="This registry">${[["front", "/", "The rules"], ["desk", "/desk/", "The desk"]].map(([page, href, words]) => html`<a href="${href}"${page === start && html` aria-current="page"`}>${words}</a>`)}</nav>` : "";
@@ -53,7 +53,7 @@ export const frame = ({ site, first_home, page: { start, heading, line, front = 
         <section class="place ${kind}"><div class="mid">${house(place, { size: "s", fold: start === "door" ? 1 : 0 })}<div><h1>${heading}</h1><p>${line}</p></div></div></section>
         <div class="news-line with-page"><div class="mid"><p class="news">${icon("alert")}<span id="news" role="status"></span><button type="button" id="news-close" aria-label="Close this message">${icon("x")}</button></p></div></div>
         <noscript>${start !== "door" && html`<style>#panel { display: none; }</style>`}<style>#assistant { display: none; } :root { --talk: 0px !important; --foot: 0px !important; }</style><div class="room-of ${kind}"><div class="mid"><p>This page needs JavaScript.</p></div></div></noscript>
-        <div id="panel"><section class="room-of ${kind} last"><div class="mid">${FIRST[start]}${start !== "door" && late(place)}</div></section></div>
+        <div id="panel"><section class="room-of ${kind} last"><div class="mid">${FIRST[start]}${start !== "door" && LATE}</div></section></div>
         <footer class="end"><div class="mid"><div class="do" id="end"></div><p>This service uses the Human Phenotype Ontology (release ${reference.version.slice(3, 13)}). Find out more at <a href="http://www.human-phenotype-ontology.org">http://www.human-phenotype-ontology.org</a>.</p></div></footer>
       </main>
       <aside id="assistant" class="talk" data-open="false" data-state="loading" aria-labelledby="assistant-heading">

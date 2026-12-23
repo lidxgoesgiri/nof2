@@ -11,8 +11,10 @@
   addEventListener("error", ({ target }) => { if (target instanceof HTMLScriptElement) root.dataset.motion = "off"; }, true);
   // Nor does a page say for ever that it is opening, whatever hangs or breaks behind it. What it draws in the end takes the place of these words.
   setTimeout(() => {
-    const late = document.getElementById("late"), meanwhile = late?.previousElementSibling;
-    if (!late || !(meanwhile instanceof HTMLElement)) return;
+    const late = document.getElementById("late"), meanwhile = late?.previousElementSibling, house = document.querySelector(".place .house")?.cloneNode(true);
+    if (!late || !(meanwhile instanceof HTMLElement) || !(house instanceof HTMLElement)) return;
+    house.style.setProperty("--fold", ".3");
+    late.prepend(house);
     meanwhile.hidden = true;
     late.hidden = false;
     late.querySelector("button")?.addEventListener("click", () => { location.reload(); });
