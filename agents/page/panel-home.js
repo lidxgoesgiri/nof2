@@ -1,4 +1,4 @@
-import { button, choice, el, link, listOf, paper, section, startOver, when } from "./panel.js";
+import { button, choice, el, link, listOf, paper, section, when } from "./panel.js";
 import { TERMS } from "./terms.js";
 import { factsInWords, REFUSALS, STATES } from "./words.js";
 
@@ -52,6 +52,5 @@ export const homePanel = home => () => {
       el("p", {}, other.first_name ? `The other child is called ${other.first_name}${other.country ? ` and lives in ${other.country}` : ""}.` : "The other family did not tell a name, as you both agreed."),
       el("p", {}, "What you both agreed on:"), listOf(Object.entries(terms).map(([term, value]) => { const { label, options } = TERMS[/** @type {keyof typeof TERMS} */ (term)]; return `${label}: ${/** @type {Record<string, string>} */ (options)[/** @type {string} */ (value)]}`; })))) : el("p", {}, "No letter yet.")),
     child?.can_ask && section("The other side of this demo", asks.length ? [el("p", {}, "Sit down at the desk of a registry you asked, and see what its coordinator sees."), asks.flatMap(({ envelopes }) => envelopes.map(({ registry_id }) => registry_id)).filter((id, n, all) => all.indexOf(id) === n).map(id => [button(`desk-${id}`, `Go to the desk of ${nameOf(id)}`, () => go(id)), " "])] : el("p", {}, "Ask a question first. Then you can sit down at a registry's desk and see what its coordinator sees.")),
-    startOver(home),
   ];
 };

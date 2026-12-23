@@ -1,4 +1,5 @@
-import { button, el, listOf, paper, section, startOver, tryAgain, when } from "./panel.js";
+import { button, el, listOf, paper, section, when } from "./panel.js";
+import { stuck } from "./parts.js";
 import { TERMS } from "./terms.js";
 import { VERDICTS } from "./words.js";
 
@@ -21,7 +22,7 @@ const about = paper_ => paper_ ? [paper(paper_.pmid), `: "${paper_.title}". Diag
 /** Everything a coordinator can see and do without an assistant. @param {Desk} desk */
 export const deskPanel = desk => () => {
   const { desk: now, open, notes, contact, trouble } = desk.get(), talk = desk.talk();
-  if (!now) return trouble ? tryAgain(trouble) : [el("p", {}, "Opening the desk…")];
+  if (!now) return trouble ? stuck({ reason: trouble }) : [el("p", {}, "Opening the desk…")];
   const { rule, sealed, pairs, arrivals, review } = now, note = open ? notes[open.name] : undefined, comment = () => /** @type {HTMLTextAreaElement} */ (document.getElementById(`comment-${open?.name}`));
   const done = (/** @type {any} */ answer, /** @type {string} */ words) => answer.ok ? words : answer;
 
@@ -58,7 +59,5 @@ export const deskPanel = desk => () => {
     reading, contacting,
     arrivals.length > 0 && section("Later in this demo", el("p", {}, "In real life a child joins a list months after a question came in. Here you decide when."), arrivals.map(({ child_id, label, arrived_at }) => arrived_at ? el("p", {}, `${label} joined the list `, when(arrived_at), ".") :
       el("p", {}, button(`arrive-${child_id}`, `Let this child join the list: ${label}`, async () => done(await desk.letIn(child_id), "The child is on the list now. Every sealed question was compared again."))))),
-    // It would lead a reviewer to an ordinary desk, as if the decisions were lost.
-    !review && startOver(desk),
   ];
 };

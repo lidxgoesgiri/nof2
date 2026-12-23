@@ -43,6 +43,12 @@ test("every answer says not to guess its type, not to pass its address on, and t
   for (const path of ["/", "/desk/runtime/index.js", "/bridge/action-bridge.html", "/api/v1/health"]) assert.deepEqual(headersFor(path, "production").filter(([name]) => !/^(Content-Security|Access)/.test(name)), [["X-Content-Type-Options", "nosniff"], ["Referrer-Policy", "no-referrer"], ["Strict-Transport-Security", "max-age=63072000; includeSubDomains"]], path);
 });
 
+test("a font is fetched once and kept, and nothing else is", () => {
+  const kept = (path: string) => headersFor(path, "production").filter(([name]) => name === "Cache-Control").map(([, value]) => value);
+  assert.deepEqual(kept("/fonts/besley.woff2"), ["public, max-age=31536000, immutable"]);
+  for (const path of ["/", "/page.css", "/page/start-home.js", "/api/v1/health"]) assert.deepEqual(kept(path), [], path);
+});
+
 test("on this computer the same rules name this computer's addresses", () => {
   const local = headersFor("/", "local").find(([name]) => name === "Content-Security-Policy")![1];
   for (const id of SITE_IDS) assert.ok(local.includes(DIRECTORY.local[id].origin));

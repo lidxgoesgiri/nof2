@@ -45,9 +45,6 @@ ${CARE}
 Never name a disease, never say whether the two children match, and never advise a verdict: the coordinator decides.
 {reading_rules}`,
     }, courier("asker", "asking", asker), courier("listed", "listed", listed)],
-    page: {
-      title: `${name} registry: coordinator's desk`, start: "desk", heading: `${name} registry: the coordinator's desk`,
-      text: ["This is a demo. In real life only a coordinator could open this page. Every family on it is made up, or comes from a published paper.", `<a href="../">What this registry promises to families</a> · <a href="${homes[0].origin}/">The page of the asking family</a>`],
-    },
+    page: { start: "desk", heading: `${name} registry: the coordinator's desk`, line: "You are sitting at a coordinator's desk. In real life only a coordinator could." },
   };
 };

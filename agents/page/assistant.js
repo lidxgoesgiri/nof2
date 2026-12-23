@@ -1,5 +1,6 @@
 import { raiseLimits } from "./limits.js";
-import { askFirst, el } from "./panel.js";
+import { el } from "./panel.js";
+import { askFirst } from "./parts.js";
 
 /** @typedef {{ title: string, sentence: string, details: Record<string, string>, confirm: string, decline: string }} Dialog */
 

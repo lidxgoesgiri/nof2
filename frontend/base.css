@@ -1,0 +1,176 @@
+/* What every page shares: colours, letters, the house whose roof is an envelope flap, buttons, dialogs and messages. */
+@font-face { font-family: Besley; src: url("/fonts/besley.woff2") format("woff2"); font-weight: 400 900; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible Next"; src: url("/fonts/atkinson-hyperlegible-next.woff2") format("woff2"); font-weight: 200 800; font-display: swap; }
+/* What a page shows while its letters are on their way: letters that every computer has, stretched to the same width and height, so that nothing jumps. */
+@font-face { font-family: "Besley Fallback"; src: local("Georgia"); font-weight: 400 599; size-adjust: 113%; ascent-override: 111%; descent-override: 38%; }
+@font-face { font-family: "Besley Fallback"; src: local("Georgia Bold"), local("Georgia-Bold"); font-weight: 600 900; size-adjust: 102.5%; ascent-override: 122%; descent-override: 42%; }
+@font-face { font-family: "Atkinson Fallback"; src: local("Arial"); font-weight: 200 599; size-adjust: 99%; ascent-override: 99%; descent-override: 32%; }
+@font-face { font-family: "Atkinson Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 600 800; size-adjust: 98%; ascent-override: 100%; descent-override: 33%; }
+
+:root {
+  --paper: #fff; --pine: #12352B; --pine-soft: #46625A; --line: #6E877E; --brick: #A3311F;
+  --dusk: #F3C4B8; --dusk-tint: #FBE6DF; --sage: #D3E2D6; --sage-tint: #EAF1EB;
+  /* Only for what waits for a person. */
+  --marigold: #F9B233; --marigold-deep: #EDA11F;
+  --t-quick: 150ms; --t-move: 300ms; --t-scene: 900ms; --e-out: cubic-bezier(.2, .7, .1, 1); --e-fold: cubic-bezier(.6, 0, .2, 1);
+  --human: Besley, "Besley Fallback", Rockwell, Georgia, serif; --ui: "Atkinson Hyperlegible Next", "Atkinson Fallback", Verdana, sans-serif;
+  /* The header, the bar at the bottom, the edge of the page, and the column of the assistant. */
+  --head: 64px; --tabs: 0px; --bar: 72px; --edge: 32px; --talk: 0px; --foot: 0px;
+}
+@media (width < 900px) { :root { --head: 56px; --tabs: 44px; --bar: 64px; --edge: 16px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { scroll-padding: calc(var(--head) + var(--tabs) + 16px) 0 calc(var(--foot) + 16px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--pine); font: 400 17px/27px var(--ui); }
+h1, h2, h3, h4, p, ol, ul, dl, dd, figure, blockquote { margin: 0; padding: 0; }
+h1, h2, h3, h4 { font-family: var(--human); font-weight: 620; text-wrap: balance; }
+h1 { font-size: 36px; line-height: 42px; letter-spacing: -.02em; }
+h2 { font-size: 26px; line-height: 32px; letter-spacing: -.01em; }
+h3, h4 { font-size: 20px; line-height: 26px; letter-spacing: -.01em; }
+p { text-wrap: pretty; overflow-wrap: break-word; }
+a { color: inherit; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th { font-weight: 650; text-align: left; }
+summary { list-style: none; cursor: pointer; }
+summary::-webkit-details-marker { display: none; }
+@media (width < 900px) {
+  body { line-height: 26px; }
+  h1 { font-size: 26px; line-height: 32px; letter-spacing: -.01em; }
+  h2 { font-size: 23px; line-height: 29px; }
+  h3, h4 { font-size: 19px; line-height: 25px; }
+}
+.small { font-size: 15px; line-height: 21px; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.linings { position: absolute; }
+:focus-visible { outline: 3px solid var(--pine); outline-offset: 3px; border-radius: 3px; }
+/* The skip link leads to the whole of the page. A ring around all of it would show nothing. */
+main:focus-visible { outline: none; }
+.skip { position: absolute; left: 16px; top: 8px; z-index: 40; padding: 10px 16px; border: 2px solid var(--pine); border-radius: 3px; background: var(--paper); }
+.skip:not(:focus) { transform: translateY(-200%); }
+
+/* Buttons. The one that waits for a person is marigold. */
+.btn, .link { max-width: 100%; color: var(--pine); font: 650 16px/22px var(--ui); cursor: pointer; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 2px solid var(--pine); border-radius: 8px; background: var(--paper); text-decoration: none; white-space: nowrap; transition: background-color var(--t-quick) var(--e-out), translate var(--t-quick) var(--e-out); }
+.btn.main { background: var(--marigold); }
+.link { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; text-align: left; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+.btn:active, .link:active { translate: 0 1px; }
+.btn:disabled { border: 1px dashed var(--line); background: var(--paper); color: var(--pine-soft); cursor: default; translate: none; }
+/* A button at work keeps its width: its old words stay in it, unseen. */
+.btn[aria-busy="true"] { display: inline-grid; justify-items: center; background: var(--paper); cursor: progress; translate: none; }
+[aria-busy="true"] > .was { visibility: hidden; }
+.btn[aria-busy="true"] > span { grid-area: 1 / 1; }
+.link[aria-busy="true"] > .was { display: none; }
+@media (hover: hover) {
+  .btn:enabled:hover, a.btn:hover { background: var(--sage-tint); }
+  .btn.main:enabled:hover { background: var(--marigold-deep); }
+  .btn[aria-busy="true"]:enabled:hover { background: var(--paper); }
+  a:hover, .link:hover { text-decoration-thickness: 2px; }
+}
+@media (width < 360px) { .btn { padding-block: 8px; white-space: normal; line-height: 20px; } }
+.icon { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.do { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; }
+
+/* The house. --w is its width. --fold turns the flap: 0 is a roof, 1 is a closed envelope. */
+.house { --w: 140px; --fold: 0; position: relative; display: block; flex: none; width: var(--w); aspect-ratio: 200 / 232; margin-bottom: calc(var(--w) * -5 / 200); }
+.house.l { --w: 264px; }
+.house.s { --w: 56px; }
+.house.xs { --w: 28px; }
+.house > svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.house path, .house rect { vector-effect: non-scaling-stroke; }
+.house > svg > :is(rect, path) { stroke: var(--pine); stroke-width: 2px; stroke-linejoin: round; }
+.house.l > svg > :is(rect, path) { stroke-width: 2.5px; }
+.house.xs > svg > :is(rect, path) { stroke-width: 1.5px; }
+.house .flap { transform-origin: 50% calc(100% * 100 / 232); backface-visibility: hidden; }
+.house .flap.in { transform: rotateX(calc(var(--fold) * -180deg)); }
+.house .flap.out { transform: rotateX(calc(180deg - var(--fold) * 180deg)); fill: var(--paper); }
+.house .front > rect:first-child { fill: var(--sage); }
+.house.home .front > rect:first-child { fill: var(--dusk); }
+.house .pane { fill: var(--paper); }
+.house .glow { fill: var(--marigold); }
+.house .bars { fill: none; }
+.house .signs path { fill: none; stroke: var(--pine); stroke-width: 2px; }
+.house .paper { fill: var(--paper); opacity: calc((var(--fold) - .5) * 4); }
+.house .word { position: absolute; inset: calc(100% * 180 / 232) 0 calc(100% * 7 / 232); display: grid; place-items: center; font: 650 15px/1 var(--ui); opacity: calc((var(--fold) - .9) * 10); }
+.house.xs :is(.signs, .bars), .house.s .signs { display: none; }
+
+/* The wide flap of a dialog and of a letter. --turn turns it: 0 stands open, 1 lies on the paper. */
+.wide { --turn: 0; position: relative; display: block; height: var(--flap, 64px); margin: 0 14px -2px; }
+.wide > * { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; transform-origin: 50% 100%; backface-visibility: hidden; transform: rotateX(calc(var(--turn) * -180deg)); transition: transform var(--t-move) var(--e-fold); }
+.wide .outside { transform: rotateX(calc(180deg - var(--turn) * 180deg)); }
+.wide i { background: var(--lining) 50% 100%; clip-path: polygon(.1% 100%, 48% 5%, 50% 2%, 52% 5%, 99.9% 100%); }
+.wide path { vector-effect: non-scaling-stroke; }
+.wide :is(.edge, .outside) path { fill: none; stroke: var(--pine); stroke-width: 2px; stroke-linejoin: round; }
+.wide .outside path { fill: var(--paper); }
+
+/* A dialog asks before something that cannot be undone. */
+dialog { width: min(640px, 100vw - 32px); max-width: none; max-height: 85svh; margin: auto; padding: 0; border: 0; background: none; color: var(--pine); overflow: visible; pointer-events: none; }
+dialog[open] { display: flex; flex-direction: column; pointer-events: auto; }
+dialog::backdrop { background: rgb(18 53 43 / .5); }
+dialog .page { display: flex; flex-direction: column; min-height: 0; border: 2px solid var(--pine); border-radius: 3px; background: var(--paper); }
+dialog .roll { padding: 26px 32px 20px; overflow-y: auto; overscroll-behavior: contain; }
+dialog .roll > * + * { margin-top: 12px; }
+dialog h2:focus-visible { outline: none; }
+dialog dl { display: grid; gap: 8px; }
+dialog dt { color: var(--pine-soft); font-size: 15px; line-height: 21px; }
+dialog dd { font-weight: 650; }
+dialog pre { max-width: 100%; margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 21px; }
+dialog .feet { display: flex; align-items: center; gap: 24px; padding: 16px 32px; border-top: 1px solid var(--line); }
+dialog .feet .link { min-height: 48px; }
+@media (width < 900px) {
+  dialog { --flap: 40px; width: min(640px, 100vw - 16px); max-height: calc(100svh - 24px); margin: auto auto 0; }
+  dialog .page { border-bottom: 0; border-radius: 3px 3px 0 0; }
+  dialog .roll { padding: 18px 18px 14px; }
+  dialog .feet { flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 18px; }
+  dialog .feet .link { justify-content: center; }
+}
+@media (height < 480px) {
+  dialog { --flap: 28px; max-height: calc(100svh - 12px); }
+  dialog .page { overflow-y: auto; overscroll-behavior: contain; }
+  dialog .roll { flex: none; overflow: visible; }
+}
+@media (height < 480px) and (width >= 480px) { dialog .feet { flex-flow: row wrap; gap: 4px 24px; } }
+
+/* A message hangs like a slip of paper from the line under the banner. It has no height of its own, so nothing on the page moves. */
+.news-line { position: sticky; top: var(--head); z-index: 12; height: 0; }
+.news-line .mid { position: relative; }
+.news { position: absolute; top: 0; right: 0; display: flex; align-items: flex-start; gap: 10px; width: max-content; max-width: min(400px, 100%); padding: 10px 4px 10px 14px; border: 2px solid var(--pine); border-top: 0; border-radius: 0 0 3px 3px; background: var(--paper); font-size: 15px; line-height: 21px; transition: opacity var(--t-quick) var(--e-out); }
+/* Empty, it stays where a screen reader listens, but nobody can see or press it. */
+.news:has(#news:empty) { opacity: 0; pointer-events: none; }
+.news:has(#news:empty) button { visibility: hidden; }
+.news #news { flex: 1; }
+.news button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -12px 0 -12px -4px; border: 0; background: none; color: var(--pine); cursor: pointer; }
+.news button .icon { width: 18px; height: 18px; }
+.news > .icon { display: none; }
+.news.bad { border-color: var(--brick); }
+.news.bad > .icon { display: block; color: var(--brick); }
+
+/* What stands where a page's content cannot. */
+.state-block { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 32px; max-width: 640px; }
+.state-block .house { --w: 128px; }
+.state-block h2 + p { margin-top: 6px; }
+.state-block .btn { margin-top: 16px; }
+.state-block .house :is(svg > rect, svg > path) { stroke: var(--brick); }
+@media (width < 600px) {
+  .state-block { grid-template-columns: 1fr; gap: 12px; }
+  .state-block .house { --w: 96px; margin-left: -4px; }
+  .state-block .btn { width: 100%; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) dialog { opacity: 0; transform: translateY(16px); transition: transform var(--t-quick) var(--e-out), opacity var(--t-quick) linear, display var(--t-quick) allow-discrete, overlay var(--t-quick) allow-discrete; }
+  :root:not([data-motion="off"]) dialog[open] { opacity: 1; transform: none; transition: transform var(--t-move) var(--e-out); }
+  :root:not([data-motion="off"]) dialog::backdrop { transition: opacity var(--t-quick) linear; }
+  @starting-style {
+    :root:not([data-motion="off"]) dialog[open] { transform: translateY(16px); }
+    :root:not([data-motion="off"]) dialog[open] .wide > * { transform: rotateX(-180deg); }
+    :root:not([data-motion="off"]) dialog[open] .wide .outside { transform: rotateX(0deg); }
+    :root:not([data-motion="off"]) dialog[open]::backdrop { opacity: 0; }
+  }
+}
+/* Everything that moves by itself stands still for whoever asked for that, here or in their system. */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+:root[data-motion="off"] :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
+
+/* High contrast takes every background away. The houses are pictures, and keep their own colours. */
+@media (forced-colors: active) { .house, .wide { forced-color-adjust: none; color: var(--pine); } }

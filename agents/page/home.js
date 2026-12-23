@@ -1,4 +1,4 @@
-import { BROWSER } from "./api.js";
+import { BROWSER, no } from "./api.js";
 import { searchIn } from "./search.js";
 import { createStore, shortNames, takeSeat } from "./state.js";
 
@@ -85,7 +85,7 @@ export const createHome = ({ call, file } = BROWSER) => {
     /** @param {string} [pass] What the link that led here brought along. */
     start: async pass => {
       const [{ seat, trouble }, samples] = await Promise.all([takeSeat(call, pass), file("samples.json").catch(() => null)]);
-      if (!seat.ok || !samples) return set({ trouble: seat.reason ?? "offline" });
+      if (!seat.ok || !samples) return set({ seat: seat.ok ? { ...no("offline"), is_new: false } : seat, trouble: seat.reason ?? "offline" });
       set({ trouble, seat, samples, sample: Object.keys(samples)[0] });
       const [read] = await Promise.all([refresh(), ...Object.keys(samples).filter(id => samples[id].source === "fictional").map(loadTerms)]);
       const { asks, registries } = get(), [newest] = asks;

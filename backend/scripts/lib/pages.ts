@@ -4,7 +4,7 @@ import vercel from "../../../vercel.json" with { type: "json" };
 import { DIRECTORY, SITE_IDS } from "../../src/platform/directory.ts";
 
 const RULES = vercel.headers.map(({ source, headers }) => ({ path: new RegExp(`^${source}$`), headers }));
-const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json" };
+const TYPES: Record<string, string> = { ".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json", ".woff2": "font/woff2" };
 /** The rules in vercel.json name the public addresses. On this computer the sites have others. */
 const here = (value: string) => SITE_IDS.reduce((text, id) => text.replaceAll(DIRECTORY.production[id].origin, DIRECTORY.local[id].origin), value);
 
