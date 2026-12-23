@@ -1,7 +1,8 @@
 import { startAssistant } from "./assistant.js";
 import { BROWSER } from "./api.js";
 import { html } from "./html.js";
-import { motionButton, rememberMotion } from "./motion.js";
+import { icon } from "./house.js";
+import { paused, turnMotion } from "./motion.js";
 import { askFirst, button, listen, stuck, tell, whenPressed, why } from "./parts.js";
 import { patch } from "./patch.js";
 import { createStore, takeSeat } from "./state.js";
@@ -35,6 +36,9 @@ export const readingPage = path => {
 
 /** @typedef {{ get: () => { trouble: string | null, seat: { ok: boolean, is_new: boolean, role?: string, reason?: string } }, subscribe: (listener: () => void) => () => void, start: (pass?: string) => Promise<any>, refresh: () => Promise<any>, unsettled: () => boolean, startOver: () => Promise<import("./api.js").Answer> }} Page */
 
+const motionButton = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? html`<p>Motion is off in your system settings.</p>`
+  : button("motion", paused() ? "Play motion" : "Pause motion", async () => turnMotion(), { look: "link", free: true, pre: icon(paused() ? "play" : "pause") });
+
 /** What stands at the end of every page. No label here says "start": the contest's checker would take it for the way to start the chat. @param {Page} page */
 const ending = page => html`${motionButton()}${page.get().seat.role !== "reviewer" && button("start-over", "Open a new demo world", async () => {
   const answer = await page.startOver();
@@ -50,7 +54,6 @@ const ending = page => html`${motionButton()}${page.get().seat.role !== "reviewe
  */
 export const startPage = async (page, { view, greeting, dialogs, opened, arrived, begin, drawn }) => {
   const box = at("#panel"), pass = passFromLink();
-  rememberMotion();
   if (pass) at(".place").classList.add("arrives");
   const show = () => {
     // A press counts only when it ends on the button it began on, so nothing is drawn while one is held down.
@@ -61,7 +64,7 @@ export const startPage = async (page, { view, greeting, dialogs, opened, arrived
     drawn?.();
   };
   listen(show);
-  whenPressed("news-close", async () => { at("#content").focus({ preventScroll: true }); }, { free: true });
+  whenPressed("news-close", async () => { at("main:has(#news)").focus({ preventScroll: true }); }, { free: true });
   // The seat is the first thing a page stores. The assistant waits for it, because the site's model proxy asks for one.
   const seated = new Promise(resolve => { const stop = page.subscribe(() => { stop(); resolve(undefined); }); });
   const started = page.start(pass);

@@ -1,19 +1,12 @@
-// One switch for everything that moves on this site. This browser remembers it.
-import { html } from "./html.js";
-import { icon } from "./house.js";
-import { button } from "./parts.js";
+// One switch for everything that moves on this site. This browser remembers it, and early.js reads it before the first picture.
+const root = document.documentElement;
 
-const KEY = "nof2-motion", root = document.documentElement;
-/** A browser that lets a page keep nothing still gets the switch. It only forgets it. @param {(kept: Storage) => any} use */
-const kept = use => { try { return use(localStorage); } catch { return null; } };
-
-export const rememberMotion = () => { if (kept(all => all.getItem(KEY))) root.dataset.motion = "off"; };
-
-export const motionButton = () => {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return html`<p>Motion is off in your system settings.</p>`;
-  const off = root.dataset.motion === "off";
-  return button("motion", off ? "Play motion" : "Pause motion", async () => {
-    if (off) { delete root.dataset.motion; kept(all => all.removeItem(KEY)); } else { root.dataset.motion = "off"; kept(all => all.setItem(KEY, "off")); }
-    return off ? "Motion is on." : "Motion is paused.";
-  }, { look: "link", free: true, pre: icon(off ? "play" : "pause") });
+export const paused = () => root.dataset.motion === "off";
+/** Turns it over and returns what the page says about it. */
+export const turnMotion = () => {
+  const on = paused();
+  root.dataset.motion = on ? "on" : "off";
+  // A browser that lets a page keep nothing only forgets it.
+  try { if (on) localStorage.removeItem("nof2-motion"); else localStorage.setItem("nof2-motion", "off"); } catch {}
+  return on ? "Motion is on." : "Motion is paused.";
 };

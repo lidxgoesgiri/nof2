@@ -4,7 +4,8 @@ import { expect, test, type Page } from "@playwright/test";
 const message = (page: Page) => page.getByPlaceholder("Type a request…"), send = (page: Page) => page.getByRole("button", { name: "Send", exact: true });
 const show = (page: Page) => page.getByRole("button", { name: "Show the conversation" }), hide = (page: Page) => page.getByRole("button", { name: "Hide the conversation" });
 const talk = (page: Page) => page.getByRole("log", { name: "Conversation" });
-const visit = async (page: Page, width: number, height: number, url = "/") => { await page.setViewportSize({ width, height }); await page.goto(url); await expect(message(page)).toBeVisible(); };
+/** Opens a page anew. The blank page comes first, because a browser that already shows an address with a # does not load it again. */
+const visit = async (page: Page, width: number, height: number, url = "/#question") => { await page.setViewportSize({ width, height }); await page.goto("about:blank"); await page.goto(url); await expect(message(page)).toBeVisible(); };
 /** Asks without touching the message box, the way a button of the page does. */
 const askFromPage = (page: Page, words: string) => page.evaluate(text => { document.querySelector<HTMLInputElement>("#ns-input")!.value = text; document.querySelector<HTMLButtonElement>("#ns-send")!.click(); }, words);
 const COMPANIES = "I don't want companies to read this. Which registries fit?";
@@ -53,7 +54,7 @@ test("reaching the message box opens nothing, a first letter does, and Escape gi
 });
 
 test("the page behind the sheet is out of reach only where the sheet covers it", async ({ page }) => {
-  const behind = () => page.locator("main").evaluate(el => (el as HTMLElement).inert);
+  const behind = () => page.locator("#content").evaluate(el => (el as HTMLElement).inert);
   await visit(page, 1024, 768);
   await show(page).click();
   await expect(talk(page)).toBeVisible();
@@ -144,7 +145,7 @@ test("with the developer's view open, the conversation, the message box and the 
 
 test("a phone's keyboard leaves room for the words", async ({ browser }) => {
   const page = await (await browser.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, baseURL: "http://localhost:4101" })).newPage();
-  await page.goto("/");
+  await page.goto("/#question");
   await message(page).tap();
   await expect(talk(page)).toBeVisible();
   // This is what the browser does when its keyboard comes up.

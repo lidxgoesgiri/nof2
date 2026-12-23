@@ -9,7 +9,7 @@ import { createStore, shortNames, takeSeat } from "./state.js";
 /** @typedef {{ registry_id: string, state: "waiting" | "sealed" | "refused" | "taking_back" | "taken_back", refusal: string | null, policy_version: string, moved: boolean }} Envelope `moved`: it changed since somebody last looked at it. */
 /** @typedef {{ id: string, name: string, sample_id: string, signs: string[], created_at: string, taken_back_at: string | null, envelopes: Envelope[] }} Ask */
 /** @typedef {Record<string, string[]>} Wishes */
-/** @typedef {"question" | "sent" | "wishes" | "letters"} Room */
+/** @typedef {"" | "question" | "sent" | "wishes" | "letters"} Room No room is open while somebody reads the front page. */
 
 /**
  * What a family's page shows and does. The buttons and the agents both work through this, so neither can do more than the other.

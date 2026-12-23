@@ -18,7 +18,7 @@ const answerCards = (page: Page, answers: Record<string, "Allow" | "Always allow
 const marked = (page: Page) => page.getByRole("checkbox", { name: / from / });
 
 test("the helper reads the story, asks the ticked registries, and takes the question back", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await ready(page);
   await say(page, "Read my story and find the signs in it.");
   await expect(answer(page)).toContainText("I marked 7 signs.");
@@ -60,7 +60,7 @@ const LIKE_A_START = /\b(run|start|ask|generate|analy[sz]e|audit|plan|try|check|
 test("before the chat has loaded, nothing on a page looks like the way to start it", async ({ page }) => {
   // Once the checker sees such a button, it gives the chat one more second. After that it believes that the page takes no AI key, and presses the button.
   await page.route("**/runtime/**", route => route.abort());
-  for (const url of ["/", "http://localhost:4102/", "http://localhost:4103/", "http://localhost:4103/desk/"]) {
+  for (const url of ["/", "/#question", "http://localhost:4102/", "http://localhost:4103/", "http://localhost:4103/desk/"]) {
     await page.goto(url);
     await expect(page.getByText("The assistant could not load.")).toBeVisible();
     const controls = await page.locator("button:visible:enabled, a:visible, summary:visible").allTextContents();
@@ -70,7 +70,7 @@ test("before the chat has loaded, nothing on a page looks like the way to start 
 });
 
 test("without a key the page says that a script answers, suggests what it knows, and does not pretend to know more", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await ready(page);
   await expect(page.getByText("A script on this site answers.", { exact: true })).toBeVisible();
   await expect(page.getByText("The script knows these 5 questions")).toBeVisible();
@@ -90,7 +90,7 @@ test("the helper compares the rules of six registries, each asked at its own sit
   // Each registry reads its own rules at its own site. What it answers with is all this page sees of them.
   const read = new Set<string>();
   page.on("request", request => { if (request.url().endsWith("/api/v1/policy")) read.add(new URL(request.url()).port); });
-  await page.goto("/");
+  await page.goto("/#question");
   await ready(page);
   await say(page, "I don't want companies to read this. Which registries fit?");
   await expect(page.getByRole("group", { name: "Contact Aster registry on your behalf?" })).toContainText(/“Do you share questions with companies\? .* Please name the section of your rules that says so\.”/);
@@ -114,7 +114,7 @@ test("wishes for a first contact are put on the page, and only the parent keeps 
 
 /** Reads the story, asks every registry, and goes to the desk of the one that has a pair. */
 const atTheDesk = async (page: Page) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await ready(page);
   await say(page, "Read my story and find the signs in it.");
   await expect(answer(page)).toContainText("I marked 7 signs.");

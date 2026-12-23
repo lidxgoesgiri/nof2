@@ -12,7 +12,7 @@ const settle = async (page: Page) => {
 };
 
 test("a family asks six registries, one coordinator looks closer, and both families get the same letter", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await ask(page, GIRL);
   await expect(question(page, "A1").getByText(/ has it, sealed\.$/)).toHaveCount(6);
 
@@ -51,7 +51,7 @@ test("a family asks six registries, one coordinator looks closer, and both famil
 });
 
 test("no press is lost on a slow connection: not while the last step ends, and not while the page draws itself again", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await ask(page, GIRL);
   await press(page, "Sit at Dahlia's desk");
   await press(page, "Open P1");
@@ -72,7 +72,7 @@ test("no press is lost on a slow connection: not while the last step ends, and n
 });
 
 test("a child who joins the list later is compared with the questions that stayed sealed", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await child(page, "Made-up boy, nine years old");
   // This family wants to hear a first name, so the first package does not suit it.
   await room(page, "Wishes");
@@ -133,7 +133,7 @@ test("a pair from two papers can turn out to be a false alarm, and only after th
 });
 
 test("a family sees what is held, takes it back, and the pair leaves the desk", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await ask(page, GIRL);
   const asked = question(page, "A1"), held = asked.getByRole("table", { name: "What each registry holds of A1, read just now" });
   await press(page, "See what each registry holds of A1");
@@ -187,7 +187,7 @@ test("wishes stay with the family, one set for each child", async ({ page }) => 
 });
 
 test("a new demo world opens only after a yes", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await ask(page, GIRL);
   await press(page, "Open a new demo world");
   const dialog = page.getByRole("dialog", { name: "Open a new demo world?" });
@@ -204,7 +204,7 @@ test("a new demo world opens only after a yes", async ({ page }) => {
 });
 
 test("a visit that is over says so, and so does the new one", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await says(page, "New demo world. It lasts 72 hours. Questions and letters from an earlier visit are no longer here.");
   await ask(page, GIRL);
   // This is what a browser does by itself when the 72 hours are over.
@@ -238,7 +238,7 @@ test("a registry that was away when the page opened can be asked as soon as it i
     const answer = await route.fetch(), { registries } = await answer.json();
     await route.fulfill({ response: answer, json: { registries: registries.map((one: { id: string }) => one.id === "reg-3" ? { ...one, reachable: false, policy: null } : one) } });
   }, { times: 1 });
-  await page.goto("/");
+  await page.goto("/#question");
   await expect(page.getByText("Cedar does not answer right now.")).toBeVisible();
   await expect(page.getByRole("checkbox", { name: "Cedar" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Tick all 5 registries" })).toBeVisible();
@@ -248,7 +248,7 @@ test("a registry that was away when the page opened can be asked as soon as it i
 });
 
 test("a page that stands open beside the desk shows the letter as soon as somebody turns to it", async ({ page, context }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await ask(page, GIRL);
   await room(page, "Letters");
   await expect(page.getByText("No letter yet. A letter comes only after a coordinator has decided and both homes have agreed on the terms.")).toBeVisible();
@@ -270,7 +270,7 @@ test("the assistant of the other family offers only what that page can do", asyn
 });
 
 test("a link works a single time, and the address bar forgets it", async ({ page, browser }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await ask(page, GIRL);
   const used = page.waitForResponse("http://localhost:4106/api/v1/seats");
   await press(page, "Sit at Dahlia's desk");

@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { setTimeout as wait } from "node:timers/promises";
+import { fileURLToPath } from "node:url";
 import vercel from "../../vercel.json" with { type: "json" };
 import { fewAtOnce } from "../scripts/lib/few-at-once.ts";
-import { headersFor } from "../scripts/lib/pages.ts";
+import { headersFor, pagesIn } from "../scripts/lib/pages.ts";
 import { DIRECTORY, SITE_IDS } from "../src/platform/directory.ts";
 
 const ONLINE = SITE_IDS.map(id => DIRECTORY.production[id].origin), csp = (path: string) => headersFor(path, "production").filter(([name]) => name === "Content-Security-Policy").map(([, value]) => value);
@@ -53,6 +54,15 @@ test("on this computer the same rules name this computer's addresses", () => {
   const local = headersFor("/", "local").find(([name]) => name === "Content-Security-Policy")![1];
   for (const id of SITE_IDS) assert.ok(local.includes(DIRECTORY.local[id].origin));
   assert.ok(!local.includes(".vercel.app"));
+});
+
+test("this computer packs what a browser can unpack, as the host online does", async () => {
+  const serve = pagesIn(fileURLToPath(new URL("../../frontend/", import.meta.url))), packed = { headers: { "Accept-Encoding": "gzip, deflate, br" } };
+  const ask = async (path: string, more = {}) => { const answer = await serve(new Request(`http://localhost:4101${path}`, more)); return { packing: answer.headers.get("Content-Encoding"), size: (await answer.arrayBuffer()).byteLength }; };
+  const [plain, small] = [await ask("/base.css"), await ask("/base.css", packed)];
+  assert.deepEqual([plain.packing, small.packing], [null, "gzip"]);
+  assert.ok(small.size < plain.size / 2, `${small.size} of ${plain.size} bytes`);
+  assert.equal((await ask("/social.png", packed)).packing, null, "a picture is packed already");
 });
 
 test("a folder without its last slash leads to the folder, so that its files are found", () => {

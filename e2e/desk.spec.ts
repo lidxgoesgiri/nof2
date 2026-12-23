@@ -9,7 +9,7 @@ const contact = (page: Page) => page.getByRole("region", { name: "First contact"
 const quietly = async (page: Page, words: string) => { await says(page, words); await expect(page.locator(".news")).toHaveCSS("opacity", "0"); };
 /** Brings the question of the first story to the desk that has a pair for it. */
 const atDahlia = async (page: Page) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await ask(page, GIRL);
   await press(page, "Sit at Dahlia's desk");
   await expect(page.getByRole("button", { name: "Open P1" })).toBeVisible();
@@ -167,7 +167,7 @@ test("one thing at a time asks for the coordinator", async ({ page }) => {
 });
 
 test("a desk without a pair lets the next child join, and then has one", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await child(page, "Made-up boy, nine years old");
   await ask(page, BOY);
   await press(page, "Sit at Elm's desk");
