@@ -155,6 +155,44 @@ test("the last round stands open and the ones before it fold, and the terms stay
   await expect(page.getByRole("button", { name: "Open the other family's page" })).toBeVisible();
 });
 
+test("a contact ends only after a yes, and the page says how the two children could come back", async ({ page }) => {
+  await atDahlia(page);
+  for (const step of ["Open P1", "Look closer", "Open a contact"]) await press(page, step);
+  const end = page.getByRole("dialog", { name: "End this contact?" });
+  await press(page, "End this contact without a letter");
+  await expect(end).toContainText("No letter goes out, and this pair gets no second contact. Neither family learns that there was one.");
+  await end.getByRole("button", { name: "Keep it open" }).click();
+  await says(page, "Nothing changed.");
+  await expect(contact(page)).toContainText("Both doors are open. No letter was sent yet.");
+  await press(page, "End this contact without a letter");
+  await end.getByRole("button", { name: "End the contact" }).click();
+  await expect(contact(page)).toContainText("This contact is closed. You ended it.");
+  await expect(contact(page)).toContainText("If the asking family takes its question back and asks again, a new pair comes to this desk.");
+  // And so it does.
+  await contact(page).getByRole("link", { name: "Go to the asking family's page" }).click();
+  await expect(page).toHaveURL("http://localhost:4101/#sent");
+  await takeBack(page, "A1");
+  await expect(page.getByText("Dahlia deleted it.")).toBeVisible();
+  await page.goto("/#question");
+  await press(page, "Ask 6 registries about 7 signs");
+  await page.getByRole("dialog").getByRole("button", { name: "Send the signs" }).click();
+  await press(page, "Sit at Dahlia's desk");
+  await press(page, "Open P1");
+  await expect(page.getByRole("button", { name: "Look closer" })).toBeVisible();
+});
+
+test("on a phone each column still says whose child it is", async ({ page }) => {
+  await atDahlia(page);
+  await press(page, "Open P1");
+  for (const width of [600, 375, 320]) {
+    await page.setViewportSize({ width, height: 800 });
+    const heads = sides(page).getByRole("columnheader"), first = sides(page).getByRole("row").nth(1), left = async (one: ReturnType<Page["locator"]>) => Math.round((await one.boundingBox())!.x);
+    // How often a sign was seen stands under it, with its own words.
+    await expect(heads, `${width} px`).toHaveText(["The asking child", "How near", "Made-up child, six years old"]);
+    expect([await left(heads.nth(0)), await left(heads.nth(2))]).toEqual([await left(first.getByRole("rowheader")), await left(first.getByRole("cell").nth(1))]);
+  }
+});
+
 test("one thing at a time asks for the coordinator", async ({ page }) => {
   await atDahlia(page);
   for (const step of ["Open P1", "Look closer", "Open a contact", "Ask both homes about the first package", "Ask both homes about the next package", "Send the letter to both families", "Open the other family's page"]) {

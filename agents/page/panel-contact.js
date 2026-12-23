@@ -2,7 +2,7 @@
 import { html } from "./html.js";
 import { house, icon } from "./house.js";
 import { besideIt } from "./panel-pair.js";
-import { button, seat, wentWrong } from "./parts.js";
+import { askFirst, button, seat, wentWrong } from "./parts.js";
 import { TERMS } from "./terms.js";
 
 /** @typedef {import("./panel-desk.js").Desk} Desk */
@@ -39,7 +39,9 @@ const talking = (desk, { name }) => {
         const step = await desk.askHomes(), words = step.none_left ? `The two families have nothing in common under "${labelOf(step.none_left)}", so no letter can go out.` : step.settled ? "Both families accept these terms." : "Not everything suited both families. The next package is ready.";
         return besideIt(desk, !step.ok ? step : step.waiting_for?.length ? { ok: false, words: "One home did not answer. Ask again in a moment." } : { ok: true, words });
       }, { look: "main", busy: "Asking both homes…" })}
-    ${button(`end-${name}`, "End this contact without a letter", async () => besideIt(desk, await desk.close(stuck ? "no_common_terms" : "coordinator"), "This contact is closed."), { look: stuck ? "main" : "link" })}</div>`;
+    ${button(`end-${name}`, "End this contact without a letter", async () => besideIt(desk, await desk.close(stuck ? "no_common_terms" : "coordinator"), "This contact is closed."), stuck ? { look: "main" } : { look: "link", no: "Nothing changed.", first: () => askFirst({
+      title: "End this contact?", sentence: "No letter goes out, and this pair gets no second contact. Neither family learns that there was one.", confirm: "End the contact", decline: "Keep it open",
+    }) })}</div>`;
 };
 
 /** @param {Desk} desk @param {OpenPair} pair */
@@ -51,6 +53,8 @@ export const contactCard = (desk, pair) => {
   const { state, close_reason } = now, fold = state === "opening" || state === "closed" ? 1 : 0, small = () => house("home-a", { size: "xs", fold: 1, cls: "mail" });
   return around(html`<div class="doors">${[["home-a", "The asking family"], ["home-b", "The listed family"]].map(([home, words]) => html`<span>${house(home, { size: "s", fold })}<b>${words}</b></span>`)}${state === "sent" && !seen.includes(now.id) && html`<i class="leaving" aria-hidden="true">${small()}${small()}</i>`}</div>
     <p class="status">${STATUS[state]}${state === "closed" && ` ${CLOSED[close_reason ?? ""] ?? ""}`}</p>
+    ${state === "closed" && close_reason !== "taken_back" && html`<p>This pair gets no second contact. If the asking family takes its question back and asks again, a new pair comes to this desk.</p>
+      <div class="do"><a class="link" href="${new URL("#sent", /** @type {HTMLAnchorElement} */ (document.querySelector(".brand")).href)}">Go to the asking family's page</a></div>`}
     ${state === "talking" && contact && talking(desk, pair)}
     ${state === "sent" && html`<div class="do">${seat(desk.passTo, "home-b", "home-b", "Open the other family's page", { look: "main" })}</div>`}
     ${contact?.terms && html`<h4>What both families agreed on</h4><dl class="terms">${Object.entries(contact.terms).map(([term, value]) => html`<div><dt>${labelOf(term)}</dt><dd>${inWords(term, value)}</dd></div>`)}</dl>`}`);
