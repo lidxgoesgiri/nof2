@@ -157,6 +157,8 @@ test("the front page stays light", () => {
   const drawings = [...page.matchAll(/<svg\b.*?<\/svg>/gs)].reduce((sum, [one]) => sum + one.length, 0) / 1024;
   assert.ok(drawings <= 40, `${drawings.toFixed(1)} KB of drawings`);
   assert.ok(weight("page/early.js", ...loaded("page/landing.js")) <= 8, `${weight("page/early.js", ...loaded("page/landing.js")).toFixed(1)} KB of scripts before the first picture`);
+  const first = loaded("page/landing.js").add("page/early.js"), later = ["page", "actions"].flatMap(folder => readdirSync(path.join(out, "home-a", folder)).map(name => `${folder}/${name}`)).filter(name => name.endsWith(".js") && !first.has(name));
+  assert.ok(weight(...later) <= 40, `${weight(...later).toFixed(1)} KB of scripts for the rooms and the agents`);
   assert.ok(weight("page.css") <= 30, `${weight("page.css").toFixed(1)} KB of styles`);
 });
 

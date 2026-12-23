@@ -58,6 +58,8 @@ const manifestOf = ({ name, front_man, brand, description, sample_queries, partn
   actions: { version: 1, module: "./site-actions.js", bridge: "./bridge/action-bridge.html", agentTools },
 });
 
+/** The same program without the lines that only speak to whoever reads the source. They are a quarter of what a visitor would load. */
+const withoutNotes = text => text.replace(/^[ \t]*(?:\/\/.*|\/\*\*(?:(?!\*\/)[^])*\*\/[ \t]*)\r?\n/gm, "");
 /** Copies modules and whatever they load. They keep their paths, so the same files run here and in the tests. */
 const copyModules = async (dir, names, done = new Set()) => {
   for (const name of names) {
@@ -65,7 +67,7 @@ const copyModules = async (dir, names, done = new Set()) => {
     done.add(name);
     const text = await readFile(path.join(HERE, name), "utf8");
     await mkdir(path.dirname(path.join(dir, name)), { recursive: true });
-    await writeFile(path.join(dir, name), text);
+    await writeFile(path.join(dir, name), withoutNotes(text));
     await copyModules(dir, [...text.matchAll(/ from "(\.[^"]+)"/g)].map(([, to]) => path.posix.join(path.posix.dirname(name), to)), done);
   }
 };

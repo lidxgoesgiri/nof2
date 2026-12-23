@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync, rmSync } from "node:fs";
 import { mkdtemp } from "node:fs/promises";
+import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
@@ -26,6 +27,20 @@ test("every site publishes two folders, each with one network that has a name of
   const names = FOLDERS.map(([id, folder]) => { const { networks } = json(id, folder, "agent-manifest.json"); assert.equal(networks.length, 1); return networks[0].name; });
   assert.deepEqual([...new Set(names)].sort(), [...REGISTRY_IDS.map(id => `${DIRECTORY.sites[id].slug}_front`), "coordinator_desk", "family_door", "family_helper"].sort());
   for (const [id, folder] of FOLDERS) for (const file of ["index.html", "links.json", "agent-mcp.json", ".well-known/nsdeploy.json", "bridge/action-bridge.html", "runtime/index.js", "site-actions.js"]) assert.ok(existsSync(at(id, folder, file)), `${id}/${folder}/${file}`);
+});
+
+test("what is published is the same program as its source, without the notes to its readers", () => {
+  const ts = createRequire(new URL("../backend/package.json", import.meta.url))("typescript"), plain = ts.createPrinter({ removeComments: true });
+  const program = (text: string) => plain.printFile(ts.createSourceFile("one.js", text, ts.ScriptTarget.Latest, false, ts.ScriptKind.JS));
+  for (const [id, folder] of FOLDERS) {
+    const published = files(at(id, folder)).map(file => path.relative(at(id, folder), file).replaceAll("\\", "/")).filter(file => /^(page|actions)\/[\w-]+\.js$/.test(file));
+    assert.ok(published.length > 10, `${id}/${folder}`);
+    for (const file of published) {
+      const text = readFileSync(at(id, folder, file), "utf8");
+      assert.equal(program(text), program(readFileSync(new URL(file, import.meta.url), "utf8")), file);
+      assert.doesNotMatch(text, /^[ \t]*(\/\/|\/\*\*(?:(?!\*\/)[^])*\*\/[ \t]*$)/m, `${file} still holds a line that is only a note`);
+    }
+  }
 });
 
 test("an agent only reaches the sites its job needs", () => {
