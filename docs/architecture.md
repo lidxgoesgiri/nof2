@@ -90,8 +90,9 @@ On the front page the stylesheet does the moving, and a small script only measur
 | The visitor has no AI key | "A script on this site answers.", with a button for each question it knows | A script on the site plays the agents with their real tools ([`script.ts`](../backend/src/llm/script.ts)). Every step also has a button |
 | The model does not answer, or a limit is reached | A sentence that says so | Every step also has a button |
 | The site itself does not answer | After 15 seconds at most: "This site did not answer.", with what to do next | The page keeps what was ticked and typed, and the same button works again |
+| A script or a file of a page never comes | After 8 seconds: "This site did not answer.", and a button that loads the page again | The words are in the page from the start ([`frame.mjs`](../agents/frame.mjs)), and the one small script that runs first shows them ([`early.js`](../agents/page/early.js)) |
 
-Each row has tests: [`asks.test.ts`](../backend/tests/asks.test.ts), [`interruptions.test.ts`](../backend/tests/interruptions.test.ts), [`family.spec.ts`](../e2e/family.spec.ts), [`desk.spec.ts`](../e2e/desk.spec.ts) and [`assistant.spec.ts`](../e2e/assistant.spec.ts).
+Each row has tests: [`asks.test.ts`](../backend/tests/asks.test.ts), [`interruptions.test.ts`](../backend/tests/interruptions.test.ts), [`family.spec.ts`](../e2e/family.spec.ts), [`desk.spec.ts`](../e2e/desk.spec.ts), [`pages.spec.ts`](../e2e/pages.spec.ts) and [`assistant.spec.ts`](../e2e/assistant.spec.ts).
 
 ## One site online
 

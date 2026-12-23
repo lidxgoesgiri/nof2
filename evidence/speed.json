@@ -1,0 +1,52 @@
+{
+  "page": "http://localhost:4101/",
+  "browser": "Chrome 159.0.8154.113",
+  "measured_at": "2026-12-23T23:23:22.995Z",
+  "as": "a processor 4 times slower, 1.6 Mbps, 150 ms",
+  "found": {
+    "largest_text_ms": 1492,
+    "layout_shift": 0.004,
+    "slowest_press_ms": 176,
+    "late_frames_percent": 0,
+    "longest_task_ms": 0,
+    "first_script_kb": 3.6,
+    "later_scripts_kb": 35.3,
+    "contest_runtime_kb": 126,
+    "style_kb": 27.1,
+    "fonts_kb": 68.9,
+    "html_kb": 9.2,
+    "drawings_kb": 39.4
+  },
+  "limits": {
+    "largest_text_ms": 2000,
+    "layout_shift": 0.05,
+    "slowest_press_ms": 200,
+    "late_frames_percent": 5,
+    "longest_task_ms": 100,
+    "first_script_kb": 8,
+    "later_scripts_kb": 40,
+    "style_kb": 30,
+    "fonts_kb": 100,
+    "drawings_kb": 40
+  },
+  "main_scene": [
+    {
+      "window": "1440 x 900",
+      "pictures": 359,
+      "one_every_ms": 16.7,
+      "late": 0,
+      "late_frames_percent": 0,
+      "slowest_ms": 17,
+      "longest_task_ms": 0
+    },
+    {
+      "window": "375 x 812",
+      "pictures": 270,
+      "one_every_ms": 16.7,
+      "late": 0,
+      "late_frames_percent": 0,
+      "slowest_ms": 17,
+      "longest_task_ms": 0
+    }
+  ]
+}

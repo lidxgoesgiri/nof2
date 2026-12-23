@@ -55,7 +55,7 @@ A family's home is drawn as a paper house, and its roof is the flap of an envelo
 - **Six answers look the same on purpose.** Every registry that keeps a question says "received", so every envelope closes in the same way, in the order of the list. [Why that tells nothing](docs/privacy.md#why-received-tells-nothing).
 - **Motion explains a step, then it stops.** The front page shows the way from a story to a letter while somebody scrolls. "Pause motion" is on every page. Without motion, or without JavaScript, every scene stands there complete.
 - **A keyboard is enough.** [The whole demo runs with Tab and Enter alone](e2e/access.spec.ts), also in a window of 320 by 256 pixels, and axe finds nothing serious at any step. [Where nobody has tried it yet](docs/limits.md#only-chrome-has-shown-these-pages).
-- **Plain HTML, CSS and JavaScript.** There is no framework to load. [How the pages are made](docs/architecture.md#how-a-page-is-made).
+- **Plain HTML, CSS and JavaScript.** There is no framework to load: with a processor made four times slower and a slow connection, the front page shows its title [after 1.5 seconds](evidence/speed.json). [How the pages are made](docs/architecture.md#how-a-page-is-made).
 
 ## Try it
 
@@ -86,7 +86,7 @@ npm run dev      # http://localhost:4101 to http://localhost:4108
 | `npm run e2e` | Whole stories in Chrome, with buttons, with agents, and with the keyboard alone |
 | `npm run conformance` | The contest's own checker, fetched at the commit in [`agents/official.json`](agents/official.json) |
 | `npm run leak` | Whether an answer gives away that there is a match. [How it works](tools/leak-check/README.md), last run [on one computer](evidence/leak.json) and [online](evidence/leak-online.json) |
-| `npm run speed` | How fast and how smooth the front page is on a middling phone, as far as one computer can play that. The sites have to run |
+| `npm run speed` | How fast and how smooth the front page is on a middling phone, as far as one computer can play that. The sites have to run. [Last run](evidence/speed.json) |
 | `npm run measure` | How often the matching rule is right. [The numbers](evidence/matching.md) |
 
 ## Two tools to take along
