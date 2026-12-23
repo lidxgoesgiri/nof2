@@ -92,6 +92,10 @@ test("every page has a frame that works before any script runs", () => {
   }
 });
 
+test("the licences of the typefaces and the icons are published with every site", () => {
+  for (const id of SITE_IDS) for (const file of ["fonts/besley-OFL.txt", "fonts/atkinson-hyperlegible-next-OFL.txt", "icons-LICENSE.txt"]) assert.match(readFileSync(at(id, file), "utf8"), /copyright .*\d{4}/i, `${id}: ${file}`);
+});
+
 test("a home has one tab for each of its rooms, and its door has none", () => {
   const tabs = (id: SiteId, folder = "") => [.../<nav class="tabs" aria-label="This home">(.*?)<\/nav>/s.exec(readFileSync(at(id, folder, "index.html"), "utf8"))?.[1]?.matchAll(/<a href="#(\w+)"( aria-current="page")?>([^<]+)</g) ?? []].map(([, room, now, words]) => [room, words, Boolean(now)]);
   assert.deepEqual(tabs("home-a"), [["question", "New question", true], ["sent", "Sent", false], ["wishes", "Wishes", false], ["letters", "Letters", false]]);
