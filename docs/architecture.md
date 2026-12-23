@@ -70,17 +70,28 @@ Someone else's number gets the same "not found" as a number that does not exist.
 
 A visit is a private copy of the demo that lasts 72 hours. Going from one site to the next takes a link that works once, within five minutes, and only between the sites on the way of the demo ([`passes.ts`](../backend/src/platform/passes.ts)). The site you leave signs that link, so [these sites have to trust each other with your visit](limits.md#changing-seats-is-part-of-the-demo).
 
+## How a page is made
+
+Each page begins as plain HTML, written when its site is built ([`frame.mjs`](../agents/frame.mjs)). The front page says everything before any script runs. The other pages show their title and links, and say that the rest needs JavaScript. The numbers on the front page are read from the measurements while it is built, and the build stops when they no longer bear the sentence out ([`facts.mjs`](../agents/facts.mjs)).
+
+A room is drawn by functions that return HTML. Whatever comes from a server, a visitor or an agent goes through one tag that escapes it ([`html.js`](../agents/page/html.js)). Then only what differs is changed on the page ([`patch.js`](../agents/page/patch.js)), so a comment that somebody is typing, and the place where they are, survive the answer of a slow registry.
+
+Buttons and agents go through the same steps ([`home.js`](../agents/page/home.js), [`desk.js`](../agents/page/desk.js)). What an agent does stands on the page at once, and a button that is pressed twice counts once.
+
+On the front page the stylesheet does the moving, and a small script only measures and starts it ([`landing.js`](../agents/page/landing.js)). Its scenes follow the scrolling in browsers that can do that, and stand still and complete in the others.
+
 ## When something breaks
 
 | What happens | What the visitor sees | What the code does |
 |---|---|---|
-| A registry does not answer | "waiting" for that registry; the others go on | The same copy is sent again when the page looks, and once a night |
-| A letter stops halfway | "sending" at the desk; both homes show nothing, or the asking home shows its letter | The desk and the nightly round finish it. Until then nobody can send another one |
+| A registry does not answer | "On its way" on that envelope; the others go on | The same copy is sent again when the page looks, and once a night |
+| A letter stops halfway | "The letter is on its way to both homes." at the desk; both homes show nothing, or the asking home shows its letter | The desk and the nightly round finish it. Until then nobody can send another one |
 | The parent takes the question back at that moment | The question is gone | Both doors close and keep no letter |
-| The visitor has no AI key | "Without an AI key it only knows these questions", with a button for each | A script on the site plays the agents with their real tools ([`script.ts`](../backend/src/llm/script.ts)). Every step also has a button |
+| The visitor has no AI key | "A script on this site answers.", with a button for each question it knows | A script on the site plays the agents with their real tools ([`script.ts`](../backend/src/llm/script.ts)). Every step also has a button |
 | The model does not answer, or a limit is reached | A sentence that says so | Every step also has a button |
+| The site itself does not answer | After 15 seconds at most: "This site did not answer.", with what to do next | The page keeps what was ticked and typed, and the same button works again |
 
-Each row has tests: [`asks.test.ts`](../backend/tests/asks.test.ts), [`interruptions.test.ts`](../backend/tests/interruptions.test.ts) and [`buttons.spec.ts`](../e2e/buttons.spec.ts).
+Each row has tests: [`asks.test.ts`](../backend/tests/asks.test.ts), [`interruptions.test.ts`](../backend/tests/interruptions.test.ts), [`family.spec.ts`](../e2e/family.spec.ts), [`desk.spec.ts`](../e2e/desk.spec.ts) and [`assistant.spec.ts`](../e2e/assistant.spec.ts).
 
 ## One site online
 

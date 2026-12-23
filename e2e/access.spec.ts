@@ -54,6 +54,28 @@ for (const [width, height] of [[1440, 900], [320, 256]] as const) test(`the whol
   expect([...wrong]).toEqual([]);
 });
 
+// The last parts of the front page are laid out only when somebody comes near, and its scenes stand still while the page moves on.
+for (const [width, height] of [[1440, 900], [375, 812]] as const) for (const reducedMotion of ["no-preference", "reduce"] as const) test(`Tab reaches everything on the front page, in its order, at ${width} px with motion: ${reducedMotion}`, async ({ page }) => {
+  await page.emulateMedia({ reducedMotion });
+  await page.setViewportSize({ width, height });
+  await visit(page, "/");
+  if (reducedMotion === "no-preference") await page.getByRole("button", { name: "Play it once more" }).waitFor();
+  const all = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("main.landing :is(a[href], button:enabled, summary, [tabindex='0'])")]
+    .filter(one => one.checkVisibility({ visibilityProperty: true })).map(one => one.textContent!.trim().replace(/\s+/g, " ")));
+  const reached: string[] = [], wrong: string[] = [];
+  for (let n = 0; n < 60 && reached.length < all.length; n++) {
+    await page.keyboard.press("Tab");
+    const name = await page.evaluate(() => document.activeElement!.closest("main.landing") && document.activeElement!.textContent!.trim().replace(/\s+/g, " "));
+    if (name === null) continue;
+    reached.push(name);
+    const what = await lost(page);
+    if (what) wrong.push(what);
+  }
+  expect(all).toContain("Look closer");
+  expect(reached).toEqual(all);
+  expect(wrong).toEqual([]);
+});
+
 test("what an agent has done can be read with the keyboard alone, and the way back is kept", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await visit(page, "/#question");

@@ -29,8 +29,9 @@ A package of terms and the answer to it travel as `sly_data` too. The models at 
 |---|---|
 | `networks/` | The four networks: instructions, tools and who may call whom |
 | `actions/` | What the agents can do on a page, with tests |
-| `page/` | The page's state, its buttons and its start. Agents and buttons work through the same state |
+| `page/` | The page's state, its rooms and buttons, the drawings, and the frame around the assistant. Agents and buttons work through the same state |
 | `build.mjs` | Writes the public folders of one site and lets the contest's own script check them |
+| `frame.mjs`, `landing.mjs`, `facts.mjs` | The HTML of every page, that of the front page, and the numbers in it with the files that prove them |
 | `runtime/`, `builder/` | Copies of `runtime`, `scripts` and `templates` from `skills/agentify-website` in the contest repository, at commit `a54a1e499ad0f8166752795cb13210b87b4eb0e9`. Apache-2.0. They are not changed: [`official.test.ts`](official.test.ts) compares their fingerprints |
 
 `node agents/build.mjs` with `SITE_ID=home-a` writes `frontend/dist`. `npm run dev` does this for all eight sites.
