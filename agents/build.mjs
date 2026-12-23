@@ -101,7 +101,7 @@ export const registerActions = actions => register(actions, ${shares.list}(BROWS
 export const build = async (id, environment, out, pays) => {
   await rm(out, { recursive: true, force: true });
   const networks = networksOf(id, environment, pays), warnings = await Promise.all(networks.map(network => writeFolder(path.join(out, network.folder), network)));
-  await cp(path.join(HERE, "../frontend/fonts"), path.join(out, "fonts"), { recursive: true });
+  await Promise.all(["fonts", "icons-LICENSE.txt"].map(name => cp(path.join(HERE, "../frontend", name), path.join(out, name), { recursive: true })));
   if (directory.sites[id].kind === "home") {
     await writeFile(path.join(out, "samples.json"), JSON.stringify(samplesFor(id)));
     await cp(path.join(HERE, "page/vocabulary.json"), path.join(out, "vocabulary.json"));

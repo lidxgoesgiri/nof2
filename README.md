@@ -117,5 +117,6 @@ We found none that combines these three: a family asks registries directly, each
 - This service uses the Human Phenotype Ontology (release 2026-12-09). Find out more at http://www.human-phenotype-ontology.org
 - Case reports come from [phenopacket-store](https://github.com/monarch-initiative/phenopacket-store) 0.1.28, under BSD-3-Clause.
 - The typefaces are [Besley](https://github.com/indestructible-type/Besley) and [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), under the SIL Open Font License. Their licences lie beside them in [`frontend/fonts`](frontend/fonts).
+- The icons are from [Lucide](https://lucide.dev), under the ISC License, and some of them come from Feather, under the MIT License. Both are in [`frontend/icons-LICENSE.txt`](frontend/icons-LICENSE.txt).
 
 Licensed under [Apache-2.0](LICENSE).

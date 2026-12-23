@@ -57,7 +57,7 @@ export const wideFlap = (place, cls = "") => {
   return html`<span class="wide ${cls}" aria-hidden="true">${raw(`${side("in", `<path d="${edge}" fill="#fff"/>`)}<i style="${tileOf(place)}"></i>${side("in edge", `<path d="${edge}"/>`)}${side("outside", `<path d="M1 0 480 95Q500 99 520 95L999 0Z"/>`)}`)}</span>`;
 };
 
-/** Lucide icons (ISC licence), always beside a word. @type {Record<string, string>} */
+/** Lucide icons, always beside a word. Their licence is frontend/icons-LICENSE.txt, and is published with every site. @type {Record<string, string>} */
 const ICONS = {
   alert: `<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>`,
   check: `<path d="M20 6 9 17l-5-5"/>`, clock: `<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>`,
