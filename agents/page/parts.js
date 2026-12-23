@@ -111,8 +111,9 @@ export const stuck = answer => { const [title, ...words] = why(answer, "load the
  */
 export const askFirst = ({ title, sentence, details = {}, confirm, decline, exact }) => new Promise(resolve => {
   // One that is still fading away has had its answer.
-  document.querySelectorAll("dialog:not([open])").forEach(one => one.remove());
+  document.querySelectorAll(".ask:not([open])").forEach(one => one.remove());
   const dialog = document.createElement("dialog"), list = Object.entries(details);
+  dialog.className = "ask";
   dialog.setAttribute("aria-label", title);
   patch(dialog, html`${wideFlap(place())}<div class="page"><div class="roll"><h2 tabindex="-1" autofocus>${title}</h2><p>${sentence}</p>
     ${list.length > 0 && html`<dl>${list.map(([label, value]) => html`<div><dt>${label}</dt><dd>${value}</dd></div>`)}</dl>`}

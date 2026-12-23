@@ -301,7 +301,7 @@ test("a comment and a press stay with the pair they were made for", async ({ pag
 
 test("whoever reviews blindly decides alone, and nothing on the page pushes or leads away", async ({ page }) => {
   await review(page);
-  await expect(page.getByRole("heading", { name: "Ask the assistant" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Assistant" })).toHaveCount(0);
   await expect(page.getByPlaceholder("Type a request…")).toHaveCount(0);
   await expect(page.getByText("wrong pairs for each right one")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Open a new demo world" })).toHaveCount(0);
@@ -317,5 +317,5 @@ test("the pages of a registry and of a door explain themselves", async ({ page }
   await expect(page.getByText("We share questions with partner companies that develop medicines.")).toBeVisible();
   await page.goto("http://localhost:4102/door");
   await expect(page).toHaveURL("http://localhost:4102/door/");
-  await expect(page.getByText("The assistant is ready.")).toBeVisible();
+  await expect(page.getByText("A script on this site answers.", { exact: true })).toBeVisible();
 });

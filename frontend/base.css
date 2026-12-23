@@ -104,32 +104,32 @@ main:focus-visible { outline: none; }
 .wide .outside path { fill: var(--paper); }
 
 /* A dialog asks before something that cannot be undone. */
-dialog { width: min(640px, 100vw - 32px); max-width: none; max-height: 85svh; margin: auto; padding: 0; border: 0; background: none; color: var(--pine); overflow: visible; pointer-events: none; }
-dialog[open] { display: flex; flex-direction: column; pointer-events: auto; }
-dialog::backdrop { background: rgb(18 53 43 / .5); }
-dialog .page { display: flex; flex-direction: column; min-height: 0; border: 2px solid var(--pine); border-radius: 3px; background: var(--paper); }
-dialog .roll { padding: 26px 32px 20px; overflow-y: auto; overscroll-behavior: contain; }
-dialog .roll > * + * { margin-top: 12px; }
-dialog h2:focus-visible { outline: none; }
-dialog dl { display: grid; gap: 8px; }
-dialog dt { color: var(--pine-soft); font-size: 15px; line-height: 21px; }
-dialog dd { font-weight: 650; }
-dialog pre { max-width: 100%; margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 21px; }
-dialog .feet { display: flex; align-items: center; gap: 24px; padding: 16px 32px; border-top: 1px solid var(--line); }
-dialog .feet .link { min-height: 48px; }
+.ask { width: min(640px, 100vw - 32px); max-width: none; max-height: 85svh; margin: auto; padding: 0; border: 0; background: none; color: var(--pine); overflow: visible; pointer-events: none; }
+.ask[open] { display: flex; flex-direction: column; pointer-events: auto; }
+.ask::backdrop { background: rgb(18 53 43 / .5); }
+.ask .page { display: flex; flex-direction: column; min-height: 0; border: 2px solid var(--pine); border-radius: 3px; background: var(--paper); }
+.ask .roll { padding: 26px 32px 20px; overflow-y: auto; overscroll-behavior: contain; }
+.ask .roll > * + * { margin-top: 12px; }
+.ask h2:focus-visible { outline: none; }
+.ask dl { display: grid; gap: 8px; }
+.ask dt { color: var(--pine-soft); font-size: 15px; line-height: 21px; }
+.ask dd { font-weight: 650; }
+.ask pre { max-width: 100%; margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 21px; }
+.ask .feet { display: flex; align-items: center; gap: 24px; padding: 16px 32px; border-top: 1px solid var(--line); }
+.ask .feet .link { min-height: 48px; }
 @media (width < 900px) {
-  dialog { --flap: 40px; width: min(640px, 100vw - 16px); max-height: calc(100svh - 24px); margin: auto auto 0; }
-  dialog .page { border-bottom: 0; border-radius: 3px 3px 0 0; }
-  dialog .roll { padding: 18px 18px 14px; }
-  dialog .feet { flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 18px; }
-  dialog .feet .link { justify-content: center; }
+  .ask { --flap: 40px; width: min(640px, 100vw - 16px); max-height: calc(100svh - 24px); margin: auto auto 0; }
+  .ask .page { border-bottom: 0; border-radius: 3px 3px 0 0; }
+  .ask .roll { padding: 18px 18px 14px; }
+  .ask .feet { flex-direction: column; align-items: stretch; gap: 4px; padding: 12px 18px; }
+  .ask .feet .link { justify-content: center; }
 }
 @media (height < 480px) {
-  dialog { --flap: 28px; max-height: calc(100svh - 12px); }
-  dialog .page { overflow-y: auto; overscroll-behavior: contain; }
-  dialog .roll { flex: none; overflow: visible; }
+  .ask { --flap: 28px; max-height: calc(100svh - 12px); }
+  .ask .page { overflow-y: auto; overscroll-behavior: contain; }
+  .ask .roll { flex: none; overflow: visible; }
 }
-@media (height < 480px) and (width >= 480px) { dialog .feet { flex-flow: row wrap; gap: 4px 24px; } }
+@media (height < 480px) and (width >= 480px) { .ask .feet { flex-flow: row wrap; gap: 4px 24px; } }
 
 /* A message hangs like a slip of paper from the line under the banner. It has no height of its own, so nothing on the page moves. */
 .news-line { position: sticky; top: var(--head); z-index: 12; height: 0; }
@@ -158,14 +158,14 @@ dialog .feet .link { min-height: 48px; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion="off"]) dialog { opacity: 0; transform: translateY(16px); transition: transform var(--t-quick) var(--e-out), opacity var(--t-quick) linear, display var(--t-quick) allow-discrete, overlay var(--t-quick) allow-discrete; }
-  :root:not([data-motion="off"]) dialog[open] { opacity: 1; transform: none; transition: transform var(--t-move) var(--e-out); }
-  :root:not([data-motion="off"]) dialog::backdrop { transition: opacity var(--t-quick) linear; }
+  :root:not([data-motion="off"]) .ask { opacity: 0; transform: translateY(16px); transition: transform var(--t-quick) var(--e-out), opacity var(--t-quick) linear, display var(--t-quick) allow-discrete, overlay var(--t-quick) allow-discrete; }
+  :root:not([data-motion="off"]) .ask[open] { opacity: 1; transform: none; transition: transform var(--t-move) var(--e-out); }
+  :root:not([data-motion="off"]) .ask::backdrop { transition: opacity var(--t-quick) linear; }
   @starting-style {
-    :root:not([data-motion="off"]) dialog[open] { transform: translateY(16px); }
-    :root:not([data-motion="off"]) dialog[open] .wide > * { transform: rotateX(-180deg); }
-    :root:not([data-motion="off"]) dialog[open] .wide .outside { transform: rotateX(0deg); }
-    :root:not([data-motion="off"]) dialog[open]::backdrop { opacity: 0; }
+    :root:not([data-motion="off"]) .ask[open] { transform: translateY(16px); }
+    :root:not([data-motion="off"]) .ask[open] .wide > * { transform: rotateX(-180deg); }
+    :root:not([data-motion="off"]) .ask[open] .wide .outside { transform: rotateX(0deg); }
+    :root:not([data-motion="off"]) .ask[open]::backdrop { opacity: 0; }
   }
 }
 /* Everything that moves by itself stands still for whoever asked for that, here or in their system. */

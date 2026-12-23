@@ -52,7 +52,7 @@ const manifestOf = ({ name, front_man, brand, description, sample_queries, partn
   brand, networks: [{ name, front_man, hocon: `./${name}.network.json`, description, tags: ["agentified-website"], sample_queries }],
   llm_router: router, allowed_peers: [...new Set(partners.map(({ url }) => new URL(url).origin))], peer_policy: { mode: "closed", deny_origins: [], note: "Only the partner sites in allowed_peers." },
   agent_mcp: { protocol: "nsdeploy-agent-mcp/v1", network: name, front_man, available: false, reason: "This is a static bundle; a public MCP facade requires an application host." },
-  theme: { primary: "#1f3c68" },
+  theme: { primary: "#12352B" },
   linking: { protocol: "nsdeploy-link/v1", exports: [{ network: name, front_man, aliases: [name, front_man], url: name }], imports: [], link_updates: { mode: "browser-local" } },
   deployment: { mode: "static", self_contained_runtime: true, browser_mock: false, direct_byok: true, direct_mcp_requires_cors: true, public_mcp_facade: false },
   actions: { version: 1, module: "./site-actions.js", bridge: "./bridge/action-bridge.html", agentTools },
@@ -76,7 +76,7 @@ export const writeFolder = async (dir, network) => {
   await mkdir(path.join(dir, "bridge"), { recursive: true });
   await Promise.all([
     cp(path.join(HERE, "runtime"), path.join(dir, "runtime"), { recursive: true }), copyModules(dir, [`page/start-${page.start}.js`, `actions/${actions}.js`]),
-    write("index.html", frame(network)), write("page.css", (await Promise.all(["builder/templates/assistant.css", "../frontend/base.css", "../frontend/work.css"].map(file => readFile(path.join(HERE, file), "utf8")))).join("\n")),
+    write("index.html", frame(network)), write("page.css", (await Promise.all(["base", "work", "assistant"].map(name => readFile(path.join(HERE, `../frontend/${name}.css`), "utf8")))).join("\n")),
     write("links.json", { version: 1, networks: { [name]: {} } }), write(`${name}.hocon`, hoconOf(network)), write("agent-manifest.json", manifestOf(network)),
     write("site-actions.js", `export { registerActions } from "./actions/${actions}.js";\n`),
     shares && write("bridge/bridge-actions.js", `// What this site shares with agents on other sites. Each runs in a hidden frame on this site's own address.

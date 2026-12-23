@@ -1,0 +1,159 @@
+import { expect, test, type Page } from "@playwright/test";
+
+// Where the conversation stands on a page: a column beside it, or a bar at the bottom with a sheet behind it. What the assistant can do is in agents.spec.ts.
+const message = (page: Page) => page.getByPlaceholder("Type a request…"), send = (page: Page) => page.getByRole("button", { name: "Send", exact: true });
+const show = (page: Page) => page.getByRole("button", { name: "Show the conversation" }), hide = (page: Page) => page.getByRole("button", { name: "Hide the conversation" });
+const talk = (page: Page) => page.getByRole("log", { name: "Conversation" });
+const visit = async (page: Page, width: number, height: number, url = "/") => { await page.setViewportSize({ width, height }); await page.goto(url); await expect(message(page)).toBeVisible(); };
+/** Asks without touching the message box, the way a button of the page does. */
+const askFromPage = (page: Page, words: string) => page.evaluate(text => { document.querySelector<HTMLInputElement>("#ns-input")!.value = text; document.querySelector<HTMLButtonElement>("#ns-send")!.click(); }, words);
+const COMPANIES = "I don't want companies to read this. Which registries fit?";
+const card = (page: Page, name: string) => page.getByRole("group", { name: `Contact ${name} registry on your behalf?` });
+/** What somebody sees in the one colour that asks for a person. */
+const marigold = (page: Page) => page.evaluate(() => [...document.querySelectorAll("button, a")].filter(one => getComputedStyle(one).backgroundColor === "rgb(249, 178, 51)" && one.checkVisibility({ visibilityProperty: true })).map(one => one.textContent));
+
+for (const [width, height] of [[1440, 900], [1366, 641], [1024, 768], [812, 375], [375, 812], [375, 548]] as const) test(`the message box is in reach and hides nothing at ${width} × ${height}`, async ({ page }) => {
+  await visit(page, width, height);
+  for (const one of [message(page), send(page)]) {
+    await expect(one).toBeInViewport({ ratio: 1 });
+    expect(await one.evaluate(el => { const { x, y, width, height } = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(x + width / 2, y + height / 2)); })).toBe(true);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  // The last line of the page can be read above the bar.
+  await page.evaluate(() => scrollTo(0, document.body.scrollHeight));
+  const last = page.getByRole("link", { name: "http://www.human-phenotype-ontology.org" });
+  expect(await last.evaluate(el => { const { x, y, height } = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(x + 4, y + height / 2)); })).toBe(true);
+});
+
+test("on a wide screen the whole conversation stands beside the page, and it has room", async ({ page }) => {
+  for (const [height, least] of [[900, 230], [768, 160], [641, 150]] as const) {
+    await visit(page, 1440, height);
+    await expect(show(page)).toBeHidden();
+    await expect(page.getByText("A script on this site answers.", { exact: true })).toBeVisible();
+    await expect(page.getByText("Please don't type in anything about a real child.", { exact: true })).toBeVisible();
+    await expect(talk(page)).toContainText("What would you like to do first?");
+    expect((await talk(page).boundingBox())!.height, `${height}`).toBeGreaterThanOrEqual(least);
+    expect(await page.locator("#agent-app").evaluate(el => el.scrollHeight - el.clientHeight), `${height}`).toBeLessThanOrEqual(0);
+  }
+});
+
+test("reaching the message box opens nothing, a first letter does, and Escape gives the page back", async ({ page }) => {
+  await visit(page, 1024, 768);
+  await message(page).focus();
+  await expect(show(page)).toHaveAttribute("aria-expanded", "false");
+  await expect(talk(page)).toBeHidden();
+  await page.keyboard.type("W");
+  await expect(hide(page)).toHaveAttribute("aria-expanded", "true");
+  await expect(talk(page)).toBeVisible();
+  await talk(page).focus();
+  await page.keyboard.press("Escape");
+  await expect(talk(page)).toBeHidden();
+  await expect(show(page)).toBeFocused();
+  await expect(message(page)).toHaveValue("W");
+});
+
+test("the page behind the sheet is out of reach only where the sheet covers it", async ({ page }) => {
+  const behind = () => page.locator("main").evaluate(el => (el as HTMLElement).inert);
+  await visit(page, 1024, 768);
+  await show(page).click();
+  await expect(talk(page)).toBeVisible();
+  expect(await behind()).toBe(false);
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect.poll(behind).toBe(true);
+  // A press beside the sheet closes it.
+  await page.mouse.click(180, 60);
+  await expect(show(page)).toBeFocused();
+  expect(await behind()).toBe(false);
+});
+
+for (const [width, height] of [[1024, 768], [375, 812], [812, 375]] as const) test(`a question about another site opens the sheet, begins with what it asks, and is the only thing in marigold at ${width} px`, async ({ page }) => {
+  await visit(page, width, height);
+  await askFromPage(page, COMPANIES);
+  await expect(hide(page)).toBeVisible();
+  const first = card(page, "Aster");
+  await expect(first.locator(".ns-consent-title")).toBeInViewport({ ratio: 1 });
+  await expect(first.locator(".ns-consent-title")).toBeFocused();
+  await expect.poll(() => marigold(page)).toEqual(["Allow"]);
+  await first.getByRole("button", { name: "Decline" }).click();
+  const second = card(page, "Birch");
+  await expect(second.locator(".ns-consent-title")).toBeFocused();
+  await expect(second.locator(".ns-consent-title")).toBeInViewport({ ratio: 1 });
+  await expect.poll(() => marigold(page)).toEqual(["Allow"]);
+  // Put aside, it is still waiting, and the page says so.
+  await page.keyboard.press("Escape");
+  await expect(page.getByText("The assistant waits for your answer.").filter({ visible: true })).toBeInViewport({ ratio: 1 });
+});
+
+test("in the column, all three answers to a question about another site are in sight", async ({ page }) => {
+  for (const [width, height] of [[1366, 641], [1440, 768], [1440, 900]] as const) {
+    await visit(page, width, height);
+    await askFromPage(page, COMPANIES);
+    const first = card(page, "Aster");
+    await expect(first).toBeVisible();
+    const room = (await talk(page).boundingBox())!;
+    for (const name of ["Allow", "Always allow", "Decline"]) { const one = (await first.getByRole("button", { name, exact: true }).boundingBox())!; expect(one.y + one.height, `${name}, ${height}`).toBeLessThanOrEqual(room.y + room.height); }
+  }
+});
+
+test("an answer that comes while the conversation is closed is announced", async ({ page }) => {
+  await visit(page, 1024, 768);
+  await askFromPage(page, "What happened to my question?");
+  await expect(page.locator("#news")).toHaveText("The assistant has answered. Open the conversation to read it.");
+  await show(page).click();
+  await expect(talk(page)).toContainText("You have not asked anything yet.");
+});
+
+test("the questions to start with fold away once there is a conversation, and come back with a new chat", async ({ page }) => {
+  await visit(page, 1440, 900);
+  const start = page.getByRole("group", { name: "Questions to start with" });
+  await expect(page.getByText("The script knows these 5 questions")).toBeVisible();
+  await expect(page.getByRole("button", { name: "New chat" })).toBeHidden();
+  await start.getByRole("button", { name: "What happened to my question?" }).click();
+  await expect(talk(page)).toContainText("You have not asked anything yet.");
+  await expect(start).toBeHidden();
+  await page.getByRole("button", { name: "New chat" }).click();
+  await expect(start).toBeVisible();
+  await page.goto("http://localhost:4102/");
+  await expect(page.getByText("The script knows this question")).toBeVisible();
+});
+
+test("the settings say where messages go, and open above the bar", async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [1024, 768]] as const) {
+    await visit(page, width, height);
+    await expect(page.getByText("With your own key,")).toBeHidden();
+    await page.getByText("AI model settings").click();
+    await expect(page.getByText("Without an AI key of your own, a script on this site answers. With your own key, your messages and what the assistant reads on this page go straight to the provider you choose below, and that provider may charge you.")).toBeInViewport({ ratio: 1 });
+    await expect(page.getByPlaceholder("Paste your API key")).toBeVisible();
+    // Nothing lies over the last line of them.
+    expect(await page.locator(".ns-settings-body").evaluate(el => { el.scrollTop = el.scrollHeight; const { x, bottom, width } = el.getBoundingClientRect(); return el.contains(document.elementFromPoint(x + width / 2, bottom - 12)); }), `${width}`).toBe(true);
+  }
+});
+
+test("with the developer's view open, the conversation, the message box and the settings stay in reach", async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [1366, 641], [1024, 768], [375, 812]] as const) {
+    await visit(page, width, height);
+    if (width < 1200) await show(page).click();
+    await page.getByRole("button", { name: "Developer" }).click();
+    await expect(page.getByText("Agent graph & origins")).toBeInViewport();
+    for (const one of [message(page), page.getByText("AI model settings"), page.getByRole("button", { name: "Developer" })]) await expect(one).toBeInViewport({ ratio: 1 });
+    expect((await talk(page).boundingBox())!.height, `${width}`).toBeGreaterThanOrEqual(70);
+    expect((await page.locator(".ns-dev").boundingBox())!.height, `${width}`).toBeGreaterThanOrEqual(70);
+    await page.getByRole("button", { name: "Developer" }).click();
+  }
+});
+
+test("a phone's keyboard leaves room for the words", async ({ browser }) => {
+  const page = await (await browser.newContext({ viewport: { width: 375, height: 812 }, isMobile: true, hasTouch: true, baseURL: "http://localhost:4101" })).newPage();
+  await page.goto("/");
+  await message(page).tap();
+  await expect(talk(page)).toBeVisible();
+  // This is what the browser does when its keyboard comes up.
+  await page.setViewportSize({ width: 375, height: 476 });
+  await expect(page.getByText("Agents working for you")).toBeHidden();
+  await expect(page.getByRole("group", { name: "Questions to start with" })).toBeHidden();
+  await expect(message(page)).toBeInViewport({ ratio: 1 });
+  expect((await talk(page).boundingBox())!.height).toBeGreaterThanOrEqual(200);
+  await message(page).blur();
+  await page.setViewportSize({ width: 375, height: 812 });
+  await expect(page.getByText("Agents working for you")).toBeVisible();
+});
