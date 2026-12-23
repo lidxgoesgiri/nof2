@@ -42,21 +42,24 @@ export const frame = ({ site, first_home, page: { start, heading, line }, router
       <main id="content" tabindex="-1">
         <section class="place ${kind}"><div class="mid">${house(place, { size: "s", fold: start === "door" ? 1 : 0 })}<div><h1>${heading}</h1><p>${line}</p></div></div></section>
         <div class="news-line with-page"><div class="mid"><p class="news">${icon("alert")}<span id="news" role="status"></span><button type="button" id="news-close" aria-label="Close this message">${icon("x")}</button></p></div></div>
-        <noscript>${start !== "door" && html`<style>#panel { display: none; }</style>`}<style>#assistant { display: none; }</style><div class="room-of ${kind}"><div class="mid"><p>This page needs JavaScript.</p></div></div></noscript>
+        <noscript>${start !== "door" && html`<style>#panel { display: none; }</style>`}<style>#assistant { display: none; } :root { --talk: 0px !important; --foot: 0px !important; }</style><div class="room-of ${kind}"><div class="mid"><p>This page needs JavaScript.</p></div></div></noscript>
         <div id="panel"><section class="room-of ${kind} last"><div class="mid">${FIRST[start]}</div></section></div>
         <footer class="end"><div class="mid"><div class="do" id="end"></div><p>This service uses the Human Phenotype Ontology (release ${reference.version.slice(3, 13)}). Find out more at <a href="http://www.human-phenotype-ontology.org">http://www.human-phenotype-ontology.org</a>.</p></div></footer>
       </main>
-      <aside id="assistant" class="assistant" aria-labelledby="assistant-heading">
-        <div class="mid">
-        <h2 id="assistant-heading">Ask the assistant</h2>
-        <p class="assistant-note">Without an AI key of your own, ${mock ? "a script on this site answers" : "your messages go to a language model that this site pays for"}. With your own key, your messages and what the assistant reads on this page go straight to the provider you choose below. You confirm anything that cannot be undone before it happens.</p>
-        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, it could not load. Everything on this page also works without it.</p>
+      <aside id="assistant" class="talk column" data-open="false" data-state="loading" aria-labelledby="assistant-heading">
         <div id="agent-app">
+          <i class="back" aria-hidden="true"></i><i class="base" aria-hidden="true"></i>
+          <h2 class="t-name" id="assistant-heading">Assistant</h2>
+          <p class="t-who" role="status"><span class="t-now">Connecting the assistant…</span> <span class="t-rest">If this message stays, it could not load. Everything on this page also works without it.</span><span class="t-wait">The assistant waits for your answer.</span></p>
+          <button type="button" class="btn t-show" aria-expanded="false" aria-controls="ns-msgs" aria-label="Show the conversation">Show</button>
           <div data-ns-slot="header"></div>
-          <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+          <p class="t-warn">Please don't type in anything about a real child.</p>
+          <details class="t-knows" open hidden></details>
+          <div data-ns-slot="agents"></div>
+          <div data-ns-slot="chat"></div>
           <div data-ns-slot="settings"></div>
         </div>
-        </div>
+        <p class="assistant-note" hidden>Without an AI key of your own, ${mock ? "a script on this site answers" : "your messages go to a language model that this site pays for"}. With your own key, your messages and what the assistant reads on this page go straight to the provider you choose below, and that provider may charge you. You confirm anything that cannot be undone before it happens.</p>
       </aside>
     </div>
   </body>

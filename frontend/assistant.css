@@ -1,0 +1,276 @@
+/* The assistant: a column beside the page where there is room, else a bar at the bottom with a sheet that rises from behind it.
+   Most parts belong to the contest's runtime. It adds its own styles after this file, so every rule for them names #agent-app. */
+:root:has(.talk) { --foot: var(--bar); }
+.grid { padding-bottom: var(--foot); }
+
+.talk {
+  --sheet: clamp(480px, 70svh, 640px); --least: 150px; --drop: calc(var(--sheet) - var(--bar));
+  position: fixed; inset: auto 0 var(--keys, 0px); z-index: 30; height: var(--sheet); pointer-events: none;
+  color: var(--pine); font: 400 15px/21px var(--ui);
+}
+.talk[data-open="true"] { --drop: 0px; }
+#agent-app {
+  --ns-font: var(--ui); --ns-fg: var(--pine); --ns-muted: var(--pine-soft); --ns-border: var(--line); --ns-accent: var(--pine); --ns-radius: 8px;
+  position: relative; display: grid; column-gap: 16px; height: 100%; padding-inline: max(var(--edge), (100vw - 1280px) / 2); color: inherit; font: inherit;
+  grid-template: 60px auto auto minmax(0, 1fr) var(--bar) / 304px 76px minmax(280px, 1fr) 84px 240px;
+  /* When the parts are higher than the sheet, the bar is the one that stays in the window. */
+  align-content: end;
+
+  /* The runtime's wrappers step aside, so that their parts can be placed one by one. Their order in the document stays. */
+  :is([data-ns-slot="header"], .ns-header, [data-ns-slot="chat"], .ns-chat, .ns-inputbar) { display: contents; }
+  > *, :is(.ns-msgs, .ns-input, .ns-send, #ns-newchat, .ns-llmbadge, .ns-devtoggle) { pointer-events: auto; }
+  :is(.back, .base) { position: absolute; inset-inline: 0; border-top: 2px solid var(--pine); background: var(--paper); }
+  .back { inset-block: 0 var(--bar); }
+  .base { bottom: 0; z-index: 1; height: var(--bar); }
+  /* It repeats the name of the page. */
+  :is(.ns-title, .ns-breadcrumb) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+
+/* What belongs to the sheet waits behind the bar. What belongs to the bar stays on it. */
+.talk :is(.back, .t-warn, .t-knows, .ns-msgs, .ns-llmbadge, .ns-devtoggle, [data-ns-slot="agents"]), .talk[data-open="true"] :is(.t-name, .t-who) { transform: translateY(var(--drop)); transition: transform var(--t-move) var(--e-out), visibility 0s; }
+.talk[data-open="false"] :is(.back, .t-warn, .t-knows, .ns-msgs, .ns-llmbadge, .ns-devtoggle, [data-ns-slot="agents"]), .talk[data-open="false"] #ns-newchat { visibility: hidden; transition: transform var(--t-move) var(--e-out), visibility 0s var(--t-move); }
+.talk #agent-app :is(.t-show, .ns-input, .ns-send, [data-ns-slot="settings"]), .talk #ns-newchat, .talk[data-open="false"] :is(.t-name, .t-who) { grid-row: 5; align-self: center; position: relative; z-index: 2; }
+
+/* The bar */
+.talk .t-name { grid-column: 1; margin: 0; font: 650 16px/22px var(--ui); letter-spacing: 0; }
+.talk .t-who { grid-column: 1; font-size: 16px; line-height: 22px; }
+.talk .t-wait { display: none; }
+.talk[data-open="false"] {
+  .t-name { width: max-content; }
+  .t-name::after { content: "."; }
+  .t-who { padding-left: 84px; }
+  .t-rest { display: none; }
+  &:has(.ns-consent-actions) { .t-now { display: none; } .t-wait { display: inline; } }
+}
+.talk .t-show { grid-column: 2; min-height: 44px; padding: 0; border: 1px solid var(--line); }
+#agent-app {
+  .ns-input { grid-column: 3; width: 100%; height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--pine); font: 400 16px/22px var(--ui); }
+  .ns-input::placeholder { color: var(--pine-soft); opacity: 1; }
+  .ns-send { grid-column: 4; height: 44px; padding: 0; border: 2px solid var(--pine); border-radius: 8px; background: var(--pine); color: var(--paper); font: 650 16px/22px var(--ui); cursor: pointer; }
+  /* The runtime writes this button's colours into the element itself. */
+  #ns-newchat { grid-column: 1; justify-self: start; height: 44px; padding: 0 16px; border: 1px solid var(--line) !important; border-radius: 8px; color: var(--pine) !important; font: 650 16px/22px var(--ui); cursor: pointer; }
+}
+
+/* The settings open upwards. */
+#agent-app {
+  [data-ns-slot="settings"] { grid-column: 5; justify-self: end; min-height: auto; }
+  .ns-settings { border: 0; font: inherit; }
+  .ns-settings > summary { display: flex; align-items: center; width: max-content; min-height: 44px; padding: 0; color: var(--pine); font: 650 16px/22px var(--ui); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  .ns-settings-body { position: absolute; right: 0; bottom: calc(100% + 14px); display: grid; gap: 14px; width: 420px; max-height: calc(var(--sheet) - var(--bar) - 28px); padding: 20px; overflow: auto; border: 2px solid var(--pine); border-radius: 3px; background: var(--paper); }
+  .ns-settings-body :is(label, .ns-or, .ns-hint, .ns-in-use, .ns-key-help, .ns-settings-advanced summary, small) { gap: 6px; color: var(--pine); font: 400 15px/21px var(--ui); }
+  .ns-settings-body .ns-hint.warn { color: var(--brick); font-weight: 650; }
+  .ns-settings-body .ns-hint:empty { display: none; }
+  .ns-settings-body :is(input, select) { width: 100%; height: 44px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--pine); font: 400 16px/22px var(--ui); }
+  .ns-settings-body button { min-height: 44px; padding: 0 16px; border: 2px solid var(--pine); border-radius: 8px; background: var(--paper); color: var(--pine); font: 650 16px/22px var(--ui); }
+  :is(.ns-settings-advanced, .ns-action-status) { border-top: 1px solid var(--line); }
+  /* The runtime writes these into the element itself. */
+  .ns-action-status { max-height: none !important; padding: 0 !important; font-size: 15px !important; }
+  :is(.ns-settings-advanced, .ns-action-status) > summary { display: flex; align-items: center; min-height: 44px; text-decoration: underline; text-underline-offset: 5px; }
+  .ns-settings-advanced-body { gap: 14px; }
+}
+
+/* The sheet */
+.talk[data-open="true"] .t-name { grid-row: 1; align-self: center; }
+.talk[data-open="true"] .t-who { grid-area: 1 / 1 / 2 / 4; align-self: center; padding-left: 88px; }
+.talk .t-warn { grid-area: 2 / 1 / 3 / 4; padding-top: 4px; color: var(--pine-soft); }
+.talk .t-knows {
+  grid-area: 3 / 1 / 4 / 4; padding-block: 8px;
+  summary { display: flex; align-items: center; gap: 6px; width: max-content; min-height: 36px; font-weight: 650; }
+  .icon { width: 16px; height: 16px; }
+  &[open] > summary .icon { rotate: 180deg; }
+}
+.talk .suggestions {
+  display: flex; flex-wrap: wrap; gap: 8px; scrollbar-width: thin; scrollbar-color: var(--line) transparent;
+  button { flex: none; max-width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--pine); font: 400 15px/21px var(--ui); text-align: left; cursor: pointer; }
+}
+#agent-app {
+  .ns-llmbadge { grid-area: 1 / 3 / 2 / 5; align-self: center; justify-self: end; margin: 0; padding: 2px 8px; border: 1px solid var(--pine); border-radius: 3px; background: var(--paper); color: var(--pine); font: 400 15px/21px var(--ui); }
+  .ns-devtoggle { grid-area: 1 / 5; align-self: center; justify-self: end; min-height: 44px; padding: 0; border: 0; color: var(--pine); font: 650 15px/21px var(--ui); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+  .ns-devtoggle.on { padding: 0 12px; background: var(--pine); color: var(--paper); text-decoration: none; }
+  .ns-msgs { grid-area: 4 / 1 / 5 / 4; gap: 14px; min-height: 120px; padding: 16px 0; border-top: 1px solid var(--line); overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .ns-msg { max-width: 68ch; padding: 0; background: none; line-height: 21px; overflow-wrap: break-word; }
+  .ns-msg.user { max-width: 85%; padding: 9px 13px; border: 1px solid transparent; border-radius: 8px; background: var(--dusk-tint); color: var(--pine); }
+  .ns-turn-status-text { font-size: 15px; }
+
+  [data-ns-slot="agents"] { grid-area: 2 / 4 / 5 / 6; min-width: 0; padding-block: 4px 16px; }
+  .ns-agents { gap: 8px; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; }
+  .ns-agents h3 { flex: none; color: var(--pine); font: 650 15px/21px var(--ui); letter-spacing: 0; text-transform: none; }
+  .ns-status { flex: none; min-height: 0; color: var(--pine-soft); font: inherit; }
+  /* The words beside them say the same. */
+  :is(.ns-spin, .ns-turn-status-spinner) { display: none; }
+  #ns-anodes { display: flex; flex-direction: column; gap: 8px; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .ns-anode { flex: none; gap: 8px; min-height: 40px; padding: 4px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); box-shadow: none; }
+  .ns-anode.active { order: -2; padding: 3px 11px; border: 2px solid var(--pine); }
+  .ns-anode.done { order: -1; }
+  .ns-aname { font: 400 15px/21px var(--ui); }
+  :is(.ns-aicon, .ns-arole, .ns-aaddr) { display: none; }
+  /* Empty: not needed yet. Filled: at work. A tick: done. */
+  .ns-adot { width: 10px; height: 10px; border: 1.5px solid var(--pine); background: none; animation: none; }
+  .active .ns-adot { background: var(--pine); animation: none; }
+  .done .ns-adot { width: 7px; height: 12px; margin-right: 3px; border-width: 0 2px 2px 0; border-radius: 0; background: none; rotate: 42deg; }
+  .ns-dev { font-size: 13px; }
+  .ns-log { min-height: 160px; }
+  .ns-modal-card { border: 2px solid var(--pine); border-radius: 3px; box-shadow: none; }
+}
+
+/* The card that asks before another site is contacted. While one waits, it is the only thing in marigold, and of several only the first. */
+#agent-app {
+  .ns-consent { width: 100%; max-width: 100%; padding: 16px; border: 2px solid var(--pine); border-radius: 3px; background: var(--paper); }
+  .ns-consent-title:focus-visible { outline: none; }
+  .ns-consent-title { margin-bottom: 4px; font: 400 16px/22px var(--ui); }
+  .ns-consent-sub { color: var(--pine-soft); font: inherit; overflow-wrap: anywhere; }
+  .ns-consent-req { margin-bottom: 14px; color: var(--pine); font: 450 15px/22px var(--human); }
+  .ns-consent-done { color: var(--pine); }
+  .ns-consent-actions { flex-wrap: wrap; }
+  .ns-consent-actions button { min-height: 44px; padding: 0 12px; border: 2px solid var(--pine); border-radius: 8px; background: var(--paper); color: var(--pine); font: 650 16px/22px var(--ui); white-space: nowrap; }
+  .ns-consent:has(.ns-consent-actions):not(.ns-consent:has(.ns-consent-actions) ~ .ns-consent) [data-d="allow"] { background: var(--marigold); }
+  /* It says "Contacting" already, though nothing has been sent. */
+  .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
+}
+.grid:has(.ns-consent-actions) main .btn.main { background: var(--paper); }
+
+/* Not there yet, or not at all: one sentence fills the bar. */
+.talk[data-state] {
+  #agent-app :is(.t-show, .t-name, .t-warn, .t-knows, [data-ns-slot], [data-ns-slot] *) { display: none; }
+  .t-who { grid-column: 1 / -1; padding: 0; }
+}
+
+@media (hover: hover) {
+  #agent-app :is(.ns-consent-actions button, .ns-settings-body button, #ns-newchat):enabled:hover, .talk .suggestions button:hover { background: var(--sage-tint) !important; }
+  #agent-app .ns-consent:has(.ns-consent-actions):not(.ns-consent:has(.ns-consent-actions) ~ .ns-consent) [data-d="allow"]:hover { background: var(--marigold-deep) !important; }
+  #agent-app .ns-anode:hover { border-color: var(--pine); }
+}
+
+@media (900px <= width < 1200px) {
+  #agent-app { grid-template-columns: 172px 72px minmax(280px, 1fr) 72px 184px; column-gap: 12px; }
+  .talk[data-open="false"] .t-who { padding-left: 0; font-size: 15px; line-height: 20px; }
+  .talk[data-open="false"] .t-name { display: none; }
+}
+@media (width >= 900px) and (height < 768px) { .talk .suggestions { max-height: 100px; overflow-y: auto; } }
+
+/* Phones and tablets: one column, and the bar is Show, the message, Send. Where room is short, the agents give way before the conversation does. */
+@media (width < 900px) {
+  .talk { --sheet: max(80svh, 540px); }
+  #agent-app { grid-template: 22px 22px auto auto auto minmax(0, auto) minmax(120px, 1fr) auto auto var(--bar) / 64px minmax(0, 1fr) 72px; column-gap: 8px; padding-top: 12px; }
+  .talk #agent-app :is(.t-show, .ns-input, .ns-send) { grid-row: 10; }
+  .talk .t-show { grid-column: 1; font-size: 15px; }
+  .talk[data-open="false"] #agent-app :is(.t-name, .t-who, [data-ns-slot="settings"]) { visibility: hidden; }
+  .talk[data-state] #agent-app .t-who { grid-area: 10 / 1 / 11 / -1; visibility: visible; font-size: 15px; line-height: 20px; }
+  .talk[data-open="true"] .t-name { grid-area: 1 / 1 / 2 / 3; }
+  .talk[data-open="true"] .t-who { grid-area: 2 / 1 / 3 / -1; padding: 0; font-size: 15px; line-height: 21px; }
+  .talk .t-warn { grid-area: 4 / 1 / 5 / -1; padding: 6px 0 0; }
+  .talk .t-knows { grid-area: 5 / 1 / 6 / -1; min-width: 0; padding-block: 8px 0; }
+  .talk .t-knows > summary { display: none; }
+  .talk .suggestions { flex-wrap: nowrap; margin-inline: calc(var(--edge) * -1); padding-inline: var(--edge); overflow-x: auto; scrollbar-width: none; }
+  .talk .suggestions button { max-width: none; white-space: nowrap; }
+  .talk #agent-app {
+    .ns-input { grid-column: 2; }
+    .ns-send { grid-column: 3; }
+    .ns-devtoggle { grid-area: 1 / 2 / 3 / 4; }
+    .ns-llmbadge { grid-area: 3 / 1 / 4 / -1; justify-self: start; margin-top: 6px; }
+    [data-ns-slot="agents"] { grid-area: 6 / 1 / 7 / -1; min-height: auto; padding: 8px 0 0; }
+    .ns-agents { height: auto; min-height: auto; overflow: visible; }
+    #ns-anodes { flex-direction: row; margin-inline: calc(var(--edge) * -1); padding-inline: var(--edge); overflow-x: auto; scrollbar-width: none; }
+    .ns-anode:not(:only-child) { max-width: 164px; }
+    .ns-dev { max-height: 40svh; }
+    .ns-msgs { grid-area: 7 / 1 / 8 / -1; margin-top: 10px; padding-block: 12px; }
+    #ns-newchat { grid-area: 8 / 1 / 9 / -1; align-self: end; height: auto; min-height: 44px; padding: 0; border: 0 !important; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+    [data-ns-slot="settings"] { grid-area: 9 / 1 / 10 / -1; justify-self: stretch; margin-inline: calc(var(--edge) * -1); padding-inline: var(--edge); border-top: 1px solid var(--line); }
+    .ns-settings > summary { font-size: 15px; }
+    .ns-settings-body { inset: auto 0 100%; width: auto; border-inline: 0; }
+  }
+  .talk:has(.ns-consent-actions) #agent-app :is(.t-knows, #ns-newchat, [data-ns-slot="agents"]) { display: none; }
+  /* With the keyboard of the phone up, what is left of the screen belongs to the words. */
+  .talk[data-keys] { --sheet: min(max(80svh, 540px), var(--seen)); }
+  .talk[data-keys] #agent-app :is(.ns-llmbadge, .t-knows, #ns-newchat, [data-ns-slot="agents"], [data-ns-slot="settings"]) { display: none; }
+}
+#agent-app:not(:has(.ns-msg.user)) #ns-newchat { display: none; }
+
+/* A low window: a small phone inside its browser bars, a phone held sideways, a page at 400% zoom. What does not fit in the sheet scrolls with it, and the bar stays in sight. */
+@media (height < 600px) { .talk:not([data-keys]) { --sheet: 100svh; } }
+@media (width < 1200px) and (height < 700px), (height < 600px) {
+  .talk:has(.ns-consent-actions) { --least: 260px; }
+  #agent-app .back { position: fixed; inset: auto 0 calc(var(--bar) + var(--keys, 0px)); height: calc(var(--sheet) - var(--bar)); pointer-events: none; }
+  #agent-app .base { position: fixed; bottom: var(--keys, 0px); }
+  .talk[data-open="true"] #agent-app {
+    grid-template-rows: 60px auto auto minmax(min(var(--least), 100svh - 130px), 1fr) var(--bar); align-content: start;
+    overflow-y: auto; overscroll-behavior: contain; scroll-padding-bottom: calc(var(--bar) + 8px); scrollbar-width: thin; scrollbar-color: var(--line) transparent; pointer-events: auto;
+    /* A sticky part cannot leave its own cell, so the cell of these is the whole sheet. */
+    :is(.t-show, .ns-input, .ns-send, [data-ns-slot="settings"]), #ns-newchat { grid-row: 1 / -1; align-self: end; position: sticky; bottom: calc((var(--bar) - 44px) / 2); }
+    .ns-msgs { min-height: 0; overscroll-behavior: auto; }
+  }
+}
+@media (width < 900px) and (height < 700px) {
+  .talk[data-open="true"] #agent-app {
+    grid-template-rows: 22px 22px auto auto auto auto minmax(min(var(--least), 100svh - 130px), 1fr) auto auto var(--bar);
+    #ns-newchat { grid-row: 8; position: relative; bottom: auto; z-index: auto; }
+    [data-ns-slot="settings"] { grid-row: 9; position: relative; bottom: auto; z-index: auto; }
+  }
+}
+@media (width < 900px) and (height < 600px) { #agent-app .ns-settings-body { position: static; max-height: none; margin-bottom: 16px; padding-inline: 0; border: 0; } }
+
+/* The column beside the page. In a window lower than 600 px it is a bar at every width. */
+@media (width >= 1200px) and (height >= 600px) {
+  :root:has(.talk.column) { --foot: 0px; --talk: 340px; }
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--talk); align-items: start; }
+  .talk.column { position: sticky; top: var(--head); z-index: 5; height: calc(100svh - var(--head)); border-left: 2px solid var(--pine); background: var(--paper); pointer-events: auto; }
+  .talk.column #agent-app {
+    grid-template: auto auto auto auto auto minmax(0, auto) minmax(120px, 1fr) auto auto auto / minmax(0, 1fr) 72px; align-content: start; column-gap: 8px; padding: 14px 16px 8px;
+    :is(.back, .base, .t-show) { display: none; }
+    :is(.t-name, .t-who, .t-warn, .t-knows, .ns-msgs, .ns-llmbadge, .ns-devtoggle, [data-ns-slot="agents"], [data-ns-slot="settings"]), #ns-newchat { grid-column: 1 / -1; z-index: auto; visibility: visible; transform: none; transition: none; }
+    .t-name { grid-row: 1; justify-self: start; }
+    .t-name::after { content: none; }
+    .t-who { grid-row: 2; padding: 0; font-size: 15px; line-height: 21px; }
+    :is(.t-now, .t-rest) { display: inline; }
+    .t-wait { display: none; }
+    .ns-devtoggle { grid-row: 1; margin-block: -11px; }
+    .ns-llmbadge { grid-row: 3; justify-self: start; margin-top: 8px; }
+    .t-warn { grid-row: 4; padding: 8px 0 0; }
+    .t-knows { grid-row: 5; padding-block: 8px 0; }
+    .t-knows > summary { min-height: 30px; }
+    .suggestions { flex-flow: column; gap: 6px; }
+    .suggestions button { min-height: 40px; }
+    [data-ns-slot="agents"] { grid-row: 6; min-height: auto; padding: 12px 0 0; }
+    .ns-agents { height: auto; min-height: auto; overflow: visible; }
+    #ns-anodes { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+    .ns-anode:not(:only-child) { max-width: 164px; }
+    .ns-dev { max-height: 50svh; }
+    .ns-msgs { grid-row: 7; margin-top: 12px; padding-block: 12px; }
+    .ns-input { grid-area: 8 / 1; margin-top: 10px; }
+    .ns-send { grid-area: 8 / 2; width: 72px; margin-top: 10px; }
+    #ns-newchat { grid-row: 9; height: auto; min-height: 40px; padding: 0; border: 0 !important; font-size: 15px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
+    [data-ns-slot="settings"] { grid-row: 10; justify-self: stretch; z-index: 3; }
+    .ns-settings > summary { min-height: 40px; font-size: 15px; }
+    .ns-settings-body { inset: auto 0 100%; width: auto; max-height: calc(100svh - var(--head) - 120px); }
+  }
+  .talk.column[data-state] #agent-app .t-name { display: block; }
+}
+@media (1200px <= width < 1440px) and (height >= 600px) { .talk.column #agent-app .ns-consent-actions button { padding: 0 8px; } }
+@media (width >= 1440px) and (height >= 600px) {
+  :root:has(.talk.column) { --talk: 380px; }
+  .talk.column #agent-app { padding-inline: 18px 20px; }
+}
+/* A short column has no room for the whole card beside everything else. */
+@media (width >= 1200px) and (600px <= height < 800px) { .talk.column:has(.ns-consent-actions) #agent-app :is(.t-knows, #ns-newchat) { display: none; } }
+@media (width >= 1200px) and (740px <= height < 840px) { .talk.column .suggestions { max-height: 162px; overflow-y: auto; } }
+/* Lower still, as in the window of a laptop of 1366 × 768: the questions stand in one row, as on a phone. */
+@media (width >= 1200px) and (600px <= height < 740px) {
+  .talk.column #agent-app {
+    grid-template-rows: auto auto auto auto auto minmax(0, auto) minmax(72px, 1fr) auto auto auto;
+    .ns-msgs { min-height: 72px; }
+    .suggestions { flex-direction: row; flex-wrap: nowrap; max-height: none; margin-inline: -16px; padding: 0 16px 2px; overflow: auto hidden; }
+    .suggestions button { max-width: none; white-space: nowrap; }
+  }
+  .talk.column:has(.ns-consent-actions) #agent-app :is(.t-warn, [data-ns-slot="agents"]) { display: none; }
+}
+/* A finger needs 44 px, also on a wide tablet. */
+@media (pointer: coarse) { .talk #agent-app :is(.t-knows > summary, .suggestions button, #ns-newchat, .ns-settings > summary) { min-height: 44px; } }
+/* From 900 px on the page stays in use while the sheet is open. What gets the focus comes to rest above the sheet, and the end of the page can be pulled up above it. */
+@media (width >= 900px) and (height >= 600px) {
+  html:has(.talk[data-open="true"]) { scroll-padding-bottom: calc(clamp(480px, 70svh, 640px) + 16px); }
+  body:has(.talk[data-open="true"]) { padding-bottom: calc(clamp(480px, 70svh, 640px) - var(--bar)); }
+}
+@media (width >= 1200px) and (height >= 600px) {
+  html:has(.talk.column) { scroll-padding-bottom: 16px; }
+  body:has(.talk.column) { padding-bottom: 0; }
+}

@@ -44,7 +44,7 @@ test("each courier carries the key to one door and brings one home's answer back
 });
 
 test("the visitor's own key goes to the provider, and the site itself only answers who has none", async () => {
-  const router = (dir: string) => JSON.parse(readFileSync(path.join(dir, "agent-manifest.json"), "utf8")).llm_router, note = (dir: string) => /<p class="assistant-note">(.*?)<\/p>/.exec(readFileSync(path.join(dir, "index.html"), "utf8"))![1]!;
+  const router = (dir: string) => JSON.parse(readFileSync(path.join(dir, "agent-manifest.json"), "utf8")).llm_router, note = (dir: string) => /<p class="assistant-note" hidden>(.*?)<\/p>/.exec(readFileSync(path.join(dir, "index.html"), "utf8"))![1]!;
   const online = path.join(out, "online"), paid = path.join(out, "paid"), byok_router = "https://api.otari.ai/api/v1";
   // Marked as no real model: a script answers.
   assert.deepEqual(router(at("reg-4", "desk")), { base_url: `${origin("reg-4")}/api/llm/v1`, mock: true, byok_router });

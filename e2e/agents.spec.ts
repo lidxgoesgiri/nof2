@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 // The agents, tools, consent cards and dialogs here are the real ones. Only the model is a script (backend/src/llm/script.ts), as online for a visitor without a key.
 const NAMES = ["Aster", "Birch", "Cedar", "Dahlia", "Elm", "Fern"];
 
-const ready = (page: Page) => expect(page.getByText("The assistant is ready.")).toBeVisible();
+const ready = (page: Page) => expect(page.getByPlaceholder("Type a request…")).toBeVisible();
 const say = async (page: Page, words: string) => {
   await page.getByPlaceholder("Type a request…").fill(words);
   await page.getByRole("button", { name: "Send", exact: true }).click();
@@ -65,7 +65,8 @@ test("before the chat has loaded, nothing on a page looks like the way to start 
 test("without a key the page says that a script answers, suggests what it knows, and does not pretend to know more", async ({ page }) => {
   await page.goto("/");
   await ready(page);
-  await expect(page.getByText("Without an AI key it only knows these questions:")).toBeVisible();
+  await expect(page.getByText("A script on this site answers.", { exact: true })).toBeVisible();
+  await expect(page.getByText("The script knows these 5 questions")).toBeVisible();
   const suggested = page.getByRole("group", { name: "Questions to start with" });
   await expect(suggested.getByRole("button")).toHaveCount(5);
   await suggested.getByRole("button", { name: "What happened to my question?" }).click();

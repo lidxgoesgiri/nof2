@@ -175,7 +175,7 @@ for (const [width, height] of [[1440, 900], [1024, 768], [375, 812], [320, 568]]
   await page.setViewportSize({ width, height });
   for (const url of ["http://localhost:4106/", "http://localhost:4102/door/"]) {
     await page.goto(url);
-    await expect(page.getByText("The assistant is ready.")).toBeVisible();
+    await expect(page.getByPlaceholder("Type a request…")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBe(width);
   }
 });

@@ -65,7 +65,7 @@ export const startPage = async (page, { view, greeting, dialogs, opened, arrived
   page.subscribe(show);
   show();
   // Whoever reviews blindly decides alone.
-  const alone = page.get().seat.role === "reviewer", assistant = alone ? undefined : startAssistant(typeof greeting === "string" ? greeting : greeting(), dialogs);
+  const alone = page.get().seat.role === "reviewer", assistant = alone ? undefined : startAssistant(typeof greeting === "string" ? greeting : greeting(), dialogs, page.get().seat.ok);
   if (alone) at("#assistant").remove();
   await started;
   const { trouble, seat } = page.get(), withPage = true;

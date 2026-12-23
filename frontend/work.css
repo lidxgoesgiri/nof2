@@ -1,9 +1,10 @@
 /* The rooms behind the front page. A family's rooms are dusk, a registry's are sage, and everything that is written lies on paper. */
 .mid { width: min(964px, 100% - 2 * var(--edge)); margin-inline: auto; }
-main { display: flex; flex-direction: column; min-width: 0; min-height: calc(100svh - var(--head)); }
+main { display: flex; flex-direction: column; min-width: 0; min-height: calc(100svh - var(--head) - var(--foot)); }
 #panel { display: contents; }
 
-.head { position: sticky; top: 0; z-index: 20; border-bottom: 2px solid var(--pine); background: var(--paper); }
+/* The assistant's column stands beside the page only, so what the header holds stays above the page. */
+.head { position: sticky; top: 0; z-index: 20; padding-right: var(--talk); border-bottom: 2px solid var(--pine); background: var(--paper); }
 .head .mid { display: flex; align-items: stretch; gap: 40px; height: calc(var(--head) - 2px); }
 .brand { align-self: center; font: 620 24px/44px var(--human); letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
 .tabs { display: flex; gap: 28px; }
@@ -85,6 +86,6 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: calc(100
 @media (height < 480px) {
   .head { position: static; }
   html { scroll-padding-top: 16px; }
-  .news-line { top: 0; }
 }
+@media (height < 480px) and (width >= 900px) { .news-line { top: 0; } }
 @media (forced-colors: active) { .tabs a[aria-current]::after { background: CanvasText; forced-color-adjust: none; } }
