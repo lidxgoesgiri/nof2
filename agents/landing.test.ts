@@ -131,6 +131,20 @@ test("only the first home has a front page, and its rooms lie behind it", () => 
   }
 });
 
+test("the styles of the front page reach nothing but the front page", () => {
+  // The contest's runtime names its button "Decline" as a drawing of ours was named, and the button faded away with it.
+  const open: string[] = [], widest = new Set<string>();
+  for (const [, words, mark] of readFileSync(new URL("../frontend/landing.css", import.meta.url), "utf8").replace(/\/\*.*?\*\//gs, "").matchAll(/([^{};]*)([{};])/g)) {
+    if (mark === "}") open.pop();
+    if (mark !== "{") continue;
+    open.push(words!.trim().replace(/\s+/g, " "));
+    const outer = open.find(one => !/^@(?:media|supports)/.test(one));
+    if (outer && !outer.startsWith("@")) widest.add(outer);
+  }
+  assert.ok(widest.size > 5);
+  assert.deepEqual([...widest].filter(rule => !rule.split(/, (?![^(]*\))/).every(one => /\.landing\b|\[data-view=/.test(one))), [".place .house", "::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*)"], "these two are for the way into the rooms");
+});
+
 test("a link into the source code is only there when somebody can open it", () => {
   const kit = /Get the registry kit|Get the leak test|How we measured this|How we tested the answers|Source code, Apache License 2\.0/;
   const at = (source: string | null) => String(landing(factsOf({ ...SOURCES, directory: { ...SOURCES.directory, source: source as null } })));

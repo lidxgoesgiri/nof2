@@ -92,7 +92,11 @@ test("in the column, all three answers to a question about another site are in s
     const first = card(page, "Aster");
     await expect(first).toBeVisible();
     const room = (await talk(page).boundingBox())!;
-    for (const name of ["Allow", "Always allow", "Decline"]) { const one = (await first.getByRole("button", { name, exact: true }).boundingBox())!; expect(one.y + one.height, `${name}, ${height}`).toBeLessThanOrEqual(room.y + room.height); }
+    for (const name of ["Allow", "Always allow", "Decline"]) {
+      const button = first.getByRole("button", { name, exact: true }), one = (await button.boundingBox())!;
+      expect(one.y + one.height, `${name}, ${height}`).toBeLessThanOrEqual(room.y + room.height);
+      await expect(button, "it can be pressed, but can it be seen?").toHaveCSS("opacity", "1");
+    }
   }
 });
 
