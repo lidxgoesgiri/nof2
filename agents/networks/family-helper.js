@@ -36,8 +36,8 @@ Never add a sign that the story does not describe, and never name a disease.
 {reading_rules}`,
     }],
     page: {
-      title: "N of 2: ask many registries at once", start: "home", heading: site.name,
-      text: ["This is a demo. Every child, story and registry on it is made up, or comes from a published paper that is linked beside it. Please don't type in anything about a real child."],
+      start: "home", heading: site.name,
+      line: asks ? "Everything here is made up, or comes from a published paper. Please don't type in anything about a real child." : "You changed seats. In real life you could never open another family's page.",
     },
   };
 };

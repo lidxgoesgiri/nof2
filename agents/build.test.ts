@@ -56,6 +56,29 @@ test("the visitor's own key goes to the provider, and the site itself only answe
   assert.ok(!files(online).some(file => !file.includes(`${path.sep}runtime${path.sep}`) && readFileSync(file, "utf8").includes("localhost")), "nothing online points at this computer");
 });
 
+test("every page has a frame that works before any script runs", () => {
+  for (const [id, folder] of FOLDERS) {
+    const page = readFileSync(at(id, folder, "index.html"), "utf8"), where = `${id}/${folder}`, ids = [...page.matchAll(/ id="([^"]+)"/g)].map(([, one]) => one);
+    assert.equal([...page.matchAll(/<h1[ >]/g)].length, 1, `${where}: one name for the place`);
+    assert.match(page, new RegExp(`<title>[^<]*${DIRECTORY.sites[id].name}[^<]*, N of 2</title>`), where);
+    assert.equal(new Set(ids).size, ids.length, `${where}: no id twice`);
+    for (const [, target] of page.matchAll(/(?:href|url\()="?#([\w-]+)/g)) assert.ok(ids.includes(target!), `${where}: #${target} is there`);
+    for (const name of ["news", "panel", "assistant", "end"]) assert.ok(ids.includes(name), `${where}: #${name}`);
+    // Nothing a page is dressed with comes from another address, and every font it names is published with it.
+    const css = readFileSync(at(id, folder, "page.css"), "utf8"), fonts = [...css.matchAll(/url\("?(\/fonts\/[^")]+)/g)].map(([, font]) => font!);
+    assert.ok(fonts.length >= 2, where);
+    for (const font of fonts) assert.ok(existsSync(at(id, font)), `${where}: ${font}`);
+    assert.doesNotMatch(css, /@import|url\("?(https?:)?\/\//, where);
+  }
+});
+
+test("a door explains itself without a script", () => {
+  const page = readFileSync(at("home-b", "door", "index.html"), "utf8");
+  assert.match(page, /The door of Second family home/);
+  assert.match(page, /It needs the key to this door/);
+  assert.match(page, /<a [^>]*href="\.\.\/"[^>]*>The page of this family<\/a>/);
+});
+
 test("two partners whose networks share a name stop the build", async () => {
   const helper = networksOf("home-a", "local")[0]!, twin = { ...JSON.parse(JSON.stringify(helper).replaceAll("birch_front", "aster_front")) };
   await assert.rejects(writeFolder(path.join(out, "twin"), twin), /both become the tool aster_front/);

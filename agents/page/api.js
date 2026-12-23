@@ -1,17 +1,23 @@
-/** @typedef {{ ok: boolean, status?: number, reason?: string, title?: string } & Record<string, any>} Answer */
+/** @typedef {{ ok: boolean, status?: number, reason?: string, retry_after?: number } & Record<string, any>} Answer `retry_after`: how many seconds to wait. */
+
+/** How long a page waits, in milliseconds. Behind the other paths this site's server may wait eight seconds for a registry itself. @param {string} path */
+const limitOf = path => path === "/seats" || path === "/policy" ? 8_000 : 15_000;
 
 /**
  * Talks to this site's own server. It never throws: what goes wrong comes back as { ok: false, reason },
  * so the page and the agents can say the same thing about it.
- * @param {(path: string, init: { method: string, headers: Record<string, string>, body?: string }) => Promise<Response>} send
+ * @param {(path: string, init: { method: string, headers: Record<string, string>, signal: AbortSignal, body?: string }) => Promise<Response>} send
  * @returns {(method: string, path: string, body?: object, headers?: Record<string, string>) => Promise<Answer>}
  */
 export const apiOver = send => async (method, path, body, headers = {}) => {
   try {
-    const reply = await send(`/api/v1${path}`, { method, headers: { ...(body && { "Content-Type": "application/json" }), ...headers }, ...(body && { body: JSON.stringify(body) }) });
-    const data = await reply.json().catch(() => ({}));
-    return reply.ok ? { ok: true, status: reply.status, ...data } : { ok: false, reason: data.type?.split("/").pop() || "unavailable", title: data.title };
+    const reply = await send(`/api/v1${path}`, { method, headers: { ...(body && { "Content-Type": "application/json" }), ...headers }, signal: AbortSignal.timeout(limitOf(path)), ...(body && { body: JSON.stringify(body) }) });
+    const text = await reply.text();
+    if (reply.ok) return { ok: true, status: reply.status, ...(text && JSON.parse(text)) };
+    const problem = await Promise.resolve(text).then(JSON.parse).catch(() => ({}));
+    return { ok: false, reason: problem.type?.split("/").pop() || "unavailable", retry_after: Number(reply.headers.get("Retry-After")) || undefined };
   } catch {
+    // Nothing came, it took too long, or it is not what this site's server says.
     return { ok: false, reason: "offline" };
   }
 };

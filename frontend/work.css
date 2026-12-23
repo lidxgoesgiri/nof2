@@ -1,0 +1,90 @@
+/* The rooms behind the front page. A family's rooms are dusk, a registry's are sage, and everything that is written lies on paper. */
+.mid { width: min(964px, 100% - 2 * var(--edge)); margin-inline: auto; }
+main { display: flex; flex-direction: column; min-width: 0; min-height: calc(100svh - var(--head)); }
+#panel { display: contents; }
+
+.head { position: sticky; top: 0; z-index: 20; border-bottom: 2px solid var(--pine); background: var(--paper); }
+.head .mid { display: flex; align-items: stretch; gap: 40px; height: calc(var(--head) - 2px); }
+.brand { align-self: center; font: 620 24px/44px var(--human); letter-spacing: -.02em; text-decoration: none; white-space: nowrap; }
+.tabs { display: flex; gap: 28px; }
+.tabs a { position: relative; display: flex; align-items: center; gap: 6px; font-size: 16px; line-height: 22px; text-decoration: none; white-space: nowrap; }
+.tabs a:hover { text-decoration: underline; }
+.tabs a[aria-current] { font-weight: 650; }
+.tabs a[aria-current]::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--pine); }
+.head .aside { align-self: center; margin-left: auto; font-size: 16px; line-height: 44px; white-space: nowrap; }
+@media (width < 900px) {
+  .head .mid { flex-wrap: wrap; gap: 0 20px; }
+  .head .brand { line-height: calc(var(--head) - 2px); }
+  .head .aside { font-size: 15px; }
+  .head:has(.tabs) .mid { height: calc(var(--head) + var(--tabs) - 2px); }
+  .tabs { order: 3; width: 100%; height: var(--tabs); }
+}
+@media (width < 360px) { .tabs { gap: 12px; } .head .aside { white-space: normal; max-width: 150px; line-height: 18px; } }
+
+/* The house stands on the line between the banner and the room. A desk has the edge of a table under it. */
+.place { border-bottom: 2px solid var(--pine); background: var(--sage); overflow: clip; }
+.place.home { background: var(--dusk); }
+.place .mid { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 20px; align-items: end; }
+.place .mid > div { align-self: center; padding-block: 10px 11px; }
+.place p { margin-top: 5px; font-size: 16px; line-height: 22px; }
+.place.desk { border-bottom: 0; }
+.place.desk::after { content: ""; display: block; height: 11px; border-block: 2px solid var(--pine); background: var(--paper); }
+.place.arrives .mid { animation: arrive var(--t-move) var(--e-out); }
+@keyframes arrive { from { transform: translateX(var(--from, 24px)); } }
+@media (width < 900px) { .place .mid { --from: 16px; column-gap: 14px; } .place p { font-size: 15px; line-height: 21px; } }
+
+.room-of { padding-block: 36px 48px; background: var(--sage-tint); }
+.room-of.home { background: var(--dusk-tint); }
+.room-of.last { flex: 1; }
+.room-of.reg + .room-of.reg { padding-top: 0; }
+.room-of > .mid > h2 + p { max-width: 68ch; margin-top: 8px; }
+@media (width < 900px) { .room-of { padding-block: 24px 40px; } }
+.card { border: 2px solid var(--pine); border-radius: 3px; background: var(--paper); }
+.say { max-width: 64ch; }
+.say + p { margin-top: 12px; }
+
+/* A registry's rules */
+.facts { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 16px 24px; margin-top: 14px; padding: 16px 22px; }
+.facts dt { color: var(--pine-soft); font-size: 15px; line-height: 21px; }
+.facts dd { font-weight: 650; }
+.rules-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 24px; margin-top: 44px; }
+.rules { margin-top: 14px; }
+.rules section { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; padding: 18px 26px 18px 22px; }
+.rules section + section { border-top: 1px solid var(--line); }
+.rules .ref { font: 620 20px/26px var(--human); }
+.rules .own { font: 450 18px/28px var(--human); }
+.rules h3 { margin-bottom: 4px; }
+.rules .one { grid-column: 2 / 4; max-width: 68ch; }
+.rules-foot { display: grid; justify-items: start; gap: 16px; margin-top: 24px; }
+.rules-foot p { max-width: 68ch; }
+@media (width < 900px) {
+  .facts { grid-template-columns: 1fr; gap: 0; padding: 12px 16px; }
+  .facts div { display: grid; grid-template-columns: 110px 1fr; align-items: baseline; }
+  .rules-head { margin-top: 32px; }
+  .rules section { grid-template-columns: 32px minmax(0, 1fr); gap: 10px; padding: 14px 16px; }
+  .rules section > div { grid-column: 2; }
+}
+
+/* The end of every workspace */
+.end { padding-block: 14px 18px; border-top: 1px solid var(--line); background: var(--paper); font-size: 15px; line-height: 21px; }
+.end .link { font-weight: 400; font-size: 15px; }
+.end .icon { width: 16px; height: 16px; }
+.end p { color: var(--pine-soft); }
+
+/* On a phone a message about something just done lies near the thumb. One that comes with a page stands under its banner. */
+@media (width < 900px) {
+  .news-line { position: fixed; inset: auto 0 calc(var(--foot) + 10px); }
+  .news { top: auto; bottom: 0; width: 100%; max-width: none; border-top: 2px solid; border-color: inherit; border-radius: 3px; }
+  .news-line.with-page { position: static; height: auto; background: var(--sage-tint); }
+  .place.home + .news-line.with-page { background: var(--dusk-tint); }
+  .news-line.with-page .news { position: relative; border-top: 0; border-radius: 0 0 3px 3px; }
+  .news-line.with-page:has(#news:empty) { height: 0; }
+  main:has(.news-line:not(.with-page) #news:not(:empty)) .end { padding-bottom: 92px; }
+}
+/* A window as low as a phone held sideways, or a page at 400% zoom: everything belongs to the page, and nothing keeps its place. */
+@media (height < 480px) {
+  .head { position: static; }
+  html { scroll-padding-top: 16px; }
+  .news-line { top: 0; }
+}
+@media (forced-colors: active) { .tabs a[aria-current]::after { background: CanvasText; forced-color-adjust: none; } }

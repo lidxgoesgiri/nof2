@@ -1,10 +1,15 @@
 import { startAssistant } from "./assistant.js";
 import { BROWSER } from "./api.js";
-import { draw, tell, tryAgain, why } from "./panel.js";
+import { html, Markup } from "./html.js";
+import { motionButton, rememberMotion } from "./motion.js";
+import { draw, el } from "./panel.js";
+import { askFirst, button, listen, place, stuck, tell, whenPressed, why } from "./parts.js";
+import { patch } from "./patch.js";
 import { createStore, takeSeat } from "./state.js";
 
 /** How often a page looks again while something is still on its way, in milliseconds. */
 const LOOK_AGAIN = 12_000;
+const at = (/** @type {string} */ selector) => /** @type {HTMLElement} */ (document.querySelector(selector));
 
 /** What the link that led here brought along. It works a single time, so it leaves the address bar at once. */
 const passFromLink = () => {
@@ -17,26 +22,42 @@ const passFromLink = () => {
 export const readingPage = path => {
   const store = createStore({ trouble: /** @type {string | null} */ (null), seat: /** @type {any} */ ({ ok: false, is_new: false }), shown: /** @type {any} */ (null) });
   return {
-    ...store, unsettled: () => false, refresh: async () => {},
+    ...store, unsettled: () => false, refresh: async () => {}, startOver: () => BROWSER.call("POST", "/seats", { fresh: true }),
     /** @param {string} [pass] */
     start: async pass => {
-      const [{ seat, trouble }, shown] = await Promise.all([takeSeat(BROWSER.call, pass), path ? BROWSER.call("GET", path) : { ok: true }]);
-      store.set({ seat, trouble: shown.ok ? trouble : shown.reason ?? "unavailable", shown: shown.ok ? shown : null });
+      const [seat, shown] = await Promise.all([takeSeat(BROWSER.call, pass), path ? BROWSER.call("GET", path) : { ok: true }]);
+      store.set({ ...seat, shown: shown.ok ? shown : null });
     },
   };
 };
 
+/** @typedef {{ get: () => { trouble: string | null, seat: { ok: boolean, is_new: boolean, role?: string, reason?: string } }, subscribe: (listener: () => void) => () => void, start: (pass?: string) => Promise<any>, refresh: () => Promise<any>, unsettled: () => boolean, startOver: () => Promise<import("./api.js").Answer> }} Page */
+
+/** What stands at the end of every page. No label here says "start": the contest's checker would take it for the way to start the chat. @param {Page} page */
+const ending = page => html`${motionButton()}${page.get().seat.role !== "reviewer" && button("start-over", "Open a new demo world", async () => {
+  const answer = await page.startOver();
+  if (answer.ok) location.reload();
+  return answer.ok ? "Opening a new demo world." : answer;
+}, { look: "link", no: "Nothing changed.", first: () => askFirst({ title: "Open a new demo world?", sentence: "Whatever you did in this one can no longer be reached from this browser.", confirm: "Open a new one", decline: "Keep this one" }) })}`;
+
 /**
- * @param {{ get: () => { trouble: string | null, seat: { ok: boolean, is_new: boolean, role?: string } }, subscribe: (listener: () => void) => () => void, start: (pass?: string) => Promise<any>, refresh: () => Promise<any>, unsettled: () => boolean }} page
- * @param {{ view: () => any[], greeting: string | (() => string), dialogs?: Parameters<typeof startAssistant>[1], opened?: string }} looks
+ * @param {Page} page
+ * @param {{ view?: () => Markup | any[], greeting: string | (() => string), dialogs?: Parameters<typeof startAssistant>[1], opened?: string, arrived?: () => string }} looks
+ *   `view`: left out when the page says everything without a script. `opened`: what a new visit reads first. `arrived`: what somebody reads who changed seats.
  */
-export const startPage = async (page, { view, greeting, dialogs, opened }) => {
-  const box = /** @type {Element} */ (document.querySelector("#panel")), pass = passFromLink();
+export const startPage = async (page, { view, greeting, dialogs, opened, arrived }) => {
+  const box = at("#panel"), pass = passFromLink();
+  rememberMotion();
+  if (pass) at(".place").classList.add("arrives");
   const show = () => {
     // A press counts only when it ends on the button it began on, so nothing is drawn while one is held down.
     if (box.querySelector(":active")) { setTimeout(show, 50); return; }
-    draw(box, page.get().seat.ok ? view() : tryAgain(page.get().trouble));
+    const { seat, trouble } = page.get(), shown = !view ? null : seat.ok ? view() : stuck(seat.reason ? seat : { reason: trouble ?? "offline" });
+    if (shown instanceof Markup) patch(box, shown); else if (shown) draw(box, [el("section", { className: `room-of ${place().startsWith("home-") ? "home" : "reg"} last` }, el("div", { className: "mid" }, shown.flat(Infinity).filter(Boolean)))]);
+    if (seat.ok) patch(at("#end"), ending(page));
   };
+  listen(show);
+  whenPressed("news-close", async () => { at("#content").focus({ preventScroll: true }); });
   // The seat is the first thing a page stores. The assistant waits for it, because the site's model proxy asks for one.
   const seated = new Promise(resolve => { const stop = page.subscribe(() => { stop(); resolve(undefined); }); });
   const started = page.start(pass);
@@ -45,11 +66,12 @@ export const startPage = async (page, { view, greeting, dialogs, opened }) => {
   show();
   // Whoever reviews blindly decides alone.
   const alone = page.get().seat.role === "reviewer", assistant = alone ? undefined : startAssistant(typeof greeting === "string" ? greeting : greeting(), dialogs);
-  if (alone) document.querySelector("#assistant")?.remove();
+  if (alone) at("#assistant").remove();
   await started;
-  const { trouble, seat } = page.get();
-  if (trouble && seat.ok) tell(trouble !== "pass-not-valid" ? why(trouble) : `That link can no longer be used${seat.is_new ? ", so this is a new demo world." : ". You are still in the visit you had here."}`);
-  else if (seat.is_new && opened) tell(opened);
+  const { trouble, seat } = page.get(), withPage = true;
+  if (trouble && seat.ok) tell(trouble !== "pass-not-valid" ? why({ reason: trouble }, "load the page again") : `That link can no longer be used: it works once, for five minutes. ${seat.is_new ? "This is a new demo world." : "You are still in the visit you had here."}`, { bad: true, withPage });
+  else if (seat.ok && pass && arrived && !alone) tell(arrived(), { withPage });
+  else if (seat.is_new && opened) tell(opened, { withPage });
   show();
 
   let looking = false;

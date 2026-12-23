@@ -15,8 +15,5 @@ Answer in at most four sentences.
 ${CARE}
 {reading_rules}`,
   }],
-  page: {
-    title: `${name} registry`, start: "front", heading: `${name} registry`,
-    text: ["This is a demo. The registry is made up, and no real family is on its list.", `<a href="desk/">The desk of its coordinator</a>`],
-  },
+  page: { start: "front", heading: `${name} registry`, line: "This is a demo. The registry is made up, and no real family is on its list." },
 });

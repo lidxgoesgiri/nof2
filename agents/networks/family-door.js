@@ -14,8 +14,5 @@ If ok is false, say only that this door has no answer to give. You know nothing 
 Answer in the language of the request.
 {reading_rules}`,
   }],
-  page: {
-    title: `The door of ${site.name}`, start: "door", heading: `The door of ${site.name}`,
-    text: ["This is a demo.", "A registry's courier knocks here to ask whether a package of contact terms suits the family. It needs the key to this door, which a coordinator gets for one pair of children at a time. The door says yes, or what the family would rather have, and nothing else.", `<a href="../">The page of this family</a>`],
-  },
+  page: { start: "door", heading: `The door of ${site.name}`, line: "This is a demo. A registry's courier knocks here to ask whether a package of contact terms suits the family." },
 });

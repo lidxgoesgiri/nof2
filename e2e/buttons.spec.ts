@@ -187,7 +187,7 @@ test("a site that does not answer is named, and nothing is lost", async ({ page 
   for (const sign of GIRL) await page.getByRole("checkbox", { name: sign, exact: true }).check();
   await page.route("**/api/v1/asks/*", route => route.abort());
   await press(page, "Ask 6 registries about 7 signs");
-  await says(page, "This site did not answer. Check your connection and try again.");
+  await says(page, "Nothing changed on this page. This site did not answer. Check your connection and press the button again.");
   await page.unroute("**/api/v1/asks/*");
   await press(page, "Ask 6 registries about 7 signs");
   await expect(question(page, "A1")).toBeVisible();
@@ -200,7 +200,7 @@ test("a visit that is over says so, and so does the new one", async ({ page }) =
   // This is what a browser does by itself when the 72 hours are over.
   await page.context().clearCookies();
   await press(page, "Take A1 back");
-  await says(page, "This visit is over. Reload the page to start a new one.");
+  await says(page, "This visit is over. Load the page again to open a new one.");
   await page.reload();
   await says(page, "New demo world. It lasts 72 hours. Questions and letters from an earlier visit are no longer here.");
 });
@@ -208,15 +208,15 @@ test("a visit that is over says so, and so does the new one", async ({ page }) =
 test("a desk that could not be read offers to try again", async ({ page }) => {
   await page.route("**/api/v1/desk", route => route.abort(), { times: 1 });
   await page.goto("http://localhost:4104/desk/");
-  await expect(page.locator("#panel")).toContainText("This site did not answer. Check your connection and try again.");
-  await press(page, "Try again");
+  await expect(page.locator("#panel")).toContainText("Check your connection, then load the page again.");
+  await press(page, "Load the page again");
   await expect(page.getByRole("button", { name: /^Open P/ }).first()).toBeVisible();
 });
 
 test("a page that could not read the family's questions says so", async ({ page }) => {
   await page.route("**/api/v1/asks", route => route.abort(), { times: 1 });
   await page.goto("/");
-  await says(page, "This site did not answer. Check your connection and try again.");
+  await says(page, "This site did not answer. Check your connection, then load the page again.");
 });
 
 test("a registry that was away when the page opened can be asked as soon as it is back", async ({ page }) => {
@@ -261,12 +261,12 @@ test("a link works a single time, and the address bar forgets it", async ({ page
   await expect(page).toHaveURL("http://localhost:4106/desk/");
   const other = await (await browser.newContext()).newPage();
   await other.goto(`http://localhost:4106/desk/#pass=${pass}`);
-  await says(other, "That link can no longer be used, so this is a new demo world.");
+  await says(other, "That link can no longer be used: it works once, for five minutes. This is a new demo world.");
   await expect(other.getByText("No pair waits for you.")).toBeVisible();
   // Whoever opens it again in the browser that used it, still sits in the same visit.
   await page.goto("about:blank");
   await page.goto(`http://localhost:4106/desk/#pass=${pass}`);
-  await says(page, "That link can no longer be used. You are still in the visit you had here.");
+  await says(page, "That link can no longer be used: it works once, for five minutes. You are still in the visit you had here.");
   await expect(page.getByRole("button", { name: "Open P1" })).toBeVisible();
 });
 
@@ -313,7 +313,7 @@ test("whoever reviews blindly decides alone, and nothing on the page pushes or l
 test("the pages of a registry and of a door explain themselves", async ({ page }) => {
   await page.goto("http://localhost:4103/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Aster registry");
-  await expect(page.getByRole("heading", { name: "A4. Sharing" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sharing", exact: true })).toBeVisible();
   await expect(page.getByText("We share questions with partner companies that develop medicines.")).toBeVisible();
   await page.goto("http://localhost:4102/door");
   await expect(page).toHaveURL("http://localhost:4102/door/");

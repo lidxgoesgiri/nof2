@@ -1,0 +1,65 @@
+// The HTML every page starts with. It says where you are, and leads on, before any script runs.
+import reference from "../backend/data/reference.json" with { type: "json" };
+import { html, Markup } from "./page/html.js";
+import { house, icon, linings, placeOf } from "./page/house.js";
+
+/** A plain house in the browser's tab: no pattern survives at that size. */
+const ICON = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><g fill="#fff" stroke="#12352B" stroke-width="2.5" stroke-linejoin="round"><path d="M3 14 16 3l13 11z"/><path fill="#F3C4B8" d="M3 14h26v15H3z"/><path fill="#F9B233" d="M11 18h10v7H11z"/></g></svg>`)}`;
+const FONTS = ["atkinson-hyperlegible-next", "besley"];
+
+/** What the page says by itself, until or instead of what a script draws. @type {Record<string, Markup>} */
+const FIRST = {
+  door: html`<p class="say">It needs the key to this door, which a coordinator gets for one pair of children at a time. The door says yes, or what the family would rather have, and nothing else.</p><p><a class="link" href="../">The page of this family</a></p>`,
+  front: html`<p>Reading the rules…</p>`,
+  desk: html`<p>Opening the desk…</p>`,
+  home: html`<p>Opening the page…</p>`,
+};
+
+/** @param {string} start */
+const tabsOf = start => start === "front" || start === "desk" ? html`<nav class="tabs" aria-label="This registry">${[["front", "/", "The rules"], ["desk", "/desk/", "The desk"]].map(([page, href, words]) => html`<a href="${href}"${page === start && html` aria-current="page"`}>${words}</a>`)}</nav>` : "";
+
+/** @param {import("./build.mjs").Published} network */
+export const frame = ({ site, first_home, page: { start, heading, line }, router: { mock } }) => {
+  const place = placeOf(site.name), kind = start === "home" || start === "door" ? "home" : start === "desk" ? "desk" : "reg";
+  return String(html`${new Markup("<!doctype html>")}
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+    <meta name="robots" content="noindex">
+    <meta name="theme-color" content="#FFFFFF">
+    <title>${heading}, N of 2</title>
+    <link rel="icon" href="${ICON}">
+    ${FONTS.map(name => html`<link rel="preload" href="/fonts/${name}.woff2" as="font" type="font/woff2" crossorigin>`)}
+    <link rel="stylesheet" href="page.css">
+    <script type="module" src="page/start-${start}.js"></script>
+  </head>
+  <body data-place="${place}">
+    ${linings()}
+    <a class="skip" href="#content">Skip to the content</a>
+    <header class="head"><div class="mid"><a class="brand" href="${first_home}/">N of 2</a>${tabsOf(start)}${kind !== "home" && html`<a class="aside" href="${first_home}/#sent">Back to the asking family's page</a>`}</div></header>
+    <div class="grid">
+      <main id="content" tabindex="-1">
+        <section class="place ${kind}"><div class="mid">${house(place, { size: "s", fold: start === "door" ? 1 : 0 })}<div><h1>${heading}</h1><p>${line}</p></div></div></section>
+        <div class="news-line with-page"><div class="mid"><p class="news">${icon("alert")}<span id="news" role="status"></span><button type="button" id="news-close" aria-label="Close this message">${icon("x")}</button></p></div></div>
+        <noscript>${start !== "door" && html`<style>#panel { display: none; }</style>`}<style>#assistant { display: none; }</style><div class="room-of ${kind}"><div class="mid"><p>This page needs JavaScript.</p></div></div></noscript>
+        <div id="panel"><section class="room-of ${kind} last"><div class="mid">${FIRST[start]}</div></section></div>
+        <footer class="end"><div class="mid"><div class="do" id="end"></div><p>This service uses the Human Phenotype Ontology (release ${reference.version.slice(3, 13)}). Find out more at <a href="http://www.human-phenotype-ontology.org">http://www.human-phenotype-ontology.org</a>.</p></div></footer>
+      </main>
+      <aside id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <div class="mid">
+        <h2 id="assistant-heading">Ask the assistant</h2>
+        <p class="assistant-note">Without an AI key of your own, ${mock ? "a script on this site answers" : "your messages go to a language model that this site pays for"}. With your own key, your messages and what the assistant reads on this page go straight to the provider you choose below. You confirm anything that cannot be undone before it happens.</p>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, it could not load. Everything on this page also works without it.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
+          <div data-ns-slot="settings"></div>
+        </div>
+        </div>
+      </aside>
+    </div>
+  </body>
+</html>
+`);
+};

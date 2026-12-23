@@ -5,9 +5,9 @@ import { cp, mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { promisify } from "node:util";
-import reference from "../backend/data/reference.json" with { type: "json" };
 import directory from "../sites/directory.json" with { type: "json" };
 import samples from "../sites/samples.json" with { type: "json" };
+import { frame } from "./frame.mjs";
 import { coordinatorDesk } from "./networks/coordinator-desk.js";
 import { familyDoor } from "./networks/family-door.js";
 import { familyHelper } from "./networks/family-helper.js";
@@ -32,7 +32,7 @@ export const networksOf = (id, environment, pays = directory.site_pays) => {
   const of = kind => Object.keys(sites).filter(id => sites[id].kind === kind).map(place), where = { site, homes: of("home"), registries: of("registry"), asks: Object.values(samples).some(({ home, can_ask }) => home === id && can_ask) };
   // A visitor's own key goes straight to the provider. Without one, the page asks this site: it passes the call on with its own key, or a script answers.
   const router = { base_url: `${site.origin}/api/llm/v1`, ...(pays ? { mock: false, publisher_funded: true } : { mock: true }), byok_router: OTARI };
-  return (sites[id].kind === "home" ? [familyHelper, familyDoor] : [registryFront, coordinatorDesk]).map(network => ({ ...network(where), site_name: network === registryFront || network === coordinatorDesk ? `${site.name} registry` : site.name, router }));
+  return (sites[id].kind === "home" ? [familyHelper, familyDoor] : [registryFront, coordinatorDesk]).map(network => ({ ...network(where), site_name: network === registryFront || network === coordinatorDesk ? `${site.name} registry` : site.name, router, site, first_home: where.homes[0].origin }));
 };
 /** @typedef {ReturnType<typeof networksOf>[number]} Published */
 
@@ -58,43 +58,6 @@ const manifestOf = ({ name, front_man, brand, description, sample_queries, partn
   actions: { version: 1, module: "./site-actions.js", bridge: "./bridge/action-bridge.html", agentTools },
 });
 
-/** @param {Published} network */
-const pageOf = ({ page: { title, start, heading, text }, router: { mock } }) => `<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="robots" content="noindex">
-    <title>${title}</title>
-    <link rel="icon" href="data:,">
-    <link rel="stylesheet" href="page.css">
-    <script type="module" src="page/start-${start}.js"></script>
-  </head>
-  <body>
-    <header>
-      <h1>${heading}</h1>
-      ${text.map(part => `<p>${part}</p>`).join("\n      ")}
-      <noscript><p>This page needs JavaScript.</p></noscript>
-    </header>
-    <main>
-      <p id="news" role="status"></p>
-      <div id="panel"><p>Opening the page…</p></div>
-      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
-        <h2 id="assistant-heading">Ask the assistant</h2>
-        <p class="assistant-note">Without an AI key of your own, ${mock ? "a script on this site answers" : "your messages go to a language model that this site pays for"}. With your own key, your messages and what the assistant reads on this page go straight to the provider you choose below. You confirm anything that cannot be undone before it happens.</p>
-        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, it could not load. Everything on this page also works without it.</p>
-        <div id="agent-app">
-          <div data-ns-slot="header"></div>
-          <div class="assistant-panels"><div data-ns-slot="chat"></div><div data-ns-slot="agents"></div></div>
-          <div data-ns-slot="settings"></div>
-        </div>
-      </section>
-    </main>
-    <footer><p>This service uses the Human Phenotype Ontology (release ${reference.version.slice(3, 13)}). Find out more at <a href="http://www.human-phenotype-ontology.org">http://www.human-phenotype-ontology.org</a>.</p></footer>
-  </body>
-</html>
-`;
-
 /** Copies modules and whatever they load. They keep their paths, so the same files run here and in the tests. */
 const copyModules = async (dir, names, done = new Set()) => {
   for (const name of names) {
@@ -113,7 +76,7 @@ export const writeFolder = async (dir, network) => {
   await mkdir(path.join(dir, "bridge"), { recursive: true });
   await Promise.all([
     cp(path.join(HERE, "runtime"), path.join(dir, "runtime"), { recursive: true }), copyModules(dir, [`page/start-${page.start}.js`, `actions/${actions}.js`]),
-    write("index.html", pageOf(network)), write("page.css", (await Promise.all(["builder/templates/assistant.css", "../frontend/page.css"].map(file => readFile(path.join(HERE, file), "utf8")))).join("\n")),
+    write("index.html", frame(network)), write("page.css", (await Promise.all(["builder/templates/assistant.css", "../frontend/base.css", "../frontend/work.css"].map(file => readFile(path.join(HERE, file), "utf8")))).join("\n")),
     write("links.json", { version: 1, networks: { [name]: {} } }), write(`${name}.hocon`, hoconOf(network)), write("agent-manifest.json", manifestOf(network)),
     write("site-actions.js", `export { registerActions } from "./actions/${actions}.js";\n`),
     shares && write("bridge/bridge-actions.js", `// What this site shares with agents on other sites. Each runs in a hidden frame on this site's own address.
@@ -132,6 +95,7 @@ export const registerActions = actions => register(actions, ${shares.list}(BROWS
 export const build = async (id, environment, out, pays) => {
   await rm(out, { recursive: true, force: true });
   const networks = networksOf(id, environment, pays), warnings = await Promise.all(networks.map(network => writeFolder(path.join(out, network.folder), network)));
+  await cp(path.join(HERE, "../frontend/fonts"), path.join(out, "fonts"), { recursive: true });
   if (directory.sites[id].kind === "home") {
     await writeFile(path.join(out, "samples.json"), JSON.stringify(samplesFor(id)));
     await cp(path.join(HERE, "page/vocabulary.json"), path.join(out, "vocabulary.json"));

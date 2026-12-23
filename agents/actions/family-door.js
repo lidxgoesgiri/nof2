@@ -8,7 +8,7 @@ export const doorActions = call => [{
   execute: async (_, { slyData: { door_ref, package: terms } }) => {
     const [id, key] = typeof door_ref === "string" ? door_ref.split(".") : [];
     if (!id || !key || typeof terms !== "object" || Array.isArray(terms)) return no("nothing_to_check");
-    const { ok, status, reason, title, ...answer } = await call("GET", `/doors/${encodeURIComponent(id)}/check?${new URLSearchParams(terms)}`, undefined, { "X-Door-Token": key });
+    const { ok, status, reason, retry_after, ...answer } = await call("GET", `/doors/${encodeURIComponent(id)}/check?${new URLSearchParams(terms)}`, undefined, { "X-Door-Token": key });
     if (!ok) return no(reason, { sly_data: { door_answer: { refused: reason } } });
     const { all_ok, answers, proposals_left } = answer;
     return { ok, all_ok, answers, proposals_left, sly_data: { door_answer: answer } };
