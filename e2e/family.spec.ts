@@ -203,14 +203,19 @@ test("each marked sign points at its own words in the story", async ({ page }) =
 });
 
 test("nobody has to wait for the assistant, and one that marks nothing says so", async ({ page }) => {
-  await page.route("**/api/llm/**", async route => { await new Promise(done => setTimeout(done, 1_500)); await route.abort(); });
+  let fail = () => {};
+  const failed = new Promise<void>(done => { fail = done; });
+  await page.route("**/api/llm/**", async route => { await failed; await route.abort(); });
   await page.goto("/#question");
   await talks(page);
   await press(page, "Find the signs in this story");
-  await expect(page.getByRole("button", { name: "Reading the story…" })).toHaveAttribute("aria-busy", "true");
+  const reading = page.getByRole("button", { name: "Reading the story…" });
+  await expect(reading).toHaveAttribute("aria-busy", "true");
   await tick(page, GIRL.slice(0, 5));
   await press(page, "Tick all 6 registries");
-  await expect(page.getByRole("button", { name: "Ask 6 registries about 5 signs" })).toBeEnabled({ timeout: 1_000 });
+  await expect(page.getByRole("button", { name: "Ask 6 registries about 5 signs" })).toBeEnabled();
+  await expect(reading).toHaveAttribute("aria-busy", "true");
+  fail();
   await says(page, "The assistant could not mark the signs. Read the list and tick them yourself.");
   await expect(ticked(page)).toHaveCount(11);
 });
