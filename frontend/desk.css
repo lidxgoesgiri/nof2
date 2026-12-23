@@ -41,7 +41,7 @@
 .sides :is(th, td) { padding: 0; }
 .sides thead tr { align-items: end; min-height: 40px; padding-block: 0 6px; font-size: 16px; line-height: 21px; }
 .sides thead :nth-child(2) { padding-right: 20px; text-align: center; }
-.sides thead :last-child { font-size: 15px; line-height: 19px; text-align: right; }
+.sides thead th:last-child { font-size: 15px; line-height: 19px; text-align: right; }
 .sides tbody { border-top: 2px solid var(--pine); }
 .sides tbody tr + tr { border-top: 1px solid var(--line); }
 .sides tbody th { display: grid; grid-template-columns: 38px minmax(0, 1fr); align-items: baseline; padding-right: 14px; font-weight: 400; }
@@ -139,7 +139,7 @@
   .sides tr { position: relative; grid-template-columns: minmax(0, 1fr) 46px minmax(0, 1fr); align-items: start; padding-block: 9px 26px; font-size: 16px; line-height: 21px; }
   .sides thead tr { padding-bottom: 8px; }
   .sides thead :nth-child(2) { padding: 0; line-height: 18px; }
-  .sides thead :last-child { display: none; }
+  .sides thead th:last-child { display: none; }
   .sides tbody th { display: block; padding: 0; }
   .sides tbody i { position: absolute; bottom: 5px; left: 0; font-size: 15px; line-height: 20px; }
   .sides .seen { position: absolute; bottom: 5px; left: 34px; font-size: 15px; line-height: 20px; text-align: left; }

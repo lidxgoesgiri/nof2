@@ -68,6 +68,7 @@ test("no press is lost on a slow connection: not while the last step ends, and n
   await (await read).finished();
   await page.waitForTimeout(200);
   await page.mouse.up();
+  await page.getByRole("dialog", { name: "End this contact?" }).getByRole("button", { name: "End the contact" }).click();
   await says(page, "This contact is closed.");
 });
 
