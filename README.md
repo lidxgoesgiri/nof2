@@ -1,10 +1,12 @@
 # N of 2
 
+![A paper house with the flap of an envelope as its roof, and six closed envelopes that all say "Received". Above them: Is there another child like mine?](frontend/social.png)
+
 **Helps parents of a child without a diagnosis ask many patient registries at once: is there another child like mine? The child's story never goes to a registry or to another family.**
 
 **[Open the demo](https://n-of-2.vercel.app)** · [How it works](docs/architecture.md) · [Who sees what](docs/privacy.md) · [Limits](docs/limits.md) · [Data](docs/data.md) · [API](contract)
 
-> Status: all eight sites are online, and the whole way from a question to a letter works there, with buttons and with agents. The pages have no design yet, and the agents have only been tested with a script in place of a real model.
+> Status: all eight sites are online, and the whole way from a question to a letter works there, with buttons and with agents. The agents have only been tested with a script in place of a real model.
 
 ## The problem
 
@@ -46,15 +48,25 @@ Every family and every registry is a site of its own, with its own agents, addre
 
 [More about the agents](agents/README.md).
 
+## Why the pages look like this
+
+A family's home is drawn as a paper house, and its roof is the flap of an envelope. Open, it is a home. Closed, it is a question that nobody has read.
+
+- **Six answers look the same on purpose.** Every registry that keeps a question says "received", so every envelope closes in the same way, in the order of the list. [Why that tells nothing](docs/privacy.md#why-received-tells-nothing).
+- **Motion explains a step, then it stops.** The front page shows the way from a story to a letter while somebody scrolls. "Pause motion" is on every page. Without motion, or without JavaScript, every scene stands there complete.
+- **A keyboard is enough.** [The whole demo runs with Tab and Enter alone](e2e/access.spec.ts), also in a window of 320 by 256 pixels, and axe finds nothing serious at any step. [Where nobody has tried it yet](docs/limits.md#only-chrome-has-shown-these-pages).
+- **Plain HTML, CSS and JavaScript.** There is no framework to load. [How the pages are made](docs/architecture.md#how-a-page-is-made).
+
 ## Try it
 
-No account and no AI key is needed: without a key, a script answers in the chat. It knows the questions that the page suggests. Every visit is a private copy of the demo, and it lasts 72 hours.
+No account and no AI key is needed: without a key, a script answers in the chat. It knows the questions that the page suggests. Every visit is a private copy of the demo, and it lasts 72 hours. Where there is a yellow button, it is the next step.
 
-1. Open https://n-of-2.vercel.app. Tick the signs of the girl in the story, or first type "Read my story and find the signs in it." in the chat. Then ask all six registries.
-2. All six say that they have the question, sealed. Press "See what each registry holds of A1".
-3. Go to the desk of Dahlia. Open the pair that waits there, look closer, and open a contact.
-4. Ask both homes about the proposed terms until they agree. Then send the letter.
-5. Go to the other family's page. The letter is there, and the first family has the same one.
+1. Open https://n-of-2.vercel.app and press "Open the demo". You now sit in the place of a made-up parent, with the story of a girl in front of you.
+2. Press "Find the signs in this story". Tick the seven marked signs and all six registries, and ask them. A dialog shows exactly what leaves the page.
+3. All six say "Received". "See what each registry holds of A1" reads it back from each of them.
+4. Press "Sit at Dahlia's desk". You are a coordinator now. Open P1, look closer, and open a contact.
+5. Ask both homes about the proposed terms until they agree. Then send the letter.
+6. Press "Open the other family's page". The letter is there, and the first family has the same one.
 
 On your own computer you need Node 24, Docker, and Chrome for the browser tests:
 
@@ -65,15 +77,16 @@ npm run dev      # http://localhost:4101 to http://localhost:4108
 
 ## Check it
 
-`npm run verify` runs every check from an empty start, in about three minutes. Stop `npm run dev` first. Each part also runs alone:
+`npm run verify` runs every check from an empty start, in about ten minutes. Stop `npm run dev` first. Each part also runs alone:
 
 | Command | What it checks |
 |---|---|
 | `npm test` | The matching rule, the servers and the agents' actions |
 | `npm run smoke` | One visit through all eight sites over plain HTTP |
-| `npm run e2e` | Whole stories in Chrome, with buttons and with agents |
+| `npm run e2e` | Whole stories in Chrome, with buttons, with agents, and with the keyboard alone |
 | `npm run conformance` | The contest's own checker, fetched at the commit in [`agents/official.json`](agents/official.json) |
 | `npm run leak` | Whether an answer gives away that there is a match. [How it works](tools/leak-check/README.md), last run [on one computer](evidence/leak.json) and [online](evidence/leak-online.json) |
+| `npm run speed` | How fast and how smooth the front page is on a middling phone, as far as one computer can play that. The sites have to run |
 | `npm run measure` | How often the matching rule is right. [The numbers](evidence/matching.md) |
 
 ## Two tools to take along
@@ -103,5 +116,6 @@ We found none that combines these three: a family asks registries directly, each
 - Written from scratch for the [Open Agentic Web Challenge](https://cognizant-agenticweb.devpost.com/); the first commit is from 22 December 2026. `agents/runtime` and `agents/builder` are unchanged copies from the [contest's repository](https://github.com/cognizant-ai-labs/agentic-web), under Apache-2.0.
 - This service uses the Human Phenotype Ontology (release 2026-12-09). Find out more at http://www.human-phenotype-ontology.org
 - Case reports come from [phenopacket-store](https://github.com/monarch-initiative/phenopacket-store) 0.1.28, under BSD-3-Clause.
+- The typefaces are [Besley](https://github.com/indestructible-type/Besley) and [Atkinson Hyperlegible Next](https://github.com/googlefonts/atkinson-hyperlegible-next), under the SIL Open Font License. Their licences lie beside them in [`frontend/fonts`](frontend/fonts).
 
 Licensed under [Apache-2.0](LICENSE).

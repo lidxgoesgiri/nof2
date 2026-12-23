@@ -21,6 +21,10 @@ It plays the same agents and uses their real tools, but it only knows the questi
 
 A free key may reach its limit. To compare the rules of six registries, the helper asks six other sites, and that takes at least 14 calls to the model, some of them at the same time. When a provider refuses one, the chat says so, and the buttons still work.
 
+## Only Chrome has shown these pages
+
+The stories run in Chrome on one computer, in windows from 320 to 2,560 pixels wide. No real phone, no screen reader, and neither Safari nor Firefox has been tried yet. The front page moves with the newest means of a stylesheet. In a browser that does not have them, its scenes should stand still and complete.
+
 ## One team made all eight sites
 
 The sites have separate addresses, databases and keys, and they treat each other as strangers. The same people wrote all of them, though, and they run with one hosting provider. Six real registries would bring their own staff, rules and doubts. No coordinator, genetic counsellor or parent outside the team has tried it yet.

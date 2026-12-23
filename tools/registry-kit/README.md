@@ -10,7 +10,7 @@ npm run reset    # empties the local databases and fills them again
 npm run dev      # Ginkgo is at http://localhost:4109
 ```
 
-The family's page now offers seven registries. [`example.csv`](example.csv) holds eight published children with diseases of the muscles, nerves and brain. To see one of them come up, choose "A child from a paper, PMID 19949040" on http://localhost:4101, tick its signs, ask Ginkgo, and go to its desk.
+The family's page now offers seven registries. [`example.csv`](example.csv) holds eight published children with diseases of the muscles, nerves and brain. To see one of them come up, open http://localhost:4101/#question, choose "A child from a paper, PMID 19949040" under "Whose page is this?", tick its signs, ask Ginkgo, and go to its desk.
 
 ## The list
 

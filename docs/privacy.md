@@ -29,7 +29,7 @@ A family that heard "we may have somebody" and then nothing would be worse off t
 - A registry does not compare a question when it arrives. It compares when a coordinator opens the desk.
 - It answers every question it keeps with the same status, headers and words.
 - Taking a question back takes at least a tenth of a second, whether or not a contact was open.
-- The family's page says "sealed" for all of them, and says that it does not know more.
+- The family's page closes the same envelope for all of them, and says that it never learns more.
 
 [`tools/leak-check`](../tools/leak-check/README.md) tries to tell the two kinds of question apart from the outside, by content and by time. It found a real leak in an early version. The last runs, [on one computer](../evidence/leak.json) and [over the internet](../evidence/leak-online.json), found none, and each did find the leak that is built into its control.
 
