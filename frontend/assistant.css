@@ -1,4 +1,4 @@
-/* The assistant: a column beside the page where there is room, else a bar at the bottom with a sheet that rises from behind it.
+/* The assistant: a column beside the rooms where there is space for it, else a bar at the bottom with a sheet that rises from behind it.
    Most parts belong to the contest's runtime. It adds its own styles after this file, so every rule for them names #agent-app. */
 :root:has(.talk) { --foot: var(--bar); }
 .grid { padding-bottom: var(--foot); }
@@ -209,12 +209,12 @@
 }
 @media (width < 900px) and (height < 600px) { #agent-app .ns-settings-body { position: static; max-height: none; margin-bottom: 16px; padding-inline: 0; border: 0; } }
 
-/* The column beside the page. In a window lower than 600 px it is a bar at every width. */
+/* The column beside the rooms. In a window lower than 600 px, and on the front page, it is a bar at every width. */
 @media (width >= 1200px) and (height >= 600px) {
-  :root:has(.talk.column) { --foot: 0px; --talk: 340px; }
-  .grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--talk); align-items: start; }
-  .talk.column { position: sticky; top: var(--head); z-index: 5; height: calc(100svh - var(--head)); border-left: 2px solid var(--pine); background: var(--paper); pointer-events: auto; }
-  .talk.column #agent-app {
+  :root[data-view="rooms"]:has(.talk) { --foot: 0px; --talk: 340px; }
+  :root[data-view="rooms"] .grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--talk); align-items: start; }
+  :root[data-view="rooms"] .talk { position: sticky; top: var(--head); z-index: 5; height: calc(100svh - var(--head)); border-left: 2px solid var(--pine); background: var(--paper); pointer-events: auto; }
+  :root[data-view="rooms"] .talk #agent-app {
     grid-template: auto auto auto auto auto minmax(0, auto) minmax(120px, 1fr) auto auto auto / minmax(0, 1fr) 72px; align-content: start; column-gap: 8px; padding: 14px 16px 8px;
     :is(.back, .base, .t-show) { display: none; }
     :is(.t-name, .t-who, .t-warn, .t-knows, .ns-msgs, .ns-llmbadge, .ns-devtoggle, [data-ns-slot="agents"], [data-ns-slot="settings"]), #ns-newchat { grid-column: 1 / -1; z-index: auto; visibility: visible; transform: none; transition: none; }
@@ -243,34 +243,34 @@
     .ns-settings > summary { min-height: 40px; font-size: 15px; }
     .ns-settings-body { inset: auto 0 100%; width: auto; max-height: calc(100svh - var(--head) - 120px); }
   }
-  .talk.column[data-state] #agent-app .t-name { display: block; }
+  :root[data-view="rooms"] .talk[data-state] #agent-app .t-name { display: block; }
 }
-@media (1200px <= width < 1440px) and (height >= 600px) { .talk.column #agent-app .ns-consent-actions button { padding: 0 8px; } }
+@media (1200px <= width < 1440px) and (height >= 600px) { :root[data-view="rooms"] .talk #agent-app .ns-consent-actions button { padding: 0 8px; } }
 @media (width >= 1440px) and (height >= 600px) {
-  :root:has(.talk.column) { --talk: 380px; }
-  .talk.column #agent-app { padding-inline: 18px 20px; }
+  :root[data-view="rooms"]:has(.talk) { --talk: 380px; }
+  :root[data-view="rooms"] .talk #agent-app { padding-inline: 18px 20px; }
 }
 /* A short column has no room for the whole card beside everything else. */
-@media (width >= 1200px) and (600px <= height < 800px) { .talk.column:has(.ns-consent-actions) #agent-app :is(.t-knows, #ns-newchat) { display: none; } }
-@media (width >= 1200px) and (740px <= height < 840px) { .talk.column .suggestions { max-height: 162px; overflow-y: auto; } }
+@media (width >= 1200px) and (600px <= height < 800px) { :root[data-view="rooms"] .talk:has(.ns-consent-actions) #agent-app :is(.t-knows, #ns-newchat) { display: none; } }
+@media (width >= 1200px) and (740px <= height < 840px) { :root[data-view="rooms"] .talk .suggestions { max-height: 162px; overflow-y: auto; } }
 /* Lower still, as in the window of a laptop of 1366 × 768: the questions stand in one row, as on a phone. */
 @media (width >= 1200px) and (600px <= height < 740px) {
-  .talk.column #agent-app {
+  :root[data-view="rooms"] .talk #agent-app {
     grid-template-rows: auto auto auto auto auto minmax(0, auto) minmax(72px, 1fr) auto auto auto;
     .ns-msgs { min-height: 72px; }
     .suggestions { flex-direction: row; flex-wrap: nowrap; max-height: none; margin-inline: -16px; padding: 0 16px 2px; overflow: auto hidden; }
     .suggestions button { max-width: none; white-space: nowrap; }
   }
-  .talk.column:has(.ns-consent-actions) #agent-app :is(.t-warn, [data-ns-slot="agents"]) { display: none; }
+  :root[data-view="rooms"] .talk:has(.ns-consent-actions) #agent-app :is(.t-warn, [data-ns-slot="agents"]) { display: none; }
 }
 /* A finger needs 44 px, also on a wide tablet. */
-@media (pointer: coarse) { .talk #agent-app :is(.t-knows > summary, .suggestions button, #ns-newchat, .ns-settings > summary) { min-height: 44px; } }
+@media (pointer: coarse) { .talk #agent-app :is(.t-knows > summary, .suggestions button, #ns-newchat, .ns-settings > summary) { min-height: 44px !important; } }
 /* From 900 px on the page stays in use while the sheet is open. What gets the focus comes to rest above the sheet, and the end of the page can be pulled up above it. */
 @media (width >= 900px) and (height >= 600px) {
   html:has(.talk[data-open="true"]) { scroll-padding-bottom: calc(clamp(480px, 70svh, 640px) + 16px); }
   body:has(.talk[data-open="true"]) { padding-bottom: calc(clamp(480px, 70svh, 640px) - var(--bar)); }
 }
 @media (width >= 1200px) and (height >= 600px) {
-  html:has(.talk.column) { scroll-padding-bottom: 16px; }
-  body:has(.talk.column) { padding-bottom: 0; }
+  html[data-view="rooms"]:has(.talk) { scroll-padding-bottom: 16px; }
+  [data-view="rooms"] body:has(.talk) { padding-bottom: 0; }
 }

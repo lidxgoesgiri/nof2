@@ -9,7 +9,7 @@ test("every place has a roof of its own, and a registry nobody drew one for stil
   assert.ok(!places.includes("extra"));
   assert.equal(placeOf("Gentiana Skeletal Dysplasia"), "extra");
   // Two places must not look alike either: the drawing itself has to differ, not only its name.
-  const drawings = [...String(linings()).matchAll(/<pattern id="([\w-]+)-m"[^>]*>(.*?)<\/pattern>/g)].map(([, place, drawing]) => ({ place: place!, drawing: drawing! }));
+  const drawings = [...String(linings()).matchAll(/<pattern id="([\w-]+)-l"[^>]*>(.*?)<\/pattern>/g)].map(([, place, drawing]) => ({ place: place!, drawing: drawing! }));
   assert.deepEqual(drawings.map(({ place }) => place).sort(), [...places, "extra"].sort());
   assert.equal(new Set(drawings.map(({ drawing }) => drawing)).size, 9);
 });

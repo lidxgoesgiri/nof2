@@ -36,7 +36,8 @@ Never add a sign that the story does not describe, and never name a disease.
 {reading_rules}`,
     }],
     page: {
-      start: "home", heading: site.name,
+      // Its first home also has the front page of the whole demo.
+      start: "home", heading: site.name, front: asks,
       line: asks ? "Everything here is made up, or comes from a published paper. Please don't type in anything about a real child." : "You changed seats. In real life you could never open another family's page.",
     },
   };

@@ -8,17 +8,18 @@ const talks = (page: Page) => expect(page.getByPlaceholder("Type a request…"))
 /** Says yes in the dialog that stands open. */
 const sendIt = (page: Page) => letter(page).getByRole("button", { name: "Send the signs" }).click();
 
-test("from the story to the letter in thirteen presses", async ({ page }) => {
+test("from the front page to the letter in fourteen presses", async ({ page }) => {
   const steps = ["Find the signs in this story", "Tick the 7 marked signs", "Tick all 6 registries", "Ask 6 registries about 7 signs", "Send the signs", "Sit at Dahlia's desk", "Open P1", "Look closer", "Open a contact",
     "Ask both homes about the first package", "Ask both homes about the next package", "Send the letter to both families", "Open the other family's page"];
   await page.goto("/");
+  await page.getByRole("main").getByRole("link", { name: "Open the demo" }).first().click();
   for (const step of steps) await press(page, step);
   await expect(page.getByRole("heading", { name: "A letter from the Dahlia registry" })).toBeVisible();
-  expect(steps).toHaveLength(13);
+  expect(1 + steps.length).toBe(14);
 });
 
 test("nothing is ticked before somebody ticks it, and the page says what is still missing", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await expect(page.getByRole("checkbox", { name: "Fern" })).toBeVisible();
   await expect(ticked(page)).toHaveCount(0);
   const says = async (words: string, can = false) => { await expect(bar(page).getByRole("status")).toHaveText(words); await expect(bar(page).getByRole("button")).toBeEnabled({ enabled: can }); };
@@ -40,7 +41,7 @@ test("nothing is ticked before somebody ticks it, and the page says what is stil
 });
 
 test("registries can be chosen by what they share, and a double click counts once", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await child(page, "A child from a paper, PMID 24613577");
   await expect(page.locator("main").getByRole("link", { name: "PubMed 24613577" })).toHaveAttribute("href", "https://pubmed.ncbi.nlm.nih.gov/24613577/");
   // After the first click "Untick all" stands in the same place.
@@ -60,7 +61,7 @@ test("registries can be chosen by what they share, and a double click counts onc
 });
 
 test("every room has an address, Back leaves one room, and a room begins at its top", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   const at = (name: string) => expect(page.locator("main").getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
   await at("The signs");
   await page.evaluate(() => scrollTo(0, 500));
@@ -87,7 +88,7 @@ test("every room has an address, Back leaves one room, and a room begins at its 
 test("without a yes nothing leaves the page, and the ticks stay", async ({ page }) => {
   const written: string[] = [];
   page.on("request", request => { if (request.method() === "PUT") written.push(request.url()); });
-  await page.goto("/");
+  await page.goto("/#question");
   await tick(page, [...GIRL.slice(0, 4), "Aster"]);
   await press(page, "Ask 1 registry about 4 signs");
   // It opens on its heading, so a stray Enter presses nothing.
@@ -105,7 +106,7 @@ test("without a yes nothing leaves the page, and the ticks stay", async ({ page 
 });
 
 test("a question that could not be sent stays on the page, and sending it again makes only one", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await tick(page, GIRL);
   await press(page, "Tick all 6 registries");
   // The question gets through. Its answer does not.
@@ -125,7 +126,7 @@ test("a question that could not be sent stays on the page, and sending it again 
 });
 
 test("the guide knows the script of the demo, and leaves a question alone that does not follow it", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await ask(page, GIRL.slice(0, 5));
   await expect(guide(page)).toContainText("This story is made to go on at Dahlia's desk, with exactly the 7 marked signs.");
   await expect(guide(page)).toContainText("Only this guide knows that. A real family's page never does.");
@@ -141,7 +142,7 @@ test("the guide knows the script of the demo, and leaves a question alone that d
 test("the guide's desk opens when the question has arrived there, and the page says when all have it", async ({ page }) => {
   const late = (one: any) => one.registry_id === "reg-4" ? { ...one, state: "waiting" } : one;
   await page.route("**/api/v1/asks/*", changed(asked => ({ ...asked, envelopes: asked.envelopes.map(late) })));
-  await page.goto("/");
+  await page.goto("/#question");
   await tick(page, GIRL);
   await press(page, "Tick all 6 registries");
   await press(page, "Ask 6 registries about 7 signs");
@@ -158,7 +159,7 @@ test("the guide's desk opens when the question has arrived there, and the page s
 });
 
 test("a page that somebody comes back to no longer says that it opens another one", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await ask(page, GIRL);
   await page.route("http://localhost:4106/**", route => route.abort("aborted"));
   await press(page, "Sit at Dahlia's desk");
@@ -169,7 +170,7 @@ test("a page that somebody comes back to no longer says that it opens another on
 });
 
 test("a child with an open question cannot ask another one, and the page says what to do", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await ask(page, GIRL);
   await room(page, "New question");
   await expect(bar(page)).toContainText("A1 is with 6 registries. Take it back before you ask again.");
@@ -185,7 +186,7 @@ test("a child with an open question cannot ask another one, and the page says wh
 });
 
 test("each marked sign points at its own words in the story", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await press(page, "Find the signs in this story");
   await says(page, "The assistant marked 7 signs. Tick the ones that are right.");
   await expect(page.locator(".story q")).toHaveCount(7);
@@ -203,7 +204,7 @@ test("each marked sign points at its own words in the story", async ({ page }) =
 
 test("nobody has to wait for the assistant, and one that marks nothing says so", async ({ page }) => {
   await page.route("**/api/llm/**", async route => { await new Promise(done => setTimeout(done, 1_500)); await route.abort(); });
-  await page.goto("/");
+  await page.goto("/#question");
   await talks(page);
   await press(page, "Find the signs in this story");
   await expect(page.getByRole("button", { name: "Reading the story…" })).toHaveAttribute("aria-busy", "true");
@@ -216,13 +217,13 @@ test("nobody has to wait for the assistant, and one that marks nothing says so",
 
 test("without the assistant the button that needs it says what to do instead", async ({ page }) => {
   await page.route("**/runtime/**", route => route.abort());
-  await page.goto("/");
+  await page.goto("/#question");
   await press(page, "Find the signs in this story");
   await says(page, "The assistant could not mark the signs. Read the list and tick them yourself.");
 });
 
 test("a sign somebody stands on keeps the focus when the assistant marks it", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await talks(page);
   await page.getByRole("button", { name: "Find the signs in this story" }).evaluate((button: HTMLElement) => button.click());
   const tremor = page.getByRole("checkbox", { name: /^Tremor/ });
@@ -236,7 +237,7 @@ test("a registry that changed its rules turns the question down until the parent
   let new_rules = false;
   await page.route("**/api/v1/registries*", changed(({ registries }) => ({ registries: registries.map((one: any) => one.id === "reg-4" && new_rules ? { ...one, policy: { ...one.policy, version: "1f2e3d4c", facts: { ...one.policy.facts, keeps_question_days: 365 } } } : one) })));
   await page.route("**/api/v1/asks/*", changed(asked => { new_rules = true; return { ...asked, envelopes: asked.envelopes.map((one: any) => one.registry_id === "reg-4" ? { ...one, state: "refused", refusal: "policy-changed" } : one) }; }));
-  await page.goto("/");
+  await page.goto("/#question");
   await tick(page, GIRL);
   await press(page, "Tick all 6 registries");
   await press(page, "Ask 6 registries about 7 signs");
@@ -256,7 +257,7 @@ test("what a registry calls itself is shown as it is written, also when it is lo
   const name = "<b>Rare</b> & Undiagnosed Children";
   await page.route("**/api/v1/registries*", changed(({ registries }) => ({ registries: registries.map((one: any) => one.id === "reg-3" ? { ...one, name } : one) })));
   await page.setViewportSize({ width: 320, height: 640 });
-  await page.goto("/");
+  await page.goto("/#question");
   await tick(page, [...GIRL.slice(0, 4), name]);
   await press(page, "Ask 1 registry about 4 signs");
   await expect(letter(page).getByText(`To ${name}, under the rules shown on this page.`)).toBeVisible();
@@ -268,7 +269,7 @@ test("what a registry calls itself is shown as it is written, also when it is lo
 
 test("registries that are all away leave one sentence, and the page asks them again", async ({ page }) => {
   await page.route("**/api/v1/registries*", changed(({ registries }) => ({ registries: registries.map((one: any) => ({ ...one, reachable: false, policy: null })) })));
-  await page.goto("/");
+  await page.goto("/#question");
   await expect(page.getByRole("heading", { name: "The registries do not answer right now." })).toBeVisible();
   await page.unroute("**/api/v1/registries*");
   await lookAgain(page);
@@ -276,7 +277,7 @@ test("registries that are all away leave one sentence, and the page asks them ag
 });
 
 test("whoever comes back finds the page reading, not empty", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await ask(page, GIRL);
   await page.route(/\/api\/v1\/(asks|letters|registries)$/, async route => { await new Promise(done => setTimeout(done, 1_200)); await route.continue(); });
   await page.reload();
@@ -302,7 +303,7 @@ test("wishes that could not be kept stay on the page", async ({ page }) => {
 });
 
 test("one thing at a time asks for the parent", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/#question");
   await expect.poll(() => marigold(page)).toEqual(["Find the signs in this story"]);
   await press(page, "Find the signs in this story");
   await expect.poll(() => marigold(page)).toEqual(["Tick the 7 marked signs"]);
@@ -326,7 +327,7 @@ test("one thing at a time asks for the parent", async ({ page }) => {
 
 for (const width of [1440, 1200, 1024, 900, 640, 375, 320]) test(`every room fits a window of ${width} px, and a finger finds every control`, async ({ page }) => {
   await page.setViewportSize({ width, height: 800 });
-  await page.goto("/");
+  await page.goto("/#question");
   await press(page, "Find the signs in this story");
   await says(page, "The assistant marked 7 signs. Tick the ones that are right.");
   await fits(page, "New question");
@@ -347,7 +348,7 @@ for (const width of [1440, 1200, 1024, 900, 640, 375, 320]) test(`every room fit
 
 test("on a phone the story folds, and what a registry holds opens line by line", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
-  await page.goto("/");
+  await page.goto("/#question");
   const whole = page.getByRole("button", { name: "Read the whole story" }), tall = async () => (await page.locator(".story").boundingBox())!.height, folded = await tall();
   await expect(whole).toHaveAttribute("aria-expanded", "false");
   // Until something is ticked, nothing covers the page but the assistant's bar.

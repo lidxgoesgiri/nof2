@@ -14,6 +14,8 @@ export type Directory = {
   sites: Record<SiteId, { kind: "home" | "registry"; slug: string; name: string }>;
   /** whether each site pays for the model calls of visitors without a key online. If not, a script answers them */
   site_pays: boolean;
+  /** the address of the repository, or null as long as nobody else can open it */
+  source: string | null;
 } & Record<Environment, Record<SiteId, Entry>>;
 
 /** Every address and public key a server may talk to. Nothing else is ever contacted. */

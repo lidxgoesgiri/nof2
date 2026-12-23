@@ -1,9 +1,9 @@
-// Where the conversation with the assistant stands: a column beside the page where there is room, else a bar at the bottom and a sheet that rises from behind it.
+// Where the conversation with the assistant stands: a column beside the rooms where there is space for it, else a bar at the bottom and a sheet that rises from behind it.
 import { tell } from "./parts.js";
 
 const find = (/** @type {string} */ selector) => /** @type {HTMLElement} */ (document.querySelector(selector));
 const isOpen = () => find(".talk").dataset.open === "true";
-const beside = () => find(".talk").matches(".column") && innerWidth >= 1200 && innerHeight >= 600;
+const beside = () => document.documentElement.dataset.view === "rooms" && innerWidth >= 1200 && innerHeight >= 600;
 /** On a phone and in a low window the open sheet covers the page. */
 const covers = () => isOpen() && !beside() && (innerWidth < 900 || innerHeight < 600);
 /** The first card that still waits for a yes. It is asked about first. */

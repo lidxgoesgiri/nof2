@@ -60,8 +60,10 @@ test("the visitor's own key goes to the provider, and the site itself only answe
 test("every page has a frame that works before any script runs", () => {
   for (const [id, folder] of FOLDERS) {
     const page = readFileSync(at(id, folder, "index.html"), "utf8"), where = `${id}/${folder}`, ids = [...page.matchAll(/ id="([^"]+)"/g)].map(([, one]) => one);
-    assert.equal([...page.matchAll(/<h1[ >]/g)].length, 1, `${where}: one name for the place`);
-    assert.match(page, new RegExp(`<title>[^<]*${DIRECTORY.sites[id].name}[^<]*, N of 2</title>`), where);
+    // The first home has two views, and only one of them is ever shown.
+    const views = page.split("<main ").slice(1), title = new RegExp(`<title>[^<]*${DIRECTORY.sites[id].name}[^<]*, N of 2</title>`);
+    assert.deepEqual(views.map(view => [...view.matchAll(/<h1[ >]/g)].length), where === "home-a/" ? [1, 1] : [1], `${where}: one name for each view`);
+    if (where === "home-a/") assert.match(views[1]!, /^id="content" [^>]*data-title="First family home, N of 2"/); else assert.match(page, title, where);
     assert.equal(new Set(ids).size, ids.length, `${where}: no id twice`);
     // A room of a home has an address, but nothing on the page may answer to it: a browser would jump there.
     const rooms: string[] = folder ? [] : (ROOMS[DIRECTORY.sites[id].slug] ?? []).map(([room]) => room);

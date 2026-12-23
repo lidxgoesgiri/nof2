@@ -8,16 +8,18 @@ import { patch } from "./patch.js";
 import { ROOMS, tabLinks } from "./place.js";
 import { startPage } from "./start.js";
 
-const rooms = ROOMS[place()].map(([room]) => room), named = () => location.hash.slice(1) || rooms[0];
+const rooms = ROOMS[place()].map(([room]) => room);
+/** The room that the address names: "" while the front page is open, and none for the skip link, which has an address too. */
+const named = () => document.documentElement.dataset.view === "landing" ? "" : rooms.find(one => one === (location.hash.slice(1) || rooms[0]));
 
-/** The address says which room is open, so that Back leaves one room, and a link can lead into one. */
+/** The address says which room is open, so that Back leaves one room, and a link can lead into one. What the assistant changes writes its room there too, and landing.js opens it. */
 const followAddress = () => {
-  let now = rooms[0];
+  let now = named() ?? rooms[0];
   const enter = () => {
-    const room = rooms.find(one => one === named());
-    // The skip link has an address too, and it is no room.
-    if (!room) return;
-    if (room !== home.get().tab) tell("");
+    const room = named(), { tab } = home.get();
+    if (room === undefined || room === tab) return;
+    // What a new visit reads first waits behind the front page until somebody comes in.
+    if (tab || !document.querySelector(".news-line.with-page")) tell("");
     home.show(room);
   };
   home.show(now);
@@ -25,10 +27,10 @@ const followAddress = () => {
     const { tab } = home.get();
     if (tab === now) return;
     now = tab;
-    if (named() !== tab) history.pushState(null, "", `#${tab}`);
-    scrollTo(0, 0);
+    if (named() !== tab) location.hash = tab;
+    // Whoever goes back to the front page returns to where they left it.
+    if (tab) scrollTo(0, 0);
   });
-  enter();
   addEventListener("hashchange", enter);
 };
 

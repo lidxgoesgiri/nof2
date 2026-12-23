@@ -3,7 +3,7 @@
 /**
  * @typedef {{
  *   folder: string, name: string, front_man: string, brand: string, description: string, sample_queries: string[], agents: object[],
- *   partners?: { url: string, label: string }[], actions: string, agentTools: string[], shares?: { list: string, callers: string[] }, page: { start: string, heading: string, line: string }
+ *   partners?: { url: string, label: string }[], actions: string, agentTools: string[], shares?: { list: string, callers: string[] }, page: { start: string, heading: string, line: string, front?: boolean }
  * }} Network
  */
 
