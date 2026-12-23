@@ -1,20 +1,16 @@
-import { expect, test, type Page, type Route } from "@playwright/test";
-import { ask, child, GIRL, letter, lookAgain, press, question, room, says, takeBack, tick } from "./story.ts";
+import { expect, test, type Page } from "@playwright/test";
+import { ask, changed, child, fits, GIRL, letter, lookAgain, marigold, press, question, room, says, takeBack, tick } from "./story.ts";
 
 // The rooms of a family's home: what a parent finds there, and what the page does when something goes another way.
 const bar = (page: Page) => page.locator(".act"), ticked = (page: Page) => page.getByRole("checkbox", { checked: true }), marked = (page: Page) => page.getByRole("checkbox", { name: / from / });
 const guide = (page: Page) => page.getByRole("complementary", { name: "Demo guide" });
 const talks = (page: Page) => expect(page.getByPlaceholder("Type a request…")).toBeVisible();
-/** Passes an answer of the server on, with something in it changed. */
-const changed = (change: (body: any) => any) => async (route: Route) => { const answer = await route.fetch(); await route.fulfill({ response: answer, json: change(await answer.json()) }); };
 /** Says yes in the dialog that stands open. */
 const sendIt = (page: Page) => letter(page).getByRole("button", { name: "Send the signs" }).click();
-/** Everything somebody sees on the page in the one colour that waits for a person. */
-const marigold = (page: Page) => page.evaluate(() => [...document.querySelectorAll("main button, main a")].filter(one => getComputedStyle(one).backgroundColor === "rgb(249, 178, 51)" && one.checkVisibility()).map(one => one.textContent!.trim()));
 
 test("from the story to the letter in thirteen presses", async ({ page }) => {
   const steps = ["Find the signs in this story", "Tick the 7 marked signs", "Tick all 6 registries", "Ask 6 registries about 7 signs", "Send the signs", "Sit at Dahlia's desk", "Open P1", "Look closer", "Open a contact",
-    "Ask both homes about the first package", "Ask both homes about the next package", "Send the letter to both families", "Go to the other family's page"];
+    "Ask both homes about the first package", "Ask both homes about the next package", "Send the letter to both families", "Open the other family's page"];
   await page.goto("/");
   for (const step of steps) await press(page, step);
   await expect(page.getByRole("heading", { name: "A letter from the Dahlia registry" })).toBeVisible();
@@ -333,29 +329,20 @@ for (const width of [1440, 1200, 1024, 900, 640, 375, 320]) test(`every room fit
   await page.goto("/");
   await press(page, "Find the signs in this story");
   await says(page, "The assistant marked 7 signs. Tick the ones that are right.");
-  const fits = async (where: string) => {
-    expect(await page.evaluate(() => document.documentElement.scrollWidth), where).toBe(width);
-    // Six envelopes in a row, a long name: nothing reaches over the edge of the card it lies on.
-    expect(await page.evaluate(() => [...document.querySelectorAll("main .question, main .guide, main .regs-card")].flatMap(card => { const { paddingRight, borderRightWidth } = getComputedStyle(card), edge = card.getBoundingClientRect().right - parseFloat(paddingRight) - parseFloat(borderRightWidth);
-      return [...card.querySelectorAll("*")].flatMap(one => !one.closest("svg") && one.checkVisibility() && one.getBoundingClientRect().right > edge + 1 ? [`${one.textContent!.trim().slice(0, 40)}: ${Math.round(one.getBoundingClientRect().right - edge)} px too far`] : []); })), where).toEqual([]);
-    const least = width < 900 ? 44 : 24;
-    expect(await page.evaluate(least => [...document.querySelectorAll("main button, main select, main summary, main label:has(input), .tabs a")].filter(one => one.checkVisibility({ visibilityProperty: true }))
-      .flatMap(one => { const { width, height } = one.getBoundingClientRect(); return height < least - .5 || width < least - .5 ? [`${one.textContent!.trim().slice(0, 40)}: ${Math.round(width)} × ${Math.round(height)}`] : []; }), least), where).toEqual([]);
-  };
-  await fits("New question");
+  await fits(page, "New question");
   for (const step of ["Tick the 7 marked signs", "Tick all 6 registries", "Ask 6 registries about 7 signs"]) await press(page, step);
   await sendIt(page);
   await press(page, "See what each registry holds of A1");
   await expect(page.getByRole("table", { name: /^What each registry holds/ })).toBeVisible();
   await page.getByText("Other desks").click();
-  await fits("Sent");
+  await fits(page, "Sent");
   await room(page, "New question");
-  await fits("New question, locked");
+  await fits(page, "New question, locked");
   await room(page, "Wishes");
   await press(page, "French");
-  await fits("Wishes");
+  await fits(page, "Wishes");
   await room(page, "Letters");
-  await fits("Letters");
+  await fits(page, "Letters");
 });
 
 test("on a phone the story folds, and what a registry holds opens line by line", async ({ page }) => {

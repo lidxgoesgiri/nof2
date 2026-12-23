@@ -1,9 +1,8 @@
 import { startAssistant } from "./assistant.js";
 import { BROWSER } from "./api.js";
-import { html, Markup } from "./html.js";
+import { html } from "./html.js";
 import { motionButton, rememberMotion } from "./motion.js";
-import { draw, el } from "./panel.js";
-import { askFirst, button, listen, place, stuck, tell, whenPressed, why } from "./parts.js";
+import { askFirst, button, listen, stuck, tell, whenPressed, why } from "./parts.js";
 import { patch } from "./patch.js";
 import { createStore, takeSeat } from "./state.js";
 
@@ -17,6 +16,9 @@ const passFromLink = () => {
   if (pass) history.replaceState(null, "", location.pathname + location.search);
   return pass;
 };
+
+/** Whether a link was made for a blind review. Somebody else sent it, so only they can send another. @param {string} pass */
+const forReview = pass => { try { return JSON.parse(atob(pass.split(".")[0].replaceAll("-", "+").replaceAll("_", "/"))).kind === "review"; } catch { return false; } };
 
 /** A page that only shows something. It takes a seat, because the assistant needs one, and reads once. @param {string} [path] */
 export const readingPage = path => {
@@ -42,7 +44,7 @@ const ending = page => html`${motionButton()}${page.get().seat.role !== "reviewe
 
 /**
  * @param {Page} page
- * @param {{ view?: () => Markup | any[], greeting: string | (() => string), dialogs?: Parameters<typeof startAssistant>[1], opened?: string, arrived?: () => string, begin?: () => void, drawn?: () => void }} looks
+ * @param {{ view?: () => import("./html.js").Markup, greeting: string | (() => string), dialogs?: Parameters<typeof startAssistant>[1], opened?: string, arrived?: () => string, begin?: () => void, drawn?: () => void }} looks
  *   `view`: left out when the page says everything without a script. `opened`: what a new visit reads first. `arrived`: what somebody reads who changed seats.
  *   `begin`: what happens once the page has its seat, before it is drawn. `drawn`: what follows every drawing.
  */
@@ -54,7 +56,7 @@ export const startPage = async (page, { view, greeting, dialogs, opened, arrived
     // A press counts only when it ends on the button it began on, so nothing is drawn while one is held down.
     if (box.querySelector(":active")) { setTimeout(show, 50); return; }
     const { seat, trouble } = page.get(), shown = !view ? null : seat.ok ? view() : stuck(seat.reason ? seat : { reason: trouble ?? "offline" });
-    if (shown instanceof Markup) patch(box, shown); else if (shown) draw(box, [el("section", { className: `room-of ${place().startsWith("home-") ? "home" : "reg"} last` }, el("div", { className: "mid" }, shown.flat(Infinity).filter(Boolean)))]);
+    if (shown) patch(box, shown);
     if (seat.ok) patch(at("#end"), ending(page));
     drawn?.();
   };
@@ -74,7 +76,8 @@ export const startPage = async (page, { view, greeting, dialogs, opened, arrived
   if (alone) at("#assistant").remove();
   await started;
   const { trouble, seat } = page.get(), withPage = true;
-  if (trouble && seat.ok) tell(trouble !== "pass-not-valid" ? why({ reason: trouble }, "load the page again") : `That link can no longer be used: it works once, for five minutes. ${seat.is_new ? "This is a new demo world." : "You are still in the visit you had here."}`, { bad: true, withPage });
+  if (trouble && seat.ok) tell(trouble !== "pass-not-valid" ? why({ reason: trouble }, "load the page again") : forReview(pass ?? "") ? "This link can no longer be used. Please write to the person who sent it to you."
+    : `That link can no longer be used: it works once, for five minutes. ${seat.is_new ? "This is a new demo world." : "You are still in the visit you had here."}`, { bad: true, withPage });
   else if (seat.ok && pass && arrived && !alone) tell(arrived(), { withPage });
   show();
 

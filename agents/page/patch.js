@@ -9,8 +9,10 @@ const keyOf = (/** @type {any} */ node) => node.id || node.dataset?.key || undef
 const patchNode = (have, want) => {
   if (have.nodeType !== Node.ELEMENT_NODE) { if (have.data !== want.data) have.data = want.data; return; }
   // Whether a detail stands open is the reader's choice, and only the first drawing may make it.
-  for (const { name } of [...have.attributes]) if (!want.hasAttribute(name) && !(name === "open" && have.localName === "details")) have.removeAttribute(name);
-  for (const { name, value } of want.attributes) if (have.getAttribute(name) !== value && !(name === "open" && have.localName === "details")) have.setAttribute(name, value);
+  // A heading that was given the focus below can hold it only as long as it keeps its `tabindex`.
+  const theirs = (/** @type {string} */ name) => (name === "open" && have.localName === "details") || (name === "tabindex" && have === document.activeElement);
+  for (const { name } of [...have.attributes]) if (!want.hasAttribute(name) && !theirs(name)) have.removeAttribute(name);
+  for (const { name, value } of want.attributes) if (have.getAttribute(name) !== value && !theirs(name)) have.setAttribute(name, value);
   if (have.localName === "input") have.checked = want.hasAttribute("checked");
   // What somebody writes in a box is theirs, and another script fills what is marked as its own.
   if (have.localName === "textarea" || have.dataset?.own !== undefined) return;
@@ -52,7 +54,7 @@ export const patch = (box, markup) => {
   const again = at.id && document.getElementById(at.id);
   if (again && box.contains(again) && !again.disabled) return again.focus({ preventScroll: true });
   // The focus was on something that is gone. It goes to the heading of the nearest part that is still there, not to the top of the page.
-  const heading = above.filter(part => part.isConnected).map(part => part.querySelector("h1, h2, h3")).find(Boolean);
+  const heading = above.filter(part => part.isConnected).map(part => part.querySelector("h1, h2, h3, h4")).find(Boolean);
   if (!heading) return;
   heading.tabIndex = -1;
   heading.focus({ preventScroll: true });

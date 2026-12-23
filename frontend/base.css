@@ -151,9 +151,9 @@ details[open] > summary > .icon { rotate: 180deg; }
 .news-line { position: sticky; top: var(--head); z-index: 12; height: 0; }
 .news-line .mid { position: relative; }
 .news { position: absolute; top: 0; right: 0; display: flex; align-items: flex-start; gap: 10px; width: max-content; max-width: min(400px, 100%); padding: 10px 4px 10px 14px; border: 2px solid var(--pine); border-top: 0; border-radius: 0 0 3px 3px; background: var(--paper); font-size: 15px; line-height: 21px; transition: opacity var(--t-quick) var(--e-out); }
-/* Empty, it stays where a screen reader listens, but nobody can see or press it. */
-.news:has(#news:empty) { opacity: 0; pointer-events: none; }
-.news:has(#news:empty) button { visibility: hidden; }
+/* Empty, or when the page says the same beside the button, it stays where a screen reader listens, but nobody can see or press it. */
+:is(.news:has(#news:empty), .beside .news) { opacity: 0; pointer-events: none; }
+:is(.news:has(#news:empty), .beside .news) button { visibility: hidden; }
 .news #news { flex: 1; }
 .news button { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: -12px 0 -12px -4px; border: 0; background: none; color: var(--pine); cursor: pointer; }
 .news button .icon { width: 18px; height: 18px; }

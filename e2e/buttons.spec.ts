@@ -1,7 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { execFileSync } from "node:child_process";
-import { fileURLToPath } from "node:url";
-import { ask, BOY, child, GIRL, lookAgain, press, question, room, says, takeBack } from "./story.ts";
+import { ask, BOY, child, comment, GIRL, lookAgain, pair, press, question, review, room, says, takeBack } from "./story.ts";
 
 /** Asks both homes again and again, by the button, until they agree. */
 const settle = async (page: Page) => {
@@ -21,7 +19,8 @@ test("a family asks six registries, one coordinator looks closer, and both famil
   await press(page, "Sit at Dahlia's desk");
   await expect(page).toHaveURL("http://localhost:4106/desk/");
   // The numbers were measured over six lists together, so the page may not claim them for this one.
-  await expect(page.getByText("How far to trust")).toHaveText("How far to trust this list: in a test with published cases, one question to six registries found 34% to 37% of the real pairs, and brought about 1.1 wrong ones to all six desks together. If 15% of the families who ask have a match on one of the six lists, that is 22 wrong pairs for each right one.");
+  await expect(page.getByRole("heading", { name: "How far to trust this list" })).toBeVisible();
+  await expect(page.getByText("In a test with published cases")).toHaveText("In a test with published cases, one question to six registries found 34% to 37% of the real pairs, and brought about 1.1 wrong ones to all six desks together. If 15% of the families who ask have a match on one of the six lists, that is 22 wrong pairs for each right one.");
   await press(page, "Open P1");
   await expect(page.getByRole("table", { name: "The two children, sign by sign" }).getByRole("cell", { name: "same", exact: true })).toHaveCount(6);
   await press(page, "Look closer");
@@ -33,7 +32,7 @@ test("a family asks six registries, one coordinator looks closer, and both famil
   await says(page, "The letter is on its way to both homes.");
   await expect(page.getByText("The letter is with both families.")).toBeVisible();
 
-  await press(page, "Go to the other family's page");
+  await press(page, "Open the other family's page");
   // The second home opens with its letters, and the first one shows the same letter behind an ordinary link.
   await expect(page).toHaveURL("http://localhost:4102/");
   const opened = page.getByRole("article", { name: "A letter from the Dahlia registry" }), agreed = { Language: "Any, through an interpreter", How: "Letters", "Who is with them": "A coordinator joins", "What they tell first": "Only the signs the children share", Photos: "No photos", "When to answer": "Within a month" };
@@ -113,7 +112,7 @@ test("two families with nothing in common get no letter, and the coordinator can
     await press(page, /^Ask both homes about the/);
     await expect(page.getByRole("table", { name: `Round ${round}` })).toBeVisible();
   }
-  await expect(page.getByText('The two families have nothing in common under "Language", so no letter can go out.')).toBeVisible();
+  await expect(page.locator("#panel").getByText('The two families have nothing in common under "Language", so no letter can go out.')).toBeVisible();
   await expect(page.getByRole("button", { name: /^(Ask both homes|Send the letter)/ })).toHaveCount(0);
   await press(page, "End this contact without a letter");
   await expect(page.getByText("This contact is closed. The two families had no terms in common.")).toBeVisible();
@@ -125,11 +124,11 @@ test("a pair from two papers can turn out to be a false alarm, and only after th
   await press(page, /^Open P/);
   await expect(page.getByRole("heading", { name: "Your verdict" })).toBeVisible();
   await expect(page.getByText("false alarm")).toHaveCount(0);
-  await page.getByRole("textbox", { name: "A comment, if you like" }).fill("Several signs are common in many illnesses.");
+  await comment(page).fill("Several signs are common in many illnesses.");
   await press(page, "Not related");
   await says(page, "Decided: Not related.");
   await expect(page.getByText("The two papers name different diseases, so this pair was a false alarm.")).toBeVisible();
-  await expect(page.locator("q", { hasText: "Several signs are common" })).toBeVisible();
+  await expect(page.getByRole("blockquote")).toHaveText("Several signs are common in many illnesses.");
   await expect(page.getByRole("heading", { name: "First contact" })).toHaveCount(0);
 });
 
@@ -288,33 +287,28 @@ test("a link works a single time, and the address bar forgets it", async ({ page
   await expect(page.getByRole("button", { name: "Open P1" })).toBeVisible();
 });
 
-/** The desk of the blind review, which has twenty pairs. */
-const review = async (page: Page) => {
-  await page.goto(execFileSync(process.execPath, [fileURLToPath(new URL("../backend/scripts/review.ts", import.meta.url)), "pass"], { encoding: "utf8" }).split("\n")[0]!);
-  await expect(page.getByText("You decided on 0 of 20 pairs.")).toBeVisible();
-};
-
 test("a comment and a press stay with the pair they were made for", async ({ page }) => {
-  const comment = page.getByRole("textbox", { name: "A comment, if you like" }), verdict = (pair: string) => page.getByRole("row", { name: new RegExp(`^${pair} `) }).getByRole("cell").nth(4);
   await review(page);
   await press(page, /^Open P1$/);
-  await comment.fill("Written about P1.");
+  await comment(page).fill("Written about P1.");
   await press(page, "Look closer");
+  await press(page, "Keep it");
   await says(page, "Decided: Look closer.");
   await press(page, /^Open P2$/);
   await expect(page.getByRole("heading", { name: "Pair P2" })).toBeVisible();
-  await expect(comment).toHaveValue("");
+  await expect(comment(page)).toHaveValue("");
   // P3 is slow. Until it is there the page shows P2, so this press is about P2 and must not land on P3.
   await page.route("**/api/v1/desk/pairs/**", async route => { await new Promise(done => setTimeout(done, 700)); await route.continue(); });
   await press(page, /^Open P3$/);
   await expect(page.getByRole("heading", { name: "Pair P2" })).toBeVisible();
   await press(page, "Not related");
+  await press(page, "Keep it");
   await expect(page.getByRole("heading", { name: "Pair P3" })).toBeVisible();
   await page.waitForTimeout(1000);
-  await expect(verdict("P3")).toHaveText("none yet");
+  for (const name of ["P2", "P3"]) await expect(pair(page, name)).toContainText("No verdict yet");
   await press(page, /^Open P1$/);
   await expect(page.getByRole("heading", { name: "Pair P1", exact: true })).toBeVisible();
-  await expect(comment).toHaveValue("Written about P1.");
+  await expect(page.getByRole("blockquote")).toHaveText("Written about P1.");
 });
 
 test("whoever reviews blindly decides alone, and nothing on the page pushes or leads away", async ({ page }) => {
@@ -325,6 +319,7 @@ test("whoever reviews blindly decides alone, and nothing on the page pushes or l
   await expect(page.getByRole("button", { name: "Open a new demo world" })).toHaveCount(0);
   await press(page, /^Open P1$/);
   await press(page, "Cannot tell");
+  await press(page, "Keep it");
   await expect(page.getByText("You decided on 1 of 20 pairs.")).toBeVisible();
 });
 

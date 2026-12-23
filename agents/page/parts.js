@@ -10,11 +10,12 @@ export const place = () => document.body.dataset.place ?? "extra";
 /** @param {number} n @param {string} one */
 export const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
-/** Says what happened, to the eye and to a screen reader. @param {string} words @param {{ bad?: boolean, withPage?: boolean }} [as] `withPage`: it is about the page that just opened, not about a press. */
-export const tell = (words, { bad = false, withPage = false } = {}) => {
-  const news = /** @type {HTMLElement} */ (document.querySelector("#news"));
+/** Says what happened, to the eye and to a screen reader. @param {string} words @param {{ bad?: boolean, withPage?: boolean, beside?: boolean }} [as] `withPage`: it is about the page that just opened, not about a press. `beside`: it stands beside the button too, so only a screen reader needs it from here. */
+export const tell = (words, { bad = false, withPage = false, beside = false } = {}) => {
+  const news = /** @type {HTMLElement} */ (document.querySelector("#news")), line = news.closest(".news-line")?.classList;
   news.closest(".news")?.classList.toggle("bad", bad);
-  news.closest(".news-line")?.classList.toggle("with-page", withPage);
+  line?.toggle("with-page", withPage);
+  line?.toggle("beside", beside);
   news.textContent = words;
 };
 
@@ -53,10 +54,15 @@ export const why = ({ reason = "", retry_after }, again = "press the button agai
 const STEPS = new Map();
 /** What each box and each list does when somebody chooses in it. @type {Map<string, (at: any) => void>} */
 const CHOICES = new Map();
-/** @param {string} id Names what the button is about too, such as a pair. A press that waited must not land on the next one. @param {() => Promise<any>} run Returns what to say, or an answer that says no: `words` in it say why, instead of the usual ones. @param {Step} [step] */
+/** @param {string} id Names what the button is about too, such as a pair. A press that waited must not land on the next one. @param {() => Promise<any>} run Returns what to say, or an answer: `words` in it say why, instead of the usual ones, and `beside` puts them beside the button. @param {Step} [step] */
 export const whenPressed = (id, run, step = {}) => { STEPS.set(id, { ...step, run }); };
 /** @param {string} id @param {(at: any) => void} run Gets the box or the list, as it stands now. */
 export const whenChanged = (id, run) => { CHOICES.set(id, run); };
+
+/** What went wrong with the last step, when the page says it beside the button. */
+let wrong = { id: "", words: "" };
+/** Written for the eye, because the news already told a screen reader. @param {...string} ids The buttons it stands beside. */
+export const wentWrong = (...ids) => ids.includes(wrong.id) && html`<p class="error" aria-hidden="true">${icon("alert")}<span>${wrong.words}</span></p>`;
 
 /** The steps that run now, by their button. @type {Map<string, { over: Promise<any>, free?: boolean }>} */
 const running = new Map();
@@ -74,11 +80,16 @@ const press = async id => {
   if (step.first && !await step.first()) { if (step.no) tell(step.no); return; }
   const { promise: over, resolve: end } = Promise.withResolvers(), slow = step.free ? undefined : setTimeout(() => tell("Still working. This can take up to 10 seconds."), 3_000);
   running.set(id, { over, free: step.free });
+  wrong = { id: "", words: "" };
   tell("");
   if (step.busy) redraw();
   try {
     const said = await step.run();
-    if (said) typeof said === "string" ? tell(said) : tell(said.words ?? why(said), { bad: true });
+    if (said) {
+      const { ok = false, beside = false, words = why(said) } = typeof said === "string" ? { ok: true, words: said } : said;
+      if (!ok && beside) wrong = { id, words };
+      tell(words, { bad: !ok, beside });
+    }
   } finally {
     clearTimeout(slow);
     running.delete(id);
@@ -112,6 +123,13 @@ export const button = (id, words, run, { look = "", off = false, pre, also, ...s
   const busy = step.busy && running.has(id);
   return html`<button type="button" id="${id}" class="${look.startsWith("link") ? look : `btn ${look}`}"${off && html` disabled`}${busy && html` aria-busy="true"`}${also && html` ${also}`}>${busy ? html`<span class="was" aria-hidden="true">${pre}${words}</span><span>${step.busy}</span>` : [pre, words]}</button>`;
 };
+
+/** A button that changes seats carries the house it leads to. @param {(to: string) => Promise<import("./api.js").Answer>} pass Makes the link into the same demo world. @param {string} to @param {string} at The place whose house it is. @param {string} words @param {{ look?: string, off?: boolean }} [as] */
+export const seat = (pass, to, at, words, { look = "", off = false } = {}) => button(`seat-${to}`, words, async () => {
+  const answer = await pass(to);
+  if (answer.ok) { location.assign(answer.url); return "Opening the other page…"; }
+  return answer.reason === "no-seat" || answer.reason === "rate-limited" ? answer : { words: "This link could not be made. Press again." };
+}, { look: `${look} seat`, off, busy: "Opening the other page…", pre: house(at, { size: "xs" }) });
 
 /** What stands where a page's content cannot. @param {string} title @param {string} [words] @param {string} [look] Whether its button is the one that waits for somebody. */
 export const stateBlock = (title, words, look = "main") => html`<section class="state-block">${house(place(), { fold: .3 })}<div><h2>${title}</h2>${words && html`<p>${words}</p>`}${button("load-again", "Load the page again", async () => { location.reload(); }, { look })}</div></section>`;

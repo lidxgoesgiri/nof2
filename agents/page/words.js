@@ -21,5 +21,7 @@ export const FACTS = [
   ["Shares it", ({ facts }) => facts.shares_outside === "never" ? "With nobody" : "With companies"],
 ];
 
+/** The day and the hour, where there is little room. @type {Intl.DateTimeFormatOptions} */
+export const SHORT = { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" };
 /** A moment, by the clock of whoever reads it. @param {string} iso @param {Intl.DateTimeFormatOptions} [as] */
 export const when = (iso, as = { dateStyle: "long", timeStyle: "short" }) => html`<time datetime="${iso}">${new Date(iso).toLocaleString("en-GB", as)}</time>`;

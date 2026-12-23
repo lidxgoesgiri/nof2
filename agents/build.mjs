@@ -70,13 +70,16 @@ const copyModules = async (dir, names, done = new Set()) => {
   }
 };
 
+/** What only some pages need of the styles, by how the page begins. @type {Record<string, string[]>} */
+const STYLES = { home: ["family"], desk: ["desk"] };
+
 /** Writes one public folder and lets the contest's own script check it. Returns that script's warnings. @param {string} dir @param {Published} network */
 export const writeFolder = async (dir, network) => {
   const { name, actions, shares, page } = network, write = (file, content) => writeFile(path.join(dir, file), typeof content === "string" ? content : `${JSON.stringify(content, null, 2)}\n`);
   await mkdir(path.join(dir, "bridge"), { recursive: true });
   await Promise.all([
     cp(path.join(HERE, "runtime"), path.join(dir, "runtime"), { recursive: true }), copyModules(dir, [`page/start-${page.start}.js`, `actions/${actions}.js`]),
-    write("index.html", frame(network)), write("page.css", (await Promise.all(["base", "work", ...(page.start === "home" ? ["family"] : []), "assistant"].map(name => readFile(path.join(HERE, `../frontend/${name}.css`), "utf8")))).join("\n")),
+    write("index.html", frame(network)), write("page.css", (await Promise.all(["base", "work", ...STYLES[page.start] ?? [], "assistant"].map(name => readFile(path.join(HERE, `../frontend/${name}.css`), "utf8")))).join("\n")),
     write("links.json", { version: 1, networks: { [name]: {} } }), write(`${name}.hocon`, hoconOf(network)), write("agent-manifest.json", manifestOf(network)),
     write("site-actions.js", `export { registerActions } from "./actions/${actions}.js";\n`),
     shares && write("bridge/bridge-actions.js", `// What this site shares with agents on other sites. Each runs in a hidden frame on this site's own address.

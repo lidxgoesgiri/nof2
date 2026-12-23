@@ -52,8 +52,12 @@ test.describe("drawing a page again", () => {
   test("a button that is gone hands the focus to the heading of its part, and never to the top of the page", async ({ page }) => {
     const redraw = await drawing(page, `<h2>First</h2><section id="contact"><h2>First contact</h2><div><button id="open">Open a contact</button></div></section>`);
     await page.locator("#open").focus();
-    await redraw(`<h2>First</h2><section id="contact"><h2>First contact</h2><p>Both homes were asked.</p></section>`);
-    await expect(page.getByRole("heading", { name: "First contact" })).toBeFocused();
+    for (const words of ["Both homes were asked.", "Both doors are open."]) {
+      await redraw(`<h2>First</h2><section id="contact"><h2>First contact</h2><p>${words}</p></section>`);
+      // The browser takes the focus away from what cannot hold it any more, but only with its next picture.
+      await page.evaluate(() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))));
+      await expect(page.getByRole("heading", { name: "First contact" })).toBeFocused();
+    }
     // Somebody who is busy elsewhere is left alone.
     await redraw(`<h2>First</h2><button id="other">Other</button><section id="contact"><h2>First contact</h2><button id="open">Open a contact</button></section>`);
     await page.locator("#other").focus();
