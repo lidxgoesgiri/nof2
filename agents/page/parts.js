@@ -1,4 +1,5 @@
 // The parts every page is drawn with, and what happens when somebody presses one of them.
+import { LONGEST } from "./api.js";
 import { html } from "./html.js";
 import { house, icon, wideFlap } from "./house.js";
 import { patch } from "./patch.js";
@@ -10,13 +11,14 @@ export const place = () => document.body.dataset.place ?? "extra";
 /** @param {number} n @param {string} one */
 export const count = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
+const news = () => /** @type {HTMLElement} */ (document.querySelector("#news"));
 /** Says what happened, to the eye and to a screen reader. @param {string} words @param {{ bad?: boolean, withPage?: boolean, beside?: boolean }} [as] `withPage`: it is about the page that just opened, not about a press. `beside`: it stands beside the button too, so only a screen reader needs it from here. */
 export const tell = (words, { bad = false, withPage = false, beside = false } = {}) => {
-  const news = /** @type {HTMLElement} */ (document.querySelector("#news")), line = news.closest(".news-line")?.classList;
-  news.closest(".news")?.classList.toggle("bad", bad);
+  const line = news().closest(".news-line")?.classList;
+  news().closest(".news")?.classList.toggle("bad", bad);
   line?.toggle("with-page", withPage);
   line?.toggle("beside", beside);
-  news.textContent = words;
+  news().textContent = words;
 };
 
 /** What went wrong and what to do next, by the reason a server or the page itself gives. @type {Record<string, string>} */
@@ -66,19 +68,26 @@ export const wentWrong = (...ids) => ids.includes(wrong.id) && html`<p class="er
 
 /** The steps that run now, by their button. @type {Map<string, { over: Promise<any>, free?: boolean }>} */
 const running = new Map();
+/** The buttons whose press waits for another step, or for a yes. @type {Set<string>} */
+const waiting = new Set();
 let redraw = () => {};
+/** What the page says while somebody waits. Afterwards it is no longer true. */
+const SLOW = `Still working. This can take up to ${LONGEST / 1_000} seconds.`, NEXT = "The page is still busy with the last step. This one comes next.";
 /**
- * One thing at a time: a second press on the same button does nothing. A press on another one waits for its turn,
+ * One thing at a time: a second press on the same button does nothing. A press on another one says that it waits for its turn,
  * because the page can show the next button before the last step is over.
  * @param {string} id
  */
 const press = async id => {
   const step = STEPS.get(id);
-  if (!step || running.has(id)) return;
+  if (!step || running.has(id) || waiting.has(id)) return;
   const before = !step.free && [...running.values()].find(({ free }) => !free);
-  if (before) { await before.over; document.getElementById(id)?.click(); return; }
-  if (step.first && !await step.first()) { if (step.no) tell(step.no); return; }
-  const { promise: over, resolve: end } = Promise.withResolvers(), slow = step.free ? undefined : setTimeout(() => tell("Still working. This can take up to 10 seconds."), 3_000);
+  waiting.add(id);
+  if (before) { tell(NEXT); await before.over; waiting.delete(id); document.getElementById(id)?.click(); return; }
+  const yes = !step.first || await step.first();
+  waiting.delete(id);
+  if (!yes) { if (step.no) tell(step.no); return; }
+  const { promise: over, resolve: end } = Promise.withResolvers(), slow = step.free ? undefined : setTimeout(() => tell(SLOW), 3_000);
   running.set(id, { over, free: step.free });
   wrong = { id: "", words: "" };
   tell("");
@@ -92,6 +101,7 @@ const press = async id => {
     }
   } finally {
     clearTimeout(slow);
+    if ([SLOW, NEXT].includes(news().textContent ?? "")) tell("");
     running.delete(id);
     end(undefined);
     redraw();
@@ -149,8 +159,8 @@ export const askFirst = ({ title, sentence, lists = [], to, details = {}, warnin
   const dialog = document.createElement("dialog"), list = Object.entries(details);
   dialog.className = "ask";
   dialog.setAttribute("aria-label", title);
-  patch(dialog, html`${wideFlap(place())}<div class="page"><div class="roll"><h2 tabindex="-1" autofocus>${title}</h2><p>${sentence}</p>
-    ${lists.length > 0 && html`<div class="two">${lists.map(([head, items]) => html`<div><h3>${head}</h3><ul>${items.map(item => html`<li>${item}</li>`)}</ul></div>`)}</div>`}${to && html`<p>${to}</p>`}
+  patch(dialog, html`${wideFlap(place())}<div class="page"><div class="roll"><h2 tabindex="-1" autofocus>${title}</h2><p>${sentence}</p>${to && html`<p>${to}</p>`}
+    ${lists.length > 0 && html`<div class="two">${lists.map(([head, items]) => html`<div><h3>${head}</h3><ul>${items.map(item => html`<li>${item}</li>`)}</ul></div>`)}</div>`}
     ${list.length > 0 && html`<dl>${list.map(([label, value]) => html`<div><dt>${label}</dt><dd>${value}</dd></div>`)}</dl>`}
     ${warning && html`<p class="error">${icon("alert")}<span>Please note: ${warning}</span></p>`}
     ${exact && html`<details><summary class="link">Technical details</summary><pre>${exact}</pre></details>`}</div>

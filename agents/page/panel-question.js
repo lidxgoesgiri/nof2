@@ -119,13 +119,13 @@ const missing = home => {
 let failure = { of: "", words: "" };
 /** @param {Home} home */
 const bar = home => {
-  const asked = home.locked(), { signs: { length: n }, registries: { length: m } } = home.ready(), many = count(m, "registry", "registries"), of = JSON.stringify([home.get().sample, home.ready()]), lacks = missing(home), failed = !lacks && failure.of === of;
+  const asked = home.locked(), question = home.question(), { signs: { length: n }, registries: { length: m } } = question, many = count(m, "registry", "registries"), of = JSON.stringify(question), lacks = missing(home), failed = !lacks && failure.of === of;
   if (asked) return actionBar(`${asked.name} is with ${count(asked.envelopes.length, "registry", "registries")}. Take it back before you ask again.`, html`<a class="link" href="#sent">See ${asked.name}</a>`);
   return actionBar(lacks || (failed ? failure.words : `${count(n, "sign")} to ${many}`), button("ask", lacks ? "Ask the registries" : `Ask ${many} about ${count(n, "sign")}`, async () => {
-    const answer = await home.ask(), ask = home.get().asks.find(({ id }) => id === answer.id);
+    const answer = await home.ask(question), ask = home.get().asks.find(({ id }) => id === answer.id);
     if (!ask) { failure = { of, words: why(answer) }; return answer; }
     return ask.envelopes.every(({ state }) => state === "sealed") ? allHaveIt(home, ask) : "Your question is on its way. Its state is under Sent.";
-  }, { look: lacks ? "" : "main", off: Boolean(lacks), busy: "Sending…", no: "Nothing was sent. Your ticks are still here.", first: () => { failure = { of: "", words: "" }; return askFirst(dialogsOf(home).ask_registries(home.ready())); } }), { bad: failed, shy: !n && !home.chosen().length });
+  }, { look: lacks ? "" : "main", off: Boolean(lacks), busy: "Sending…", no: "Nothing was sent. Your ticks are still here.", first: () => { failure = { of: "", words: "" }; return askFirst(dialogsOf(home).ask_registries(question)); } }), { bad: failed, shy: !n && !home.chosen().length });
 };
 
 /** @param {Home} home */

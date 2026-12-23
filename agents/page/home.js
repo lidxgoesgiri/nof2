@@ -52,6 +52,14 @@ export const createHome = ({ call, file } = BROWSER) => {
   /** A registry that did not answer has no rules to show, so nobody can ask it yet. */
   const rulesMissing = () => !get().registries.length || get().registries.some(({ policy }) => !policy);
   const goingTo = () => get().registries.filter(({ id, policy }) => policy && chosen().includes(id));
+  /** The question as it is ticked now: in the words the page shows, and as a server gets it. */
+  const question = () => {
+    const signs = ticked(), registries = goingTo();
+    return {
+      signs: signs.map(({ plain }) => plain), registries: registries.map(({ name }) => name),
+      body: { sample_id: get().sample, signs: signs.map(({ id }) => id), registries: registries.map(({ id, policy }) => ({ id, policy_version: policy?.version })) },
+    };
+  };
   const onItsWay = () => get().asks.some(({ envelopes }) => envelopes.some(({ state }) => state === "waiting" || state === "taking_back"));
   /** The made-up children whose wishes this page does not have yet. */
   const wishesMissing = () => Object.keys(get().samples).filter(id => get().samples[id].source === "fictional" && !get().terms[id]);
@@ -140,16 +148,18 @@ export const createHome = ({ call, file } = BROWSER) => {
     quote: found => set({ marks: marksWith(found.map(({ id, quote }) => [id, { quote }])), tab: "question", fresh: true }),
     /** @param {string} registry @param {boolean} on */
     choose: (registry, on) => chooseOnly([...chosen().filter(id => id !== registry), ...(on ? [registry] : [])]),
-    /** Exactly what `ask` would send, in the words the page shows. */
-    ready: () => ({ signs: ticked().map(({ plain }) => plain), registries: goingTo().map(({ name }) => name) }),
+    question,
+    /** What is ticked now, in words alone. */
+    ready: () => { const { signs, registries } = question(); return { signs, registries }; },
     /** The public list of signs. It is large, so it is only fetched when somebody needs it. */
     vocabulary: () => {
       list ??= file("vocabulary.json").then(entries => ({ search: searchIn(entries), ids: new Set(entries.map(({ id }) => id)) }));
       list.catch(() => { list = undefined; });
       return list;
     },
-    ask: async () => {
-      const { tab } = get(), body = { sample_id: get().sample, signs: ticked().map(({ id }) => id), registries: goingTo().map(({ id, policy }) => ({ id, policy_version: policy?.version })) }, text = JSON.stringify(body);
+    /** Sends the question that the parent read, whatever has changed on the page since. @param {ReturnType<typeof question>} [read] */
+    ask: async ({ body } = question()) => {
+      const { tab } = get(), text = JSON.stringify(body);
       if (attempt?.text !== text) attempt = { id: crypto.randomUUID(), text };
       const answer = await call("PUT", `/asks/${attempt.id}`, body);
       if (answer.ok) await keep(answer, tab);

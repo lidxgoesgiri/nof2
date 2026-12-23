@@ -50,6 +50,20 @@ test("a child with an open question cannot ask another one, and its page shows w
   assert.deepEqual([home.locked(), home.ready().signs.length, home.chosen()], [undefined, 4, ["reg-1", "reg-4"]], "taken back, the ticks are the parent's again");
 });
 
+test("what the parent read is what goes out, whatever changes on the page before the yes", async () => {
+  const sent: any[] = [], browser = browserAt(sites, "home-a");
+  const { home } = await opened({ ...browser, call: async (method: string, path: string, body?: object) => { if (method === "PUT") sent.push(body); return browser.call(method, path, body); } });
+  home.tick(FOUR, true);
+  home.chooseOnly(["reg-1"]);
+  const read = home.question(), { version } = home.get().registries.find(({ id }) => id === "reg-1")!.policy!;
+  home.choose("reg-4", true);
+  home.tick("HP:0000970", true);
+  home.set({ registries: home.get().registries.map(one => one.policy ? { ...one, policy: { ...one.policy, version: "00000000" } } : one) });
+  assert.equal((await home.ask(read)).ok, true);
+  assert.deepEqual(sent, [{ sample_id: "f1", signs: read.body.signs, registries: [{ id: "reg-1", policy_version: version }] }]);
+  assert.equal(read.body.signs.length, 4);
+});
+
 test("whatever happens is shown in the room where it belongs", async () => {
   const { home } = await opened(), at = () => home.get().tab;
   home.show("letters");
