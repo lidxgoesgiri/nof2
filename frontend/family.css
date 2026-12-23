@@ -133,7 +133,7 @@ label:has(input:disabled) { cursor: default; }
 }
 
 /* The bar at the end of a room says what is missing, and what comes next. */
-html:has(.act) { scroll-padding-bottom: calc(var(--foot) + 116px); }
+html:has(.act) { --act: 100px; }
 .act { position: sticky; bottom: var(--foot); z-index: 8; border-top: 2px solid var(--pine); background: var(--paper); }
 .act .mid { display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; min-height: 70px; }
 .act p { display: flex; gap: 8px; margin-right: auto; line-height: 24px; }
@@ -163,7 +163,7 @@ main:has(.act) .end { padding-bottom: 24px; border-top: 0; }
 @media (width < 360px) { .act:not(.bad) .btn { max-width: 180px; } }
 @media (height < 480px) {
   .act { position: static; }
-  html:has(.act) { scroll-padding-bottom: calc(var(--foot) + 16px); }
+  html:has(.act) { --act: 0px; }
   main:has(.act:not(.shy)) .news-line:not(.with-page) { bottom: calc(var(--foot) + 10px); }
 }
 

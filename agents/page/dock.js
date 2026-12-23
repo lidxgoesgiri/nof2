@@ -69,6 +69,37 @@ const followKeys = () => {
   for (const happens of ["focus", "blur"]) input.addEventListener(happens, look);
 };
 
+/** The runtime makes its agents, and the window that tells more about one, for a mouse only. Here a keyboard gets there and back. */
+const reachAgents = () => {
+  const agents = find("#ns-anodes"), more = find("#ns-modal");
+  let from = 0;
+  const name = () => { for (const one of agents.children) if (one instanceof HTMLElement) { one.tabIndex = 0; one.setAttribute("role", "button"); one.setAttribute("aria-haspopup", "dialog"); } };
+  name();
+  // The runtime makes them anew whenever one of them starts or ends its work.
+  new MutationObserver(name).observe(agents, { childList: true });
+  agents.addEventListener("keydown", event => {
+    if (!(event.target instanceof HTMLElement) || !["Enter", " "].includes(event.key)) return;
+    event.preventDefault();
+    event.target.click();
+  });
+  // A browser leaves it where it is as soon as a part of it shows.
+  agents.addEventListener("focusin", ({ target }) => { if (target instanceof Element) target.scrollIntoView({ block: "nearest", inline: "nearest" }); });
+  agents.addEventListener("click", event => { from = [...agents.children].findIndex(one => event.composedPath().includes(one)); });
+  more.setAttribute("role", "dialog");
+  more.setAttribute("aria-modal", "true");
+  more.setAttribute("aria-label", "More about this agent");
+  new MutationObserver(() => {
+    const close = more.querySelector(".ns-modal-close"), to = more.hidden ? agents.children[from] : close;
+    close?.setAttribute("aria-label", "Close");
+    if (to instanceof HTMLElement) to.focus();
+  }).observe(more, { attributeFilter: ["hidden"] });
+  more.addEventListener("keydown", event => {
+    // Its only button keeps the focus, because the page behind it is covered.
+    if (event.key === "Tab") event.preventDefault();
+    if (event.key === "Escape") { event.stopPropagation(); more.hidden = true; }
+  });
+};
+
 /** Whether a button of the page asked for the turn that runs. Then that button says what came of it. */
 let quiet = false;
 /** @param {boolean} on */
@@ -91,6 +122,9 @@ export const startDock = () => {
   for (const happens of ["pointerdown", "input"]) input.addEventListener(happens, () => showTalk(true));
   document.addEventListener("keydown", ({ key, target }) => { if (key === "Escape" && isOpen() && !(target instanceof Element && target.closest("dialog"))) showTalk(false); });
   addEventListener("resize", mind);
+  reachAgents();
+  // In a low window they open below what is in sight.
+  find(".ns-settings").addEventListener("toggle", () => find(".ns-settings[open] .ns-settings-body")?.scrollIntoView({ block: "nearest" }));
   let begun = false;
   new MutationObserver(() => {
     const said = Boolean(words.querySelector(".ns-msg.user")), start = document.querySelector(".t-knows");

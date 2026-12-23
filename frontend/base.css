@@ -21,7 +21,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-padding: calc(var(--head) + var(--tabs) + 16px) 0 calc(var(--foot) + 16px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { scroll-padding: calc(var(--head) + var(--tabs) + 16px) 0 calc(var(--foot) + var(--act, 0px) + 16px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0; background: var(--paper); color: var(--pine); font: 400 17px/27px var(--ui); }
 h1, h2, h3, h4, p, ol, ul, dl, dd, figure, blockquote { margin: 0; padding: 0; }
 h1, h2, h3, h4 { font-family: var(--human); font-weight: 620; text-wrap: balance; }

@@ -65,6 +65,11 @@ export const startPage = async (page, { view, greeting, dialogs, opened, arrived
   };
   listen(show);
   whenPressed("news-close", async () => { at("main:has(#news)").focus({ preventScroll: true }); }, { free: true });
+  // A message does not stay on top of what somebody reaches with Tab.
+  addEventListener("keyup", ({ key }) => {
+    const news = at(".news"), here = document.activeElement, over = news.getBoundingClientRect(), under = here?.getBoundingClientRect();
+    if (key === "Tab" && under && !news.contains(here) && under.left < over.right && under.right > over.left && under.top < over.bottom && under.bottom > over.top) tell("");
+  });
   // The seat is the first thing a page stores. The assistant waits for it, because the site's model proxy asks for one.
   const seated = new Promise(resolve => { const stop = page.subscribe(() => { stop(); resolve(undefined); }); });
   const started = page.start(pass);

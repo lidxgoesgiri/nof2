@@ -111,7 +111,13 @@
   .ns-dev { font-size: 13px; }
   .ns-log { min-height: 160px; }
   .ns-modal-card { border: 2px solid var(--pine); border-radius: 3px; box-shadow: none; }
+  .ns-modal-card :is(.ns-mrole, .ns-mact, pre) { color: var(--pine); font: 400 15px/21px var(--ui); }
+  .ns-modal-card h5 { color: var(--pine); font: 650 15px/21px var(--ui); letter-spacing: 0; text-transform: none; }
+  .ns-modal-card pre { border-radius: 3px; background: var(--sage-tint); }
+  .ns-modal-close { width: 44px; height: 44px; margin: -10px -10px 0 0; color: var(--pine); }
 }
+/* The window about an agent lies over the whole page, not only over what is lower than the conversation. */
+:root .talk:has(.ns-modal:not([hidden])) { z-index: 60; }
 
 /* The card that asks before another site is contacted. While one waits, it is the only thing in marigold, and of several only the first. */
 #agent-app {
@@ -271,6 +277,6 @@
   body:has(.talk[data-open="true"]) { padding-bottom: calc(clamp(480px, 70svh, 640px) - var(--bar)); }
 }
 @media (width >= 1200px) and (height >= 600px) {
-  html[data-view="rooms"]:has(.talk) { scroll-padding-bottom: 16px; }
+  html[data-view="rooms"]:has(.talk) { scroll-padding-bottom: calc(var(--act, 0px) + 16px); }
   [data-view="rooms"] body:has(.talk) { padding-bottom: 0; }
 }

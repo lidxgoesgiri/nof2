@@ -6,6 +6,10 @@ import { fileURLToPath } from "node:url";
 export const GIRL = ["Decreased ability to sweat", "Heat intolerance", "Drooping upper eyelid", "Tremor", "Difficulty sleeping", "Unsteady walk", "Nasal speech"];
 export const BOY = ["Mouth sore", "Poor swallowing", "Extreme sensitivity of the eyes to light", "Itching", "Joint pain", "Fever", "Diffusely thickened skin"];
 
+/** The buttons of the whole demo, in the order in which its guide names them. */
+export const WAY = ["Find the signs in this story", "Tick the 7 marked signs", "Tick all 6 registries", "Ask 6 registries about 7 signs", "Send the signs", "Sit at Dahlia's desk", "Open P1", "Look closer", "Open a contact",
+  "Ask both homes about the first package", "Ask both homes about the next package", "Send the letter to both families", "Open the other family's page"];
+
 export const press = (page: Page, name: string | RegExp) => page.getByRole("button", { name }).click();
 /** What the page says after a button, to the eye and to a screen reader. */
 export const says = (page: Page, words: string | RegExp) => expect(page.locator("#news")).toHaveText(words);
