@@ -107,7 +107,7 @@ test("wishes for a first contact are put on the page, and only the parent keeps 
   await say(page, "Letters only, please.");
   await expect(answer(page)).toContainText("Your wish is on the page.");
   await expect(page).toHaveURL(/#wishes$/);
-  await expect(page.getByRole("button", { name: "Letters, choice 1" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Choice 1 Letters" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: "Voice call", exact: true })).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByText("These changes are not kept yet.")).toBeVisible();
 });

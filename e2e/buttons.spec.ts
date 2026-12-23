@@ -76,8 +76,8 @@ test("a child who joins the list later is compared with the questions that staye
   await child(page, "Made-up boy, nine years old");
   // This family wants to hear a first name, so the first package does not suit it.
   await room(page, "Wishes");
-  await press(page, "Only the signs the children share, choice 1");
-  await expect(page.getByRole("button", { name: "Parents' first names too, choice 1" })).toHaveAttribute("aria-pressed", "true");
+  await press(page, "Choice 1 Only the signs the children share");
+  await expect(page.getByRole("button", { name: "Choice 1 Parents' first names too" })).toHaveAttribute("aria-pressed", "true");
   await press(page, "Keep these wishes");
   await says(page, "Your wishes are kept.");
   await room(page, "New question");
@@ -161,7 +161,7 @@ test("wishes stay with the family, one set for each child", async ({ page }) => 
   await expect(bar).toContainText("Your wishes are kept.");
   await expect(keep).toBeDisabled();
   await press(page, "French");
-  await expect(page.getByRole("button", { name: "French, choice 3" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Choice 3 French" })).toHaveAttribute("aria-pressed", "true");
   await expect(bar).toContainText("These changes are not kept yet.");
   await press(page, "Drop the changes");
   await says(page, "The changes are gone.");
@@ -170,15 +170,15 @@ test("wishes stay with the family, one set for each child", async ({ page }) => 
   await keep.click();
   await says(page, "Your wishes are kept.");
   await page.reload();
-  await expect(page.getByRole("button", { name: "French, choice 3" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Choice 3 French" })).toBeVisible();
 
   await child(page, "Made-up boy, nine years old");
   await expect(page.getByRole("button", { name: "Spanish", exact: true })).toHaveAttribute("aria-pressed", "false");
   // The best comes first. Whoever wants another order takes the first one out and puts it in again.
-  await press(page, "French, choice 1");
+  await press(page, "Choice 1 French");
   await press(page, "French");
-  await expect(page.getByRole("button", { name: "English, choice 1" })).toBeVisible();
-  for (const language of ["French, choice 2", "English, choice 1"]) await press(page, language);
+  await expect(page.getByRole("button", { name: "Choice 1 English" })).toBeVisible();
+  for (const language of ["Choice 2 French", "Choice 1 English"]) await press(page, language);
   await expect(bar).toContainText("Tick at least one choice under Language.");
   await expect(keep).toBeDisabled();
   await child(page, "A child from a paper, PMID 24613577");

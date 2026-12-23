@@ -1,0 +1,127 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { press, review, WAY } from "./story.ts";
+
+// Whether somebody who cannot see well, or who has only a keyboard, gets through the whole demo.
+const ready = (page: Page) => expect(page.getByPlaceholder("Type a request…")).toBeVisible();
+/** Opens a page anew. The blank page comes first, because a browser that already shows an address with a # does not load it again. */
+const visit = async (page: Page, url: string) => { await page.goto("about:blank"); await page.goto(url); await ready(page); };
+
+/** Nothing on the page, as it is now, stands in somebody's way: nothing that axe calls serious or critical, and no control that can be pressed but not seen. */
+const open = async (page: Page, where: string) => {
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect.soft(violations.filter(({ impact }) => impact === "serious" || impact === "critical").flatMap(({ id, nodes }) => nodes.map(({ target }) => `${id}: ${target.join(" ")}`)), where).toEqual([]);
+  expect.soft(await page.evaluate(() => [...document.querySelectorAll<HTMLElement>("button:enabled, a[href], input:enabled, select:enabled, textarea:enabled, summary, [role=button]")]
+    .filter(one => one.checkVisibility({ visibilityProperty: true }) && !one.closest("[inert]"))
+    .flatMap(one => { let clear = 1; for (let at: Element | null = one; at; at = at.parentElement) clear *= Number(getComputedStyle(at).opacity); return clear < .5 ? [one.textContent!.trim() || one.id] : []; })), `${where}: can be pressed, but not seen`).toEqual([]);
+};
+
+/** What is wrong with the place where the keyboard is now: it is nowhere, it is not marked, or it is not in sight. */
+const lost = (page: Page) => page.evaluate(async () => {
+  for (let was = -1; was !== scrollY;) { was = scrollY; await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))); }
+  const one = document.activeElement as HTMLElement, name = `${one.tagName.toLowerCase()} "${(one.getAttribute("aria-label") ?? (one.closest("label") ?? one).textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 50)}"`;
+  if (one === document.body) return "nowhere";
+  const { left, top, right, bottom } = one.getBoundingClientRect(), shown = [Math.max(left, 0), Math.max(top, 0), Math.min(right, innerWidth), Math.min(bottom, innerHeight)] as const;
+  const spots = [[.5, .5], [.1, .5], [.9, .5], [.5, .1], [.5, .9]].map(([x, y]) => [shown[0] + (shown[2] - shown[0]) * x!, shown[1] + (shown[3] - shown[1]) * y!] as const);
+  if (shown[2] <= shown[0] || shown[3] <= shown[1] || !spots.some(([x, y]) => { const at = document.elementFromPoint(x, y); return at && (one.contains(at) || at.contains(one) || one.closest("label")?.contains(at)); })) return `${name} is out of sight`;
+  const marked = [one, one.closest("label")].some(part => part && getComputedStyle(part).outlineStyle !== "none" && parseFloat(getComputedStyle(part).outlineWidth) >= 2);
+  return marked || /^h[1-6]$|^main$|^section$/.test(one.tagName.toLowerCase()) ? null : `${name} is not marked`;
+});
+
+for (const [width, height] of [[1440, 900], [320, 256]] as const) test(`the whole demo with the keyboard alone at ${width} × ${height}`, async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width, height });
+  await visit(page, "/");
+  const wrong = new Set<string>();
+  /** Goes on with Tab until the button has the focus, and presses it. */
+  const go = async (role: "button" | "link", name: string) => {
+    const wanted = page.getByRole(role, { name }).first();
+    await expect(wanted).toBeEnabled();
+    const there = () => wanted.evaluate(one => one === document.activeElement);
+    // Some buttons hand the focus on to the next one themselves.
+    for (let n = 0; n < 80 && !await there(); n++) {
+      await page.keyboard.press("Tab");
+      const what = await lost(page);
+      if (what) wrong.add(`${what}, on the way to "${name}"`);
+    }
+    if (await there()) return page.keyboard.press("Enter");
+    throw new Error(`No way with Tab to "${name}"`);
+  };
+  await go("link", "Open the demo");
+  for (const step of WAY) await go("button", step);
+  await expect(page.getByRole("heading", { name: "A letter from the Dahlia registry" })).toBeVisible();
+  expect([...wrong]).toEqual([]);
+});
+
+test("what an agent has done can be read with the keyboard alone, and the way back is kept", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await visit(page, "/#question");
+  const agent = page.getByRole("button", { name: /^Aster registry/ }), more = page.getByRole("dialog", { name: "More about this agent" });
+  await expect(agent).toBeVisible();
+  for (const key of ["Enter", " "]) {
+    await agent.focus();
+    await page.keyboard.press(key);
+    await expect(more).toContainText("Nothing yet.");
+    await expect(more.getByRole("button", { name: "Close" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(more.getByRole("button", { name: "Close" }), "the page behind it is covered").toBeFocused();
+    await open(page, "the window about an agent");
+    await page.keyboard.press(key === " " ? "Escape" : "Enter");
+    await expect(more).toBeHidden();
+    await expect(agent).toBeFocused();
+  }
+});
+
+test("in a low window the settings come into sight when they open", async ({ page }) => {
+  for (const [width, height] of [[812, 375], [320, 256], [375, 812]] as const) {
+    await page.setViewportSize({ width, height });
+    await visit(page, "/#question");
+    await press(page, "Show the conversation");
+    // Not a click, because that would scroll by itself.
+    await page.getByText("AI model settings").press("Enter");
+    const first = page.getByText("Without an AI key of your own, a script on this site answers.");
+    await expect.poll(() => first.evaluate(one => { const { x, y } = one.getBoundingClientRect(); return one.contains(document.elementFromPoint(x + 5, y + 10)); }), `its first line can be read at ${width} × ${height}`).toBe(true);
+  }
+});
+
+for (const [width, height] of [[1440, 900], [375, 812]] as const) test.describe(`at ${width} px`, () => {
+  // Colours are measured once they rest.
+  test.use({ viewport: { width, height }, reducedMotion: "reduce" });
+
+  test("every step of the demo is open to everybody", async ({ page }) => {
+    test.setTimeout(120_000);
+    await visit(page, "/");
+    await open(page, "the front page");
+    await page.getByRole("main").getByRole("link", { name: "Open the demo" }).first().click();
+    await expect(page.getByRole("checkbox", { name: "Fern" })).toBeVisible();
+    await open(page, "the question");
+    for (const step of WAY) { await press(page, step); await page.waitForLoadState(); await ready(page); await open(page, `after "${step}"`); }
+    await expect(page.getByRole("heading", { name: "A letter from the Dahlia registry" })).toBeVisible();
+  });
+
+  for (const [where, url, there] of [["the wishes", "/#wishes", "Video call"], ["no letters yet", "/#letters", null], ["a door", "/door/", null], ["the other home", "http://localhost:4102/", null], ["the front of a registry", "http://localhost:4106/", null], ["a desk with nothing on it", "http://localhost:4104/desk/", null]] as const) test(`${where}: open to everybody`, async ({ page }) => {
+    await visit(page, url);
+    if (there) await expect(page.getByRole("button", { name: there })).toBeVisible();
+    await open(page, where);
+  });
+
+  test("the blind review is open to everybody", async ({ page }) => {
+    await review(page);
+    await open(page, "the review");
+  });
+
+  test("the conversation is open to everybody, also while it asks", async ({ page }) => {
+    await visit(page, "/#question");
+    if (width < 1200) await press(page, "Show the conversation");
+    await page.getByText("AI model settings").click();
+    await open(page, "the settings");
+    await page.getByText("AI model settings").click();
+    await page.getByPlaceholder("Type a request…").fill("I don't want companies to read this. Which registries fit?");
+    await press(page, /^Send$/);
+    await expect(page.getByRole("group", { name: "Contact Aster registry on your behalf?" })).toBeVisible();
+    await open(page, "a card that asks");
+    await press(page, "Developer");
+    await open(page, "the developer's view");
+  });
+});

@@ -8,10 +8,10 @@ import { TERMS } from "./terms.js";
 /** @typedef {import("./home-parts.js").Home} Home */
 
 /** One choice. Its number is its place in the order. Whoever wants another order takes it out and puts it in again. @param {Home} home @param {string} term @param {string} value @param {string} words @param {number} at */
-const chip = (home, term, value, words, at) => button(`wish-${term}-${value}`, html`${at > 0 && html`<i>${at}</i>`}<span>${words}</span>`, async () => {
+const chip = (home, term, value, words, at) => button(`wish-${term}-${value}`, html`${at > 0 && html`<i><span class="vh">Choice </span>${at}</i>`}<span>${words}</span>`, async () => {
   const { terms, sample } = home.get(), list = (terms[sample].draft ?? terms[sample].kept)[term];
   home.draftTerms({ [term]: list.includes(value) ? list.filter(one => one !== value) : [...list, value] });
-}, { look: "chip", free: true, also: html`aria-pressed="${String(at > 0)}"${at > 0 && html` aria-label="${words}, choice ${at}"`}` });
+}, { look: "chip", free: true, also: html`aria-pressed="${String(at > 0)}"` });
 
 /** Why the last wishes were not kept, and which they were. Once they change, it is no longer true. */
 let failure = { of: "", words: "" };

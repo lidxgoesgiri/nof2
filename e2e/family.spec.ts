@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ask, changed, child, fits, GIRL, letter, lookAgain, marigold, press, question, room, says, takeBack, tick } from "./story.ts";
+import { ask, changed, child, fits, GIRL, letter, lookAgain, marigold, press, question, room, says, takeBack, tick, WAY } from "./story.ts";
 
 // The rooms of a family's home: what a parent finds there, and what the page does when something goes another way.
 const bar = (page: Page) => page.locator(".act"), ticked = (page: Page) => page.getByRole("checkbox", { checked: true }), marked = (page: Page) => page.getByRole("checkbox", { name: / from / });
@@ -9,13 +9,11 @@ const talks = (page: Page) => expect(page.getByPlaceholder("Type a request…"))
 const sendIt = (page: Page) => letter(page).getByRole("button", { name: "Send the signs" }).click();
 
 test("from the front page to the letter in fourteen presses", async ({ page }) => {
-  const steps = ["Find the signs in this story", "Tick the 7 marked signs", "Tick all 6 registries", "Ask 6 registries about 7 signs", "Send the signs", "Sit at Dahlia's desk", "Open P1", "Look closer", "Open a contact",
-    "Ask both homes about the first package", "Ask both homes about the next package", "Send the letter to both families", "Open the other family's page"];
   await page.goto("/");
   await page.getByRole("main").getByRole("link", { name: "Open the demo" }).first().click();
-  for (const step of steps) await press(page, step);
+  for (const step of WAY) await press(page, step);
   await expect(page.getByRole("heading", { name: "A letter from the Dahlia registry" })).toBeVisible();
-  expect(1 + steps.length).toBe(14);
+  expect(1 + WAY.length).toBe(14);
 });
 
 test("nothing is ticked before somebody ticks it, and the page says what is still missing", async ({ page }) => {
@@ -301,7 +299,7 @@ test("wishes that could not be kept stay on the page", async ({ page }) => {
   await page.route("**/api/v1/contact-terms/*", route => route.abort());
   await press(page, "Keep these wishes");
   await expect(bar(page)).toContainText("Your wishes were not kept. This site did not answer. Press Keep these wishes again.");
-  await expect(page.getByRole("button", { name: "French, choice 3" })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Choice 3 French" })).toHaveAttribute("aria-pressed", "true");
   await page.unroute("**/api/v1/contact-terms/*");
   await press(page, "Keep these wishes");
   await says(page, "Your wishes are kept.");
