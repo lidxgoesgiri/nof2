@@ -1,6 +1,6 @@
 // One pair of a coordinator's list: the two children sign by sign, the verdict, and after it where the two cases come from.
 import { html } from "./html.js";
-import { button, wentWrong } from "./parts.js";
+import { button, paper, wentWrong } from "./parts.js";
 import { VERDICTS } from "./words.js";
 
 /** @typedef {import("./panel-desk.js").Desk} Desk */
@@ -52,8 +52,8 @@ const decision = (desk, { name, verdict, contact }, blind) => {
   return html`<section class="verdict">${step}${wentWrong(`keep-${name}`, ...Object.keys(VERDICTS).map(chosen => `verdict-${name}-${chosen}`))}</section>`;
 };
 
-/** @param {string} who @param {{ pmid: string, title: string, diagnosis: string } | null} paper */
-const caseOf = (who, paper) => html`<div><b>${who}</b><p>${paper ? html`<a href="https://pubmed.ncbi.nlm.nih.gov/${paper.pmid}/">PubMed ${paper.pmid}</a>: “${paper.title.replace(/\.$/, "")}”. Diagnosis: ${paper.diagnosis}.` : "This child is made up."}</p></div>`;
+/** @param {string} who @param {{ pmid: string, title: string, diagnosis: string } | null} from */
+const caseOf = (who, from) => html`<div><b>${who}</b><p>${from ? html`${paper(from.pmid)}: “${from.title.replace(/\.$/, "")}”. Diagnosis: ${from.diagnosis}.` : "This child is made up."}</p></div>`;
 /** Two slips of paper. Those that name different diseases do not hold together. @param {OpenPair["papers"]} papers */
 const cases = ({ question, child, same_diagnosis: same }) => html`<div class="source"><h4>Where the two cases come from</h4><div class="cases${same === false && " apart"}">${caseOf("The asking child", question)}${caseOf("The listed child", child)}</div>
   ${same !== null && html`<p>${same ? "The two papers name the same disease." : "The two papers name different diseases, so this pair was a false alarm."}</p>`}</div>`;

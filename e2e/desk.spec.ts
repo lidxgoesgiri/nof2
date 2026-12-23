@@ -120,6 +120,8 @@ test("papers that name the same disease lie together, and those of a false alarm
     await press(page, "Not related");
     await expect(page.getByText(words)).toBeVisible();
     await expect(page.getByRole("heading", { name: "Where the two cases come from" })).toBeVisible();
+    // A paper opens beside the desk, where a comment may be half written.
+    for (const paper of await page.locator(".cases a").all()) { await expect(paper).toHaveText(/^PubMed \d+ \(opens in a new tab\)$/); await expect(paper).toHaveAttribute("target", "_blank"); }
     await expect.poll(gap).toBeLessThanOrEqual(most);
     await expect.poll(gap).toBeGreaterThanOrEqual(least);
   }

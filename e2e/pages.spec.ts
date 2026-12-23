@@ -126,6 +126,26 @@ test("a site that never answers is given up after eight seconds, and the page sa
   await expect(page.getByRole("button", { name: /^Open P/ }).first()).toBeVisible();
 });
 
+test("a page whose files never come says so after eight seconds too", async ({ context }) => {
+  const silent = [
+    ["http://localhost:4101/#question", "**/page/start-home.js", "Opening the page…"], ["http://localhost:4102/", "**/samples.json", "Opening the page…"],
+    ["http://localhost:4106/", "**/page/start-front.js", "Reading the rules…"], ["http://localhost:4106/desk/", "**/page/start-desk.js", "Opening the desk…"],
+  ] as const;
+  await Promise.all(silent.map(async ([url, file, meanwhile]) => {
+    const page = await context.newPage();
+    await page.route(file, () => {});
+    await page.goto(url, { waitUntil: "commit" });
+    await expect(page.getByText(meanwhile)).toBeVisible();
+    await expect(page.getByRole("heading", { name: "This site did not answer." }), file).toBeVisible({ timeout: 9_500 });
+    await expect(page.getByText("Check your connection, then load the page again.")).toBeVisible();
+    await expect(page.getByText(meanwhile)).toBeHidden();
+    await page.unroute(file);
+    await page.getByRole("button", { name: "Load the page again" }).click();
+    // This button stands at the end of a page that has its seat.
+    await expect(page.getByRole("button", { name: "Open a new demo world" }), file).toBeVisible();
+  }));
+});
+
 test("too many requests: the page says when to go on", async ({ page }) => {
   const busy = (headers: Record<string, string>) => page.route("**/api/v1/seats", route => route.fulfill({ status: 429, headers, contentType: "application/problem+json", body: JSON.stringify({ type: "/problems/rate-limited", title: "Too many requests", status: 429 }) }));
   await busy({ "Retry-After": "120" });
@@ -184,9 +204,11 @@ test("without JavaScript a page still says what it is", async ({ browser }) => {
 
 for (const [width, height] of [[1440, 900], [1024, 768], [375, 812], [320, 568]] as const) test(`nothing pushes a page aside at ${width} px`, async ({ page }) => {
   await page.setViewportSize({ width, height });
-  for (const url of ["http://localhost:4106/", "http://localhost:4102/door/"]) {
+  for (const url of ["http://localhost:4106/", "http://localhost:4102/door/", "http://localhost:4101/#letters"]) {
     await page.goto(url);
     await expect(page.getByPlaceholder("Type a request…")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth), url).toBe(width);
+    // However little a room has to say, it reaches down to the end of the page.
+    expect(await page.evaluate(() => document.querySelector("#content")!.getBoundingClientRect().bottom - document.querySelector("#content .end")!.getBoundingClientRect().bottom), url).toBeLessThan(1);
   }
 });

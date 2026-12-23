@@ -9,4 +9,12 @@
   if (kept(() => sessionStorage.getItem("nof2-drawn"))) root.dataset.drawn = "";
   // A scene that waits for a script that never comes would stay empty.
   addEventListener("error", ({ target }) => { if (target instanceof HTMLScriptElement) root.dataset.motion = "off"; }, true);
+  // Nor does a page say for ever that it is opening, whatever hangs or breaks behind it. What it draws in the end takes the place of these words.
+  setTimeout(() => {
+    const late = document.getElementById("late"), meanwhile = late?.previousElementSibling;
+    if (!late || !(meanwhile instanceof HTMLElement)) return;
+    meanwhile.hidden = true;
+    late.hidden = false;
+    late.querySelector("button")?.addEventListener("click", () => { location.reload(); });
+  }, 8_000);
 })(document.documentElement);
