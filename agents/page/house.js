@@ -54,7 +54,9 @@ export const wideFlap = (place, cls = "") => {
 /** Lucide icons (ISC licence), always beside a word. @type {Record<string, string>} */
 const ICONS = {
   alert: `<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>`,
+  check: `<path d="M20 6 9 17l-5-5"/>`, clock: `<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>`,
   down: `<path d="m6 9 6 6 6-6"/>`, pause: `<path d="M14 4h4v16h-4zM6 4h4v16H6z"/>`, play: `<path d="M6 3l14 9-14 9z"/>`, x: `<path d="M18 6 6 18M6 6l12 12"/>`,
+  out: `<path d="M15 3h6v6M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>`, undo: `<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>`,
 };
 /** @param {keyof typeof ICONS} name */
 export const icon = name => raw(`<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[name]}</svg>`);

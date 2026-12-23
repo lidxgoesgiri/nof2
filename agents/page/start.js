@@ -42,10 +42,11 @@ const ending = page => html`${motionButton()}${page.get().seat.role !== "reviewe
 
 /**
  * @param {Page} page
- * @param {{ view?: () => Markup | any[], greeting: string | (() => string), dialogs?: Parameters<typeof startAssistant>[1], opened?: string, arrived?: () => string }} looks
+ * @param {{ view?: () => Markup | any[], greeting: string | (() => string), dialogs?: Parameters<typeof startAssistant>[1], opened?: string, arrived?: () => string, begin?: () => void, drawn?: () => void }} looks
  *   `view`: left out when the page says everything without a script. `opened`: what a new visit reads first. `arrived`: what somebody reads who changed seats.
+ *   `begin`: what happens once the page has its seat, before it is drawn. `drawn`: what follows every drawing.
  */
-export const startPage = async (page, { view, greeting, dialogs, opened, arrived }) => {
+export const startPage = async (page, { view, greeting, dialogs, opened, arrived, begin, drawn }) => {
   const box = at("#panel"), pass = passFromLink();
   rememberMotion();
   if (pass) at(".place").classList.add("arrives");
@@ -55,15 +56,19 @@ export const startPage = async (page, { view, greeting, dialogs, opened, arrived
     const { seat, trouble } = page.get(), shown = !view ? null : seat.ok ? view() : stuck(seat.reason ? seat : { reason: trouble ?? "offline" });
     if (shown instanceof Markup) patch(box, shown); else if (shown) draw(box, [el("section", { className: `room-of ${place().startsWith("home-") ? "home" : "reg"} last` }, el("div", { className: "mid" }, shown.flat(Infinity).filter(Boolean)))]);
     if (seat.ok) patch(at("#end"), ending(page));
+    drawn?.();
   };
   listen(show);
-  whenPressed("news-close", async () => { at("#content").focus({ preventScroll: true }); });
+  whenPressed("news-close", async () => { at("#content").focus({ preventScroll: true }); }, { free: true });
   // The seat is the first thing a page stores. The assistant waits for it, because the site's model proxy asks for one.
   const seated = new Promise(resolve => { const stop = page.subscribe(() => { stop(); resolve(undefined); }); });
   const started = page.start(pass);
   await seated;
+  begin?.();
   page.subscribe(show);
   show();
+  // At once, because by the time everything is read the page may have something else to say.
+  if (page.get().seat.is_new && opened && !page.get().trouble) tell(opened, { withPage: true });
   // Whoever reviews blindly decides alone.
   const alone = page.get().seat.role === "reviewer", assistant = alone ? undefined : startAssistant(typeof greeting === "string" ? greeting : greeting(), dialogs, page.get().seat.ok);
   if (alone) at("#assistant").remove();
@@ -71,7 +76,6 @@ export const startPage = async (page, { view, greeting, dialogs, opened, arrived
   const { trouble, seat } = page.get(), withPage = true;
   if (trouble && seat.ok) tell(trouble !== "pass-not-valid" ? why({ reason: trouble }, "load the page again") : `That link can no longer be used: it works once, for five minutes. ${seat.is_new ? "This is a new demo world." : "You are still in the visit you had here."}`, { bad: true, withPage });
   else if (seat.ok && pass && arrived && !alone) tell(arrived(), { withPage });
-  else if (seat.is_new && opened) tell(opened, { withPage });
   show();
 
   let looking = false;
@@ -80,5 +84,7 @@ export const startPage = async (page, { view, greeting, dialogs, opened, arrived
   // Somebody who comes back from another page of the demo wants to see what changed there, also when both stood side by side.
   document.addEventListener("visibilitychange", look);
   window.addEventListener("focus", look);
+  // A page the browser kept while another one was open comes back with the words it was left with.
+  window.addEventListener("pageshow", ({ persisted }) => { if (persisted) tell(""); });
   await assistant;
 };

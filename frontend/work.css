@@ -12,6 +12,7 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: calc(100
 .tabs a:hover { text-decoration: underline; }
 .tabs a[aria-current] { font-weight: 650; }
 .tabs a[aria-current]::after { content: ""; position: absolute; inset: auto 0 0; height: 3px; background: var(--pine); }
+.tabs .n { display: grid; place-items: center; min-width: 22px; height: 22px; padding: 0 6px; border-radius: 8px; background: var(--pine); color: var(--paper); font-size: 15px; line-height: 1; }
 .head .aside { align-self: center; margin-left: auto; font-size: 16px; line-height: 44px; white-space: nowrap; }
 @media (width < 900px) {
   .head .mid { flex-wrap: wrap; gap: 0 20px; }
@@ -19,6 +20,7 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: calc(100
   .head .aside { font-size: 15px; }
   .head:has(.tabs) .mid { height: calc(var(--head) + var(--tabs) - 2px); }
   .tabs { order: 3; width: 100%; height: var(--tabs); }
+  .tabs a { justify-content: center; min-width: 44px; }
 }
 @media (width < 360px) { .tabs { gap: 12px; } .head .aside { white-space: normal; max-width: 150px; line-height: 18px; } }
 
@@ -41,6 +43,12 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: calc(100
 .room-of > .mid > h2 + p { max-width: 68ch; margin-top: 8px; }
 @media (width < 900px) { .room-of { padding-block: 24px 40px; } }
 .card { border: 2px solid var(--pine); border-radius: 3px; background: var(--paper); }
+/* Where something will stand that is still being read. Nothing on it moves. */
+.still { display: block; height: 12px; border-radius: 3px; background: color-mix(in srgb, var(--pine) 12%, transparent); }
+/* A button that changes seats carries the house it leads to. */
+.seat { padding-left: 14px; }
+.seat .house { margin: -4px 0 -2px; }
+.seat:disabled .house { opacity: .5; }
 .say { max-width: 64ch; }
 .say + p { margin-top: 12px; }
 
@@ -88,4 +96,4 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: calc(100
   html { scroll-padding-top: 16px; }
 }
 @media (height < 480px) and (width >= 900px) { .news-line { top: 0; } }
-@media (forced-colors: active) { .tabs a[aria-current]::after { background: CanvasText; forced-color-adjust: none; } }
+@media (forced-colors: active) { .tabs a[aria-current]::after, .tabs .n { background: CanvasText; color: Canvas; forced-color-adjust: none; } }

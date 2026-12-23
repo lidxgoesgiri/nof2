@@ -1,6 +1,6 @@
 // The parts every page is drawn with, and what happens when somebody presses one of them.
 import { html } from "./html.js";
-import { house, wideFlap } from "./house.js";
+import { house, icon, wideFlap } from "./house.js";
 import { patch } from "./patch.js";
 
 /** @typedef {import("./html.js").Markup} Markup */
@@ -45,14 +45,21 @@ export const why = ({ reason = "", retry_after }, again = "press the button agai
   return WHY[reason] ?? "Something went wrong on our side. Load the page again to see what was kept, then repeat the step.";
 };
 
-/** @typedef {{ busy?: string, first?: () => Promise<boolean>, no?: string }} Step `busy`: its words while it runs. `first` asks before it runs, and `no` is what the page says when the answer is no. */
+/**
+ * @typedef {{ busy?: string, first?: () => Promise<boolean>, no?: string, free?: boolean }} Step `busy`: its words while it runs. `first` asks before it runs, and `no` is what the page says when the answer is no.
+ *   `free`: it sends nothing that another step could get in the way of, so it waits for none and none waits for it.
+ */
 /** What each button does, by its id: a page is drawn as text, which cannot hold a function. @type {Map<string, Step & { run: () => Promise<any> }>} */
 const STEPS = new Map();
-/** @param {string} id Names what the button is about too, such as a pair. A press that waited must not land on the next one. @param {() => Promise<any>} run Returns what to say, or an answer that says no. @param {Step} [step] */
+/** What each box and each list does when somebody chooses in it. @type {Map<string, (at: any) => void>} */
+const CHOICES = new Map();
+/** @param {string} id Names what the button is about too, such as a pair. A press that waited must not land on the next one. @param {() => Promise<any>} run Returns what to say, or an answer that says no: `words` in it say why, instead of the usual ones. @param {Step} [step] */
 export const whenPressed = (id, run, step = {}) => { STEPS.set(id, { ...step, run }); };
+/** @param {string} id @param {(at: any) => void} run Gets the box or the list, as it stands now. */
+export const whenChanged = (id, run) => { CHOICES.set(id, run); };
 
-/** The step that runs now. @type {{ id: string, over: Promise<any> } | null} */
-let running = null;
+/** The steps that run now, by their button. @type {Map<string, { over: Promise<any>, free?: boolean }>} */
+const running = new Map();
 let redraw = () => {};
 /**
  * One thing at a time: a second press on the same button does nothing. A press on another one waits for its turn,
@@ -61,45 +68,53 @@ let redraw = () => {};
  */
 const press = async id => {
   const step = STEPS.get(id);
-  if (!step || running?.id === id) return;
-  if (running) { await running.over; document.getElementById(id)?.click(); return; }
+  if (!step || running.has(id)) return;
+  const before = !step.free && [...running.values()].find(({ free }) => !free);
+  if (before) { await before.over; document.getElementById(id)?.click(); return; }
   if (step.first && !await step.first()) { if (step.no) tell(step.no); return; }
-  const { promise: over, resolve: end } = Promise.withResolvers(), slow = setTimeout(() => tell("Still working. This can take up to 10 seconds."), 3_000);
-  running = { id, over };
+  const { promise: over, resolve: end } = Promise.withResolvers(), slow = step.free ? undefined : setTimeout(() => tell("Still working. This can take up to 10 seconds."), 3_000);
+  running.set(id, { over, free: step.free });
   tell("");
   if (step.busy) redraw();
   try {
     const said = await step.run();
-    if (said) typeof said === "string" ? tell(said) : tell(why(said), { bad: true });
+    if (said) typeof said === "string" ? tell(said) : tell(said.words ?? why(said), { bad: true });
   } finally {
     clearTimeout(slow);
-    running = null;
+    running.delete(id);
     end(undefined);
     redraw();
   }
 };
-/** Lets the buttons of this page work. @param {() => void} show Draws the page again. */
+/** Lets the buttons and the boxes of this page work. @param {() => void} show Draws the page again. */
 export const listen = show => {
   redraw = show;
   document.addEventListener("click", event => {
-    const at = event.target instanceof Element ? event.target.closest("button[id]") : null;
+    // The second click of a double click is no second wish. By then another button can stand in the same place.
+    const at = event.detail < 2 && event.target instanceof Element ? event.target.closest("button[id]") : null;
     if (at) press(at.id);
+  });
+  document.addEventListener("change", ({ target }) => {
+    const run = target instanceof Element && CHOICES.get(target.id);
+    if (!run) return;
+    tell("");
+    run(target);
   });
 };
 
 /**
  * A button and what it does. While it runs, its words say so, and it keeps its width.
- * @param {string} id @param {string} words @param {() => Promise<any>} run
- * @param {Step & { look?: "main" | "link" | "", off?: boolean, pre?: Markup }} [as] `look`: marigold, or only words. `off`: it cannot be used now, and the page says why beside it.
+ * @param {string} id @param {string | Markup} words @param {() => Promise<any>} run
+ * @param {Step & { look?: string, off?: boolean, pre?: Markup, also?: Markup }} [as] `look`: "main" is marigold, "link" is only words. `off`: it cannot be used now, and the page says why beside it. `also`: more of its attributes.
  */
-export const button = (id, words, run, { look = "", off = false, pre, ...step } = {}) => {
+export const button = (id, words, run, { look = "", off = false, pre, also, ...step } = {}) => {
   whenPressed(id, run, step);
-  const busy = step.busy && running?.id === id;
-  return html`<button type="button" id="${id}" class="${look === "link" ? "link" : `btn ${look}`}"${off && html` disabled`}${busy && html` aria-busy="true"`}>${busy ? html`<span class="was" aria-hidden="true">${pre}${words}</span><span>${step.busy}</span>` : [pre, words]}</button>`;
+  const busy = step.busy && running.has(id);
+  return html`<button type="button" id="${id}" class="${look.startsWith("link") ? look : `btn ${look}`}"${off && html` disabled`}${busy && html` aria-busy="true"`}${also && html` ${also}`}>${busy ? html`<span class="was" aria-hidden="true">${pre}${words}</span><span>${step.busy}</span>` : [pre, words]}</button>`;
 };
 
-/** What stands where a page's content cannot. @param {string} title @param {string} [words] */
-export const stateBlock = (title, words) => html`<section class="state-block">${house(place(), { fold: .3 })}<div><h2>${title}</h2>${words && html`<p>${words}</p>`}${button("load-again", "Load the page again", async () => { location.reload(); }, { look: "main" })}</div></section>`;
+/** What stands where a page's content cannot. @param {string} title @param {string} [words] @param {string} [look] Whether its button is the one that waits for somebody. */
+export const stateBlock = (title, words, look = "main") => html`<section class="state-block">${house(place(), { fold: .3 })}<div><h2>${title}</h2>${words && html`<p>${words}</p>`}${button("load-again", "Load the page again", async () => { location.reload(); }, { look })}</div></section>`;
 /** @param {...any} inside */
 export const room = (...inside) => html`<section class="room-of ${place().startsWith("home-") ? "home" : "reg"} last"><div class="mid">${inside}</div></section>`;
 /** What a page shows when it could not even begin. @param {Parameters<typeof why>[0]} answer */
@@ -107,18 +122,21 @@ export const stuck = answer => { const [title, ...words] = why(answer, "load the
 
 /**
  * Asks before something that cannot be undone. It starts on the heading, which Enter cannot press, so a stray Enter confirms nothing.
- * @param {{ title: string, sentence: string, details?: Record<string, string>, confirm: string, decline: string, exact?: string }} content @returns {Promise<boolean>}
+ * @typedef {{ title: string, sentence: string, lists?: [string, string[]][], to?: string, details?: Record<string, string>, warning?: string, confirm?: string, decline: string }} Asking Without `confirm` there is only something to read.
+ * @param {Asking & { exact?: string }} content @returns {Promise<boolean>}
  */
-export const askFirst = ({ title, sentence, details = {}, confirm, decline, exact }) => new Promise(resolve => {
+export const askFirst = ({ title, sentence, lists = [], to, details = {}, warning, confirm, decline, exact }) => new Promise(resolve => {
   // One that is still fading away has had its answer.
   document.querySelectorAll(".ask:not([open])").forEach(one => one.remove());
   const dialog = document.createElement("dialog"), list = Object.entries(details);
   dialog.className = "ask";
   dialog.setAttribute("aria-label", title);
   patch(dialog, html`${wideFlap(place())}<div class="page"><div class="roll"><h2 tabindex="-1" autofocus>${title}</h2><p>${sentence}</p>
+    ${lists.length > 0 && html`<div class="two">${lists.map(([head, items]) => html`<div><h3>${head}</h3><ul>${items.map(item => html`<li>${item}</li>`)}</ul></div>`)}</div>`}${to && html`<p>${to}</p>`}
     ${list.length > 0 && html`<dl>${list.map(([label, value]) => html`<div><dt>${label}</dt><dd>${value}</dd></div>`)}</dl>`}
+    ${warning && html`<p class="error">${icon("alert")}<span>Please note: ${warning}</span></p>`}
     ${exact && html`<details><summary class="link">Technical details</summary><pre>${exact}</pre></details>`}</div>
-    <form method="dialog" class="feet"><button value="confirm" class="btn main">${confirm}</button><button value="decline" class="link">${decline}</button></form></div>`);
+    <form method="dialog" class="feet">${confirm && html`<button value="confirm" class="btn main">${confirm}</button>`}<button value="decline" class="${confirm ? "link" : "btn"}">${decline}</button></form></div>`);
   dialog.addEventListener("close", async () => {
     resolve(dialog.returnValue === "confirm");
     await Promise.allSettled(dialog.getAnimations().map(({ finished }) => finished));

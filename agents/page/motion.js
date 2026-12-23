@@ -15,5 +15,5 @@ export const motionButton = () => {
   return button("motion", off ? "Play motion" : "Pause motion", async () => {
     if (off) { delete root.dataset.motion; kept(all => all.removeItem(KEY)); } else { root.dataset.motion = "off"; kept(all => all.setItem(KEY, "off")); }
     return off ? "Motion is on." : "Motion is paused.";
-  }, { look: "link", pre: icon(off ? "play" : "pause") });
+  }, { look: "link", free: true, pre: icon(off ? "play" : "pause") });
 };

@@ -1,0 +1,322 @@
+/* The rooms of a family's home: a new question, what was sent, the wishes, the letters. */
+.field { display: grid; gap: 6px; font-size: 16px; line-height: 22px; }
+.field > span { font-weight: 650; }
+.pick-child { position: relative; max-width: 440px; }
+.pick-child + h2 { margin-top: 32px; }
+.pick-child select { width: 100%; min-height: 48px; padding: 0 44px 0 14px; border: 1px solid var(--pine); border-radius: 8px; background: var(--paper); color: var(--pine); font: 400 17px/24px var(--ui); text-overflow: ellipsis; cursor: pointer; appearance: none; }
+.pick-child select:disabled { border: 1px dashed var(--line); color: var(--pine-soft); opacity: 1; cursor: default; }
+.pick-child .icon { position: absolute; right: 14px; bottom: 14px; pointer-events: none; }
+
+/* The story beside the signs that were read from it. It follows the list where the window is high enough. */
+.cols { display: grid; grid-template-columns: minmax(0, 440px) minmax(0, 1fr); align-items: start; gap: 48px; margin-top: 32px; }
+.cols > * { min-width: 0; }
+.cols h2 { margin-bottom: 14px; }
+.tale { position: sticky; top: calc(var(--head) + 24px); }
+@media (height < 740px) { .tale { position: static; } }
+.sheet-of { position: relative; padding: 22px 26px 26px; }
+.story { font: 450 20px/32px var(--human); letter-spacing: -.005em; }
+.story q { quotes: none; }
+.story[aria-busy] { display: grid; gap: 20px; padding-block: 34px; }
+/* One line for each line of a quote. They lie on the paper and not on the letters, so that each can grow from its left end. */
+.lines { position: absolute; inset: 0; pointer-events: none; }
+.lines i { position: absolute; height: 2px; background: var(--pine); transform-origin: 0 50%; transition: transform var(--t-move) var(--e-out) calc(var(--i) * 40ms); }
+.lines i.hot { transform: scaleY(2); transition-delay: 0ms; }
+.unfold { display: none; }
+@starting-style { .fresh .lines i { transform: scaleX(0); } }
+
+.list-top { display: grid; justify-items: start; gap: 12px; }
+.signs-of { margin-top: 14px; list-style: none; }
+.signs-of + h3 { margin-top: 28px; }
+h3 + .signs-of { margin-top: 8px; }
+.sign { border-top: 1px solid var(--line); }
+.sign:last-child { border-bottom: 1px solid var(--line); }
+.sign label { display: grid; grid-template-columns: 24px minmax(0, 1fr); align-items: center; gap: 14px; min-height: 46px; margin-inline: -8px; padding: 9px 8px; line-height: 24px; cursor: pointer; }
+.sign b { font-weight: 400; }
+.sign.marked label { align-items: start; }
+.sign.marked b { font-weight: 650; }
+.from { display: block; margin-top: 2px; color: var(--pine-soft); font: 450 15px/21px var(--human); transition: opacity var(--t-quick) var(--e-out); }
+@starting-style { .fresh .from { opacity: 0; } }
+
+.tick { display: grid; flex: none; width: 24px; height: 24px; }
+.tick > * { grid-area: 1 / 1; }
+.tick input { width: 24px; height: 24px; margin: 0; border: 2px solid var(--pine); border-radius: 3px; background: var(--paper); cursor: pointer; appearance: none; }
+.tick input:checked { background: var(--pine); }
+.tick input:disabled { border: 1px dashed var(--line); cursor: default; }
+.tick input:disabled:checked { border-style: solid; background: var(--pine-soft); }
+.tick svg { width: 24px; height: 24px; fill: none; stroke: var(--paper); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+.tick path { stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset var(--t-quick) var(--e-out); }
+.tick input:checked + svg path { stroke-dashoffset: 0; opacity: 1; }
+label:active .tick:has(:enabled) { translate: 0 1px; }
+label:has(input:disabled) { cursor: default; }
+@media (hover: hover) { .sign label:has(:enabled):hover { background: color-mix(in srgb, var(--paper) 70%, transparent); } }
+@media (width < 900px) {
+  .pick-child + h2 { margin-top: 24px; }
+  .cols { grid-template-columns: minmax(0, 1fr); gap: 32px; margin-top: 24px; }
+  .tale { position: static; }
+  .sheet-of { padding: 16px 18px 18px; }
+  .story { font-size: 18px; line-height: 29px; }
+  .sign label { min-height: 56px; }
+}
+/* Only where the whole story would push the signs off the first screens. */
+@media (width < 640px) {
+  .list-top .btn { width: 100%; }
+  .folded p { max-height: 232px; overflow: hidden; }
+  .folded .lines { bottom: 18px; overflow: hidden; }
+  .unfold { display: inline-flex; margin-top: 4px; }
+}
+
+/* The rules of all registries under one another, so that they can be compared. */
+.quick { display: flex; flex-wrap: wrap; gap: 12px; margin: 16px 0 20px; }
+.quick .btn { min-height: 44px; padding: 0 16px; }
+.regs-card { container: regs / inline-size; overflow: clip; }
+.regs th[scope="row"] { font-weight: 400; }
+.regs label { display: grid; grid-template-columns: 24px 56px minmax(0, 1fr); align-items: center; gap: 14px; overflow-wrap: anywhere; cursor: pointer; }
+.regs label .house { margin: -4px 0 -6px; }
+.regs th .link { position: absolute; gap: 6px; font-size: 15px; line-height: 21px; font-weight: 400; white-space: nowrap; }
+.regs th .link .icon { width: 15px; height: 15px; }
+.regs td > span { display: inline-flex; align-items: flex-start; gap: 6px; }
+.regs .odd { font-weight: 650; }
+.regs .odd .icon { width: 18px; height: 18px; margin-top: 2px; }
+.regs .changed { background: var(--sage-tint); }
+.was-rule { display: block; color: var(--pine-soft); font-size: 15px; line-height: 21px; font-weight: 400; }
+:is(.regs, .holds) .says { color: var(--brick); }
+:is(.regs, .holds) .says .icon { display: inline-block; margin-right: 8px; vertical-align: -4px; }
+.away label { cursor: default; }
+.away .house { opacity: .45; }
+.regs .still { width: 74px; }
+@media (width >= 900px) {
+  .regs { --name: 276px; --start: 18px; --side: 12px; --link: 126px; --row: 74px; }
+  .regs :is(th, td) { height: var(--row); padding: 0 var(--side); font-size: 16px; line-height: 22px; }
+  .regs :is(th, td):first-child { width: var(--name); padding-left: var(--start); }
+  .regs thead th { height: 44px; border-bottom: 2px solid var(--pine); white-space: nowrap; }
+  .regs tbody tr + tr :is(th, td) { border-top: 1px solid var(--line); }
+  .regs td:is(:nth-child(2), :nth-child(3)) { white-space: nowrap; }
+  .regs th[scope="row"] { position: relative; }
+  .regs label b { align-self: start; padding: 8px 0 28px; font-size: 17px; line-height: 24px; font-weight: 650; }
+  .regs th .link { left: var(--link); bottom: 6px; min-height: 28px; }
+  /* Right beside the assistant's column, and just above the phone's blocks, there is less room for the same table. */
+  @container regs (width < 860px) {
+    .regs { --name: 236px; --start: 14px; --side: 8px; --link: 106px; }
+    .regs label { grid-template-columns: 24px 48px minmax(0, 1fr); gap: 10px; }
+    .regs label .house { --w: 48px; }
+  }
+  @container regs (width >= 940px) { .regs td:nth-last-child(-n + 2) { white-space: nowrap; } }
+}
+@media (width >= 900px) and (hover: hover) { .regs tbody tr:not(.away, .loading):hover { background: var(--sage-tint); } }
+@media (width >= 900px) and (pointer: coarse) {
+  .regs { --row: 88px; }
+  .regs label b { padding: 12px 0 36px; }
+  .regs th .link { bottom: 2px; min-height: 44px; }
+}
+/* On a phone each registry is a block of its own. */
+@media (width < 900px) {
+  .quick .btn { width: 100%; min-height: 48px; padding-block: 8px; white-space: normal; line-height: 20px; }
+  .regs-card { border: 0; border-radius: 0; background: none; overflow: visible; }
+  .regs thead { display: none; }
+  .regs, .regs :is(tr, th) { display: block; }
+  .regs tbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .regs tr { position: relative; padding: 12px 14px 52px; border: 2px solid var(--pine); border-radius: 3px; background: var(--paper); }
+  .regs :is(.away, .loading) { padding-bottom: 14px; }
+  .regs th { padding: 0 0 8px; }
+  .regs label { min-height: 56px; }
+  .regs label b { font: 620 19px/25px var(--human); }
+  .regs th .link { left: 14px; bottom: 4px; min-height: 44px; }
+  .regs td { display: grid; grid-template-columns: 104px minmax(0, 1fr); padding: 0; font-size: 16px; line-height: 27px; }
+  .regs td::before { content: attr(data-label); color: var(--pine-soft); font-weight: 400; }
+  .regs .odd .icon { margin-top: 4px; }
+  .regs .changed { margin-inline: -8px; padding-inline: 8px; }
+  .regs .says { display: block; line-height: 24px; }
+  .regs .says::before { content: none; }
+  .regs .still { margin-top: 8px; }
+}
+@media (640px <= width < 900px) {
+  .quick .btn { width: auto; }
+  .regs tbody { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* The bar at the end of a room says what is missing, and what comes next. */
+html:has(.act) { scroll-padding-bottom: calc(var(--foot) + 116px); }
+.act { position: sticky; bottom: var(--foot); z-index: 8; border-top: 2px solid var(--pine); background: var(--paper); }
+.act .mid { display: flex; align-items: center; justify-content: space-between; gap: 8px 24px; min-height: 70px; }
+.act p { display: flex; gap: 8px; margin-right: auto; line-height: 24px; }
+.act p .icon { margin-top: 2px; }
+.act.bad { border-color: var(--brick); }
+.act.bad p { color: var(--brick); }
+/* The bar already says it to the eye. The message is there for a screen reader. */
+main:has(.act.bad) .news.bad { opacity: 0; pointer-events: none; }
+main:has(.act.bad) .news.bad button { visibility: hidden; }
+main:has(.act) .end { padding-bottom: 24px; border-top: 0; }
+@media (width < 900px) {
+  .act .mid { min-height: 62px; }
+  .act p { font-size: 15px; line-height: 20px; }
+  .act .btn { flex: none; min-height: 48px; padding: 0 14px; }
+  .act .link { white-space: nowrap; }
+  /* Until something is ticked it would only cover the list it speaks of. */
+  .act.shy { display: none; }
+  main:has(.act:not(.shy)) .news-line:not(.with-page) { bottom: calc(var(--foot) + 74px); }
+  main:has(.act:not(.shy)):has(.news-line:not(.with-page) #news:not(:empty)) .end { padding-bottom: 148px; }
+}
+@media (width < 640px) {
+  .act .btn { max-width: 210px; white-space: normal; line-height: 19px; }
+  .act .mid:is(:has(.btn ~ .link), .bad .mid) { flex-wrap: wrap; padding-block: 8px; }
+  .act .mid:has(.btn ~ .link) p, .act.bad p { width: 100%; }
+  .act.bad .btn { width: 100%; max-width: none; }
+}
+@media (width < 360px) { .act:not(.bad) .btn { max-width: 180px; } }
+@media (height < 480px) {
+  .act { position: static; }
+  html:has(.act) { scroll-padding-bottom: calc(var(--foot) + 16px); }
+  main:has(.act:not(.shy)) .news-line:not(.with-page) { bottom: calc(var(--foot) + 10px); }
+}
+
+/* A question that was sent: one envelope for each registry. Six sealed ones differ in nothing but their name and their lining. */
+.question { margin-top: 24px; padding: 20px 26px 22px; }
+h2 + .question { margin-top: 16px; }
+.question header { display: flex; align-items: baseline; gap: 14px; }
+.question header h3 { font-size: 26px; line-height: 32px; }
+.question .when { margin-left: auto; color: var(--pine-soft); font-size: 15px; }
+/* The line above these runs through the whole card, though the words do not. */
+.question :is(.means, .envs + .of) { max-width: none; padding: 18px max(0px, 100% - 74ch) 0 0; border-top: 1px solid var(--line); }
+.of { max-width: 78ch; }
+.question > .of { margin: 12px 0 16px; }
+.question > .do .btn { min-width: 304px; }
+.question.gone { border: 1px solid var(--line); }
+.envs { display: grid; grid-template-columns: repeat(6, minmax(0, 128px)); justify-content: space-between; margin: -14px 0 22px; list-style: none; }
+.env { position: relative; container-type: inline-size; }
+.env .house { --w: 100%; }
+.env .name { display: block; margin-top: 8px; padding-left: 6px; font-size: 16px; line-height: 22px; overflow-wrap: anywhere; }
+.env .state { position: absolute; left: 0; top: 88.3cqi; display: grid; justify-items: center; width: 100%; font-size: 15px; line-height: 20px; font-weight: 650; transition: opacity var(--t-quick) var(--e-out) calc(var(--d) + var(--t-move)); }
+.env .state .icon { position: absolute; bottom: calc(100% + 11px); }
+.house.mail :is(.pane, .bars, .paper) { display: none; }
+.house.mail .front > rect:first-child { fill: var(--paper); }
+.house.mail .flap { transition: transform var(--t-move) var(--e-fold) var(--d), opacity var(--t-move) var(--e-out) var(--d); }
+.env:is([data-state="sealed"], [data-state="taking_back"]) .house { --fold: 1; }
+.env[data-state="waiting"] .house { --fold: .4; }
+.env[data-state="refused"] .house { --fold: .33; }
+.env[data-state="refused"] .house > svg > :is(rect, path) { stroke: var(--brick); }
+.env[data-state="refused"] .state { color: var(--brick); }
+.env[data-state="taken_back"] .flap { opacity: 0; }
+.env[data-state="taken_back"] .front > rect:first-child { fill: none; stroke: var(--line); stroke-width: 1px; }
+.env[data-state="taken_back"] :is(.state, .name) { color: var(--pine-soft); }
+@starting-style {
+  .env.moved .flap.in { transform: rotateX(0deg); }
+  .env.moved .flap.out { transform: rotateX(180deg); }
+  .env.moved .state { opacity: 0; }
+}
+/* On its way, or on its way back: the dashes go one step on each time the page asks again. */
+.env:is([data-state="waiting"], [data-state="taking_back"]) .house > svg > :is(rect, path) { stroke-dasharray: 6 5; }
+[data-step="1"] .env:is([data-state="waiting"], [data-state="taking_back"]) .house > svg > :is(rect, path) { animation: step-one var(--t-scene) var(--e-out); }
+[data-step="2"] .env:is([data-state="waiting"], [data-state="taking_back"]) .house > svg > :is(rect, path) { animation: step-two var(--t-scene) var(--e-out); }
+@keyframes step-one { to { stroke-dashoffset: -11; } }
+@keyframes step-two { to { stroke-dashoffset: -11; } }
+
+.refusal { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-bottom: 18px; padding: 14px 16px; border: 2px solid var(--brick); border-radius: 3px; }
+.refusal p { display: flex; flex: 1 1 320px; gap: 10px; color: var(--brick); }
+.refusal p .icon { margin-top: 3px; }
+.refusal .link { gap: 6px; font-weight: 400; }
+.refusal .link .icon { width: 16px; height: 16px; }
+
+/* What each registry holds, read back from it. */
+.held { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); transition: opacity var(--t-quick) var(--e-out); }
+@starting-style { .held { opacity: 0; } }
+.held-title { margin-bottom: 8px; font-weight: 650; }
+.held .of { margin-top: 14px; }
+.holds :is(th, td) { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 22px; overflow-wrap: anywhere; }
+.holds thead th { border-bottom: 2px solid var(--pine); }
+.holds .more { display: none; }
+@media (width < 900px) {
+  .question { padding: 16px; }
+  .question header { flex-wrap: wrap; gap: 0 10px; }
+  .question .when { width: 100%; margin: 0; }
+  .question > .do { gap: 4px; }
+  .question > .do .btn { width: 100%; min-width: 0; padding-block: 8px; white-space: normal; }
+  .question > .do .link { justify-content: center; width: 100%; }
+  .envs { grid-template-columns: repeat(3, minmax(0, 96px)); row-gap: 10px; margin: -8px 0 16px; }
+  .env .house { margin: -16px 0 -3px; }
+  .env .name { margin-top: 4px; padding-left: 2px; }
+  .env .state { position: static; display: block; width: auto; padding-left: 2px; font-weight: 400; }
+  .env .state .icon { inset: 40px 0 auto; margin: auto; }
+  .refusal { padding: 12px; }
+  .holds thead { display: none; }
+  .holds, .holds tbody, .holds tr, .holds :is(th, td) { display: block; padding: 0; border: 0; }
+  .holds tr { position: relative; padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .holds td[data-label]::before { content: attr(data-label) " "; color: var(--pine-soft); }
+  .holds .rest { display: none; }
+  .holds .whole .rest { display: block; }
+  .holds .more { position: absolute; right: 0; top: 0; display: inline-flex; justify-content: flex-end; min-width: 64px; }
+}
+@media (600px <= width < 900px) {
+  .envs { grid-template-columns: repeat(6, minmax(0, 96px)); }
+  .question > .do { gap: 8px 24px; }
+  .question > .do :is(.btn, .link) { width: auto; }
+}
+
+/* The guide belongs to this demo and not to the family's page, so it lies beside the question in dashes. */
+.guide { margin-top: 24px; padding: 20px 26px 22px; border: 2px dashed var(--pine); border-radius: 3px; }
+.guide p { max-width: 74ch; }
+.guide .do { align-items: flex-start; margin-top: 16px; }
+.guide .why { margin-top: 10px; }
+.guide details { flex: 1; min-width: 220px; }
+.desks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.desks .btn { min-height: 44px; padding: 0 14px 0 10px; border-width: 1px; }
+@media (width < 900px) {
+  .guide { padding: 16px; }
+  .guide .do > .btn, .guide details { width: 100%; }
+  .guide summary { display: flex; justify-content: center; }
+  .desks .btn { flex: 1 1 40%; }
+}
+
+/* The wishes. The number on a chip is its place in the order. */
+.wishes { margin-top: 24px; border-top: 1px solid var(--line); }
+.wish { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 8px 24px; min-width: 0; margin: 0; padding: 14px 0; border: 0; border-bottom: 1px solid var(--line); }
+.wish legend { float: left; padding: 11px 0; font-weight: 650; line-height: 24px; }
+.wish > :not(legend) { grid-column: 2; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { gap: 10px; min-height: 46px; padding: 0 16px; border: 1px solid var(--line); font-weight: 400; text-align: left; white-space: normal; }
+.chip[aria-pressed="true"] { padding: 0 15px 0 9px; border: 2px solid var(--pine); font-weight: 650; }
+.chip i { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 3px; background: var(--pine); color: var(--paper); font: 620 16px/1 var(--human); }
+.missing .chip { border-color: var(--brick); }
+.chips .still { width: 120px; margin-block: 17px; }
+@media (width < 900px) {
+  .wish { display: block; }
+  .wish legend { width: 100%; padding: 0 0 8px; }
+  .chips { clear: both; }
+  .wish .error { margin-top: 8px; }
+}
+
+/* A letter: the same in both homes. */
+.letter { --flap: 92px; max-width: 720px; margin: 28px auto 0; }
+.letter .page { padding: 34px 48px 40px; border: 2px solid var(--pine); border-radius: 3px; background: var(--paper); font: 450 18px/29px var(--human); overflow-wrap: anywhere; transition: transform var(--t-scene) var(--e-out); }
+.letter h3 { margin-bottom: 8px; font-size: 30px; line-height: 38px; letter-spacing: -.015em; }
+.letter h4 { margin: 24px 0 8px; }
+.letter .when { color: var(--pine-soft); font: 400 16px/24px var(--ui); }
+.letter ul { columns: 2; column-gap: 32px; margin-bottom: 18px; padding-left: 20px; }
+.letter dl { font: 400 17px/24px var(--ui); }
+.letter dl div { display: grid; grid-template-columns: 176px 1fr; gap: 16px; padding: 7px 0; border-top: 1px solid var(--line); }
+.letter dl div:last-child { border-bottom: 1px solid var(--line); }
+.letter dt { color: var(--pine-soft); }
+.letter dd { font-weight: 650; }
+.after-letter { display: grid; gap: 8px; max-width: 720px; margin: 24px auto 0; }
+@starting-style {
+  .letter.opens .wide > * { transform: rotateX(-180deg); }
+  .letter.opens .wide .outside { transform: rotateX(0deg); }
+  .letter.opens .page { transform: translateY(24px); }
+}
+@media (width < 900px) {
+  .letter { --flap: 48px; margin-top: 16px; }
+  .letter .page { padding: 20px 18px 24px; font-size: 17px; line-height: 27px; }
+  .letter h3 { font-size: 24px; line-height: 31px; }
+}
+@media (width < 600px) {
+  .letter ul { columns: 1; }
+  .letter dl div { grid-template-columns: 1fr; gap: 0; }
+}
+
+/* High contrast takes every background away, so what is drawn with one is drawn again in the colour of the text. */
+@media (forced-colors: active) {
+  .tick svg { stroke: CanvasText; }
+  :is(.lines i, .chip i) { background: CanvasText; color: Canvas; forced-color-adjust: none; }
+  /* An envelope keeps its white paper, so what stands on it keeps its ink. */
+  .env .state .icon { color: var(--pine); forced-color-adjust: none; }
+}
+@media (forced-colors: active) and (width >= 900px) { .env .state { color: var(--pine); forced-color-adjust: none; } }

@@ -48,6 +48,9 @@ export const patch = (box, markup) => {
     if (typeof from === "number") at.setSelectionRange(from, to);
     return;
   }
+  // It may stand in another part of the page now.
+  const again = at.id && document.getElementById(at.id);
+  if (again && box.contains(again) && !again.disabled) return again.focus({ preventScroll: true });
   // The focus was on something that is gone. It goes to the heading of the nearest part that is still there, not to the top of the page.
   const heading = above.filter(part => part.isConnected).map(part => part.querySelector("h1, h2, h3")).find(Boolean);
   if (!heading) return;

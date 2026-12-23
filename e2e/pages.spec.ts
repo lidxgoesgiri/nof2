@@ -61,6 +61,13 @@ test.describe("drawing a page again", () => {
     await expect(page.locator("#other")).toBeFocused();
   });
 
+  test("something that moves to another part of the page takes the focus with it", async ({ page }) => {
+    const redraw = await drawing(page, `<section><h2>Marked</h2></section><section><h2>Others</h2><input type="checkbox" id="tremor"></section>`);
+    await page.locator("#tremor").focus();
+    await redraw(`<section><h2>Marked</h2><input type="checkbox" id="tremor"></section><section><h2>Others</h2></section>`);
+    await expect(page.locator("#tremor")).toBeFocused();
+  });
+
   test("leaves the inside of a part alone that another script fills", async ({ page }) => {
     const redraw = await drawing(page, `<p>One</p><div data-own id="lines"></div>`);
     await page.locator("#lines").evaluate(box => { box.innerHTML = "<i>drawn by hand</i>"; });

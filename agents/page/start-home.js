@@ -1,9 +1,49 @@
 import { dialogsOf } from "../actions/family-helper.js";
+import { allHaveIt } from "./home-parts.js";
 import { home } from "./home.js";
 import { homePanel } from "./panel-home.js";
+import { followWords, underline } from "./panel-question.js";
+import { place, tell } from "./parts.js";
+import { patch } from "./patch.js";
+import { ROOMS, tabLinks } from "./place.js";
 import { startPage } from "./start.js";
 
-startPage(home, { view: homePanel(home), dialogs: dialogsOf(home), opened: "New demo world. It lasts 72 hours. Questions and letters from an earlier visit are no longer here.",
+const rooms = ROOMS[place()].map(([room]) => room), named = () => location.hash.slice(1) || rooms[0];
+
+/** The address says which room is open, so that Back leaves one room, and a link can lead into one. */
+const followAddress = () => {
+  let now = rooms[0];
+  const enter = () => {
+    const room = rooms.find(one => one === named());
+    // The skip link has an address too, and it is no room.
+    if (!room) return;
+    if (room !== home.get().tab) tell("");
+    home.show(room);
+  };
+  home.show(now);
+  home.subscribe(() => {
+    const { tab } = home.get();
+    if (tab === now) return;
+    now = tab;
+    if (named() !== tab) history.pushState(null, "", `#${tab}`);
+    scrollTo(0, 0);
+  });
+  enter();
+  addEventListener("hashchange", enter);
+};
+
+/** The questions that some registry does not have yet. The page says it once when the last of them got one. */
+const late = new Set();
+const sayWhenAllHaveIt = () => home.get().asks.forEach(ask => {
+  if (ask.envelopes.some(({ state }) => state === "waiting")) late.add(ask.id);
+  else if (late.delete(ask.id) && ask.envelopes.every(({ state }) => state === "sealed")) tell(allHaveIt(home, ask));
+});
+
+startPage(home, {
+  view: homePanel(home), dialogs: dialogsOf(home), opened: "New demo world. It lasts 72 hours. Questions and letters from an earlier visit are no longer here.",
   arrived: () => "You are now in the second family home.",
   greeting: () => Object.values(home.get().samples).some(({ can_ask }) => can_ask) ? "I can find the signs in the story, compare the rules of the registries, and ask the ones you tick. What would you like to do first?"
-    : "I can put your wishes for a first contact on this page. What would suit you?" });
+    : "I can put your wishes for a first contact on this page. What would suit you?",
+  begin: () => { followAddress(); followWords(); home.subscribe(sayWhenAllHaveIt); },
+  drawn: () => { patch(/** @type {Element} */ (document.querySelector(".tabs")), tabLinks(place(), home.get().tab, home.get().letters.length)); underline(); },
+});

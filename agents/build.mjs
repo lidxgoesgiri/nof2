@@ -76,7 +76,7 @@ export const writeFolder = async (dir, network) => {
   await mkdir(path.join(dir, "bridge"), { recursive: true });
   await Promise.all([
     cp(path.join(HERE, "runtime"), path.join(dir, "runtime"), { recursive: true }), copyModules(dir, [`page/start-${page.start}.js`, `actions/${actions}.js`]),
-    write("index.html", frame(network)), write("page.css", (await Promise.all(["base", "work", "assistant"].map(name => readFile(path.join(HERE, `../frontend/${name}.css`), "utf8")))).join("\n")),
+    write("index.html", frame(network)), write("page.css", (await Promise.all(["base", "work", ...(page.start === "home" ? ["family"] : []), "assistant"].map(name => readFile(path.join(HERE, `../frontend/${name}.css`), "utf8")))).join("\n")),
     write("links.json", { version: 1, networks: { [name]: {} } }), write(`${name}.hocon`, hoconOf(network)), write("agent-manifest.json", manifestOf(network)),
     write("site-actions.js", `export { registerActions } from "./actions/${actions}.js";\n`),
     shares && write("bridge/bridge-actions.js", `// What this site shares with agents on other sites. Each runs in a hidden frame on this site's own address.
