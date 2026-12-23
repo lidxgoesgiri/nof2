@@ -250,14 +250,14 @@
     .ns-settings-body { inset: auto 0 100%; width: auto; max-height: calc(100svh - var(--head) - 120px); }
   }
   :root[data-view="rooms"] .talk[data-state] #agent-app .t-name { display: block; }
+  /* A question about another site needs an answer first, and its three buttons need the room. */
+  :root[data-view="rooms"] .talk:has(.ns-consent-actions) #agent-app :is(.t-knows, #ns-newchat) { display: none; }
 }
 @media (1200px <= width < 1440px) and (height >= 600px) { :root[data-view="rooms"] .talk #agent-app .ns-consent-actions button { padding: 0 8px; } }
 @media (width >= 1440px) and (height >= 600px) {
   :root[data-view="rooms"]:has(.talk) { --talk: 380px; }
   :root[data-view="rooms"] .talk #agent-app { padding-inline: 18px 20px; }
 }
-/* A short column has no room for the whole card beside everything else. */
-@media (width >= 1200px) and (600px <= height < 800px) { :root[data-view="rooms"] .talk:has(.ns-consent-actions) #agent-app :is(.t-knows, #ns-newchat) { display: none; } }
 @media (width >= 1200px) and (740px <= height < 840px) { :root[data-view="rooms"] .talk .suggestions { max-height: 162px; overflow-y: auto; } }
 /* Lower still, as in the window of a laptop of 1366 × 768: the questions stand in one row, as on a phone. */
 @media (width >= 1200px) and (600px <= height < 740px) {
