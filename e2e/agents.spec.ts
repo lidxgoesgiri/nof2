@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { GIRL, letter, press, question, room } from "./story.ts";
+import { GIRL, letter, press, question, room, says } from "./story.ts";
 
 // The agents, tools, consent cards and dialogs here are the real ones. Only the model is a script (backend/src/llm/script.ts), as online for a visitor without a key.
 const NAMES = ["Aster", "Birch", "Cedar", "Dahlia", "Elm", "Fern"];
@@ -52,6 +52,33 @@ test("the helper reads the story, asks the ticked registries, and takes the ques
   await expect(back.getByText("Aster, Birch, Cedar, Dahlia, Elm, Fern")).toBeVisible();
   await back.getByRole("button", { name: "Take it back" }).click();
   await expect(page.getByText(/ deleted it\.$/)).toHaveCount(6);
+});
+
+test("what somebody is writing to the assistant survives a button that asks it something", async ({ page }) => {
+  await page.goto("/#question");
+  await ready(page);
+  const box = page.getByRole("textbox", { name: "Message to the assistant" }), words = "Which of them keeps it for the shor";
+  await box.fill(words);
+  await press(page, "Find the signs in this story");
+  await expect(marked(page)).toHaveCount(7);
+  await expect(box).toHaveValue(words);
+  await expect(answer(page)).toContainText("I marked 7 signs.");
+  // The questions to start with have folded away by now.
+  await page.getByText("The script knows these 5 questions").click();
+  await press(page, "What happened to my question?");
+  await expect(answer(page)).toContainText("You have not asked anything yet.");
+  await expect(box).toHaveValue(words);
+});
+
+test("a button that asks the assistant gives up when it never comes", async ({ page }) => {
+  await page.clock.install();
+  await page.route("**/runtime/index.js", () => {});
+  await page.goto("/#question");
+  await press(page, "Find the signs in this story");
+  await expect(page.getByRole("button", { name: "Reading the story…" })).toBeVisible();
+  await page.clock.fastForward(16_000);
+  await says(page, "The assistant could not mark the signs. Read the list and tick them yourself.");
+  await expect(page.getByRole("button", { name: "Find the signs in this story" })).toBeVisible();
 });
 
 /** What the contest's checker takes for the way to start a chat: START_WORDS and LAUNCHER_WORDS in its driver_scripts.mjs. */

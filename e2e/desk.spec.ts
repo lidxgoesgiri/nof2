@@ -145,8 +145,18 @@ test("the last round stands open and the ones before it fold, and the terms stay
   await expect(round(page, 1)).toBeHidden();
   await contact(page).getByText("Round 1", { exact: true }).click();
   await expect(round(page, 1)).toBeVisible();
+  // Mostly both homes have it within a moment. This time the registry still waits for them when the page reads the desk again.
+  let late = false;
+  const sending = (one: any) => late && one ? { ...one, state: "sending" } : one;
+  await page.route("**/contacts/*/send", route => { late = true; return route.continue(); });
+  await page.route("**/api/v1/desk", changed(body => ({ ...body, pairs: body.pairs.map((one: any) => ({ ...one, contact: sending(one.contact) })) })));
+  await page.route("**/api/v1/desk/contacts/*", changed(sending));
   await press(page, "Send the letter to both families");
   await quietly(page, "The letter is on its way to both homes.");
+  await expect(contact(page).getByText("The letter is on its way to both homes.")).toBeVisible();
+  await expect(pair(page, "P1").locator(".pair-row")).toContainText("The letter is on its way.");
+  late = false;
+  await lookAgain(page);
   const agreed = ["Any, through an interpreter", "Letters", "A coordinator joins", "Only the signs the children share", "No photos", "Within a month"];
   await expect(contact(page).getByText("The letter is with both families.")).toBeVisible();
   await expect(contact(page).getByRole("definition")).toHaveText(agreed);

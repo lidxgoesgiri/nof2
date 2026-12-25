@@ -37,10 +37,11 @@ export const LEASE = "now() + interval '40 seconds'";
 const oweClosing = (tx: Queryable, { asker_door_id, asker_home, listed_door_id, listed_home }: Doors) => tx.query(
   "INSERT INTO door_closings (door_id, home_id) VALUES ($1, $2), ($3, $4) ON CONFLICT (door_id) DO UPDATE SET attempts = door_closings.attempts + 1", [asker_door_id, asker_home, listed_door_id, listed_home]);
 
-/** Tells homes to close doors, the oldest first. */
+/** Tells homes to close doors, the oldest first. A door that somebody else is closing right now is left to them, so that two rounds never wait for each other. */
 export const closeDoors = async (site: Site, requestId: string, { doors, most = 10, signal }: { doors?: string[]; most?: number; signal?: AbortSignal } = {}): Promise<number> => {
   const { rows } = await site.db.query<{ door_id: string; home_id: HomeId; attempts: number }>(
-    `UPDATE door_closings SET attempts = attempts + 1 WHERE door_id IN (SELECT door_id FROM door_closings WHERE $1::uuid[] IS NULL OR door_id = ANY($1) ORDER BY created_at LIMIT $2) RETURNING door_id, home_id, attempts`, [doors ?? null, most]);
+    `WITH due AS MATERIALIZED (SELECT door_id FROM door_closings WHERE $1::uuid[] IS NULL OR door_id = ANY($1) ORDER BY created_at LIMIT $2 FOR UPDATE SKIP LOCKED)
+     UPDATE door_closings c SET attempts = attempts + 1 FROM due WHERE c.door_id = due.door_id RETURNING c.door_id, home_id, attempts`, [doors ?? null, most]);
   await Promise.all(rows.map(async ({ door_id, home_id, attempts }) => {
     const reply = await callSite(site, { to: home_id, method: "POST", route: "/doors/:id/close", id: door_id, body: {}, requestId, ...(signal ? { signal } : {}) });
     // Another number of attempts means that this door had to be closed once more while the home was answering.

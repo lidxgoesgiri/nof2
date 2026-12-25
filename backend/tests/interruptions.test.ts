@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
 import { after, afterEach, before, test } from "node:test";
 import type { SiteId } from "../src/platform/directory.ts";
 import { startSites, type Answer, type Sites } from "./harness.ts";
@@ -234,6 +235,21 @@ test("a door that could not be closed is tried again by the desk and by the nigh
   await sites.db("reg-4").query("INSERT INTO door_closings (door_id, home_id, created_at) VALUES (gen_random_uuid(), 'home-b', now() - interval '8 days'), (gen_random_uuid(), 'home-b', now() - interval '6 days')");
   const { deleted, retried } = await upkeep();
   assert.deepEqual([deleted.door_closings, retried.closings], [1, 1]);
+});
+
+test("a door that somebody else is closing right now is left to them", { timeout: 15_000 }, async () => {
+  const { desk } = await matched(sites), db = sites.db("reg-4"), [theirs, ours] = [randomUUID(), randomUUID()], waiting = async () => (await db.query("SELECT door_id FROM door_closings")).rows.map(({ door_id }) => door_id);
+  await db.query("INSERT INTO door_closings (door_id, home_id) VALUES ($1, 'home-b'), ($2, 'home-b')", [theirs, ours]);
+  const somebody = await db.connect();
+  try {
+    await somebody.query("BEGIN");
+    await somebody.query("SELECT 1 FROM door_closings WHERE door_id = $1 FOR UPDATE", [theirs]);
+    // Two that waited for each other in this place would end in a deadlock, and one of them with a page that cannot be read.
+    const { status } = await Promise.race([desk.get("/desk"), new Promise<{ status: string }>(done => { setTimeout(done, 3_000, { status: "it waits" }); })]);
+    assert.deepEqual([status, await waiting()], [200, [theirs]]);
+  } finally { await somebody.query("ROLLBACK"); somebody.release(); }
+  await desk.get("/desk");
+  assert.deepEqual(await waiting(), []);
 });
 
 test("an old answer from a home does not make the registry forget a door that has to be closed again (T14)", async () => {

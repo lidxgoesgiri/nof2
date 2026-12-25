@@ -1,6 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 import { ask, BOY, child, comment, GIRL, lookAgain, pair, press, question, review, room, says, takeBack } from "./story.ts";
 
+/** What the first family's page says when its world has just begun. */
+const NEW_WORLD = "New demo world. It lasts 72 hours. Questions and letters from an earlier visit are no longer here.";
 /** Asks both homes again and again, by the button, until they agree. */
 const settle = async (page: Page) => {
   for (let round = 1; round <= 5; round++) {
@@ -200,20 +202,38 @@ test("a new demo world opens only after a yes", async ({ page }) => {
   await press(page, "Open a new demo world");
   await dialog.getByRole("button", { name: "Open a new one" }).click();
   await expect(page.getByText("No question sent yet.")).toBeVisible();
+  await says(page, NEW_WORLD);
   await page.locator("main").getByRole("link", { name: "New question" }).click();
   await expect(page.getByRole("checkbox", { name: "Tremor", exact: true })).not.toBeChecked();
 });
 
+test("a new demo world reaches the other tabs of the same site, and each of them says why it changed", async ({ page, context }) => {
+  await page.goto("/#question");
+  await ask(page, GIRL);
+  const other = await context.newPage();
+  await other.goto("/#sent");
+  await expect(question(other, "A1")).toBeVisible();
+  await press(page, "Open a new demo world");
+  await page.getByRole("dialog", { name: "Open a new demo world?" }).getByRole("button", { name: "Open a new one" }).click();
+  await says(page, NEW_WORLD);
+  await says(other, "You opened a new demo world in another tab. This page now shows that one.");
+  await expect(other.getByText("No question sent yet.")).toBeVisible();
+  // Once is enough.
+  await other.reload();
+  await expect(other.getByText("No question sent yet.")).toBeVisible();
+  await says(other, "");
+});
+
 test("a visit that is over says so, and so does the new one", async ({ page }) => {
   await page.goto("/#question");
-  await says(page, "New demo world. It lasts 72 hours. Questions and letters from an earlier visit are no longer here.");
+  await says(page, NEW_WORLD);
   await ask(page, GIRL);
   // This is what a browser does by itself when the 72 hours are over.
   await page.context().clearCookies();
   await takeBack(page, "A1");
   await says(page, "This visit is over. Load the page again to open a new one.");
   await page.reload();
-  await says(page, "New demo world. It lasts 72 hours. Questions and letters from an earlier visit are no longer here.");
+  await says(page, NEW_WORLD);
 });
 
 test("a desk that could not be read offers to try again", async ({ page }) => {

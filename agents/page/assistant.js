@@ -1,3 +1,4 @@
+import { LONGEST } from "./api.js";
 import { nextCard, quietTurn, startDock } from "./dock.js";
 import { html } from "./html.js";
 import { icon } from "./house.js";
@@ -21,12 +22,6 @@ const nameCard = request => {
   card?.setAttribute("aria-label", title?.textContent ?? "");
 };
 
-/** Asks the assistant something as if somebody had typed it. @param {string} words */
-const ask = words => {
-  /** @type {HTMLInputElement} */ (find("#ns-input")).value = words;
-  find("#ns-send").click();
-};
-
 /** Whether somebody answers here, once that is known. */
 const { promise: answers, resolve: known } = Promise.withResolvers();
 /** Waits for a turn to run, or to be over. False when that takes too long. @param {boolean} runs @param {number} limit In milliseconds. @returns {Promise<boolean>} */
@@ -36,13 +31,24 @@ const turn = (runs, limit) => new Promise(resolve => {
   watch.observe(bar, { attributeFilter: ["data-turn-active"] });
   look();
 });
+/** Asks the assistant something as if somebody had typed it. What somebody is writing there stays. @param {string} words Resolves to whether a turn runs now. */
+const ask = async words => {
+  const input = /** @type {HTMLInputElement} */ (find("#ns-input")), draft = input.value;
+  input.value = words;
+  find("#ns-send").click();
+  // The runtime empties the box when the turn begins, which is not at once.
+  const began = await turn(true, 10_000);
+  if (draft && ["", words].includes(input.value)) input.value = draft;
+  return began;
+};
 /** Lets a button of the page ask the assistant for something, and waits until it is done. False when nobody answers. @param {string} words */
 export const sendToAssistant = async words => {
+  // A runtime that hangs never tells whether somebody answers.
+  const somebody = await Promise.race([answers, new Promise(resolve => { setTimeout(resolve, LONGEST, false); })]);
   // What is said during a turn only guides that turn, so this waits for its own.
-  if (!await answers || !await turn(false, 60_000)) return false;
+  if (!somebody || !await turn(false, 60_000)) return false;
   quietTurn(true);
-  ask(words);
-  const began = await turn(true, 10_000);
+  const began = await ask(words);
   if (!began) quietTurn(false);
   return began && await turn(false, 120_000);
 };
