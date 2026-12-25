@@ -73,9 +73,10 @@ test("every room has an address, Back leaves one room, and a room begins at its 
   await expect(page.getByRole("link", { name: "Wishes" })).toHaveAttribute("aria-current", "page");
   await room(page, "Letters");
   await at("Letters");
-  // The skip link leads into the room that is open. It is no other room.
+  // The skip link leads into the room that is open. It is no other room, and the address stays.
   await page.getByRole("link", { name: "Skip to the content" }).press("Enter");
-  await expect(page).toHaveURL(/#content$/);
+  await expect(page.locator("#content")).toBeFocused();
+  await expect(page).toHaveURL(/#letters$/);
   await at("Letters");
   await page.goBack();
   await page.goBack();
