@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { press, review, WAY } from "./story.ts";
 
 // Whether somebody who cannot see well, or who has only a keyboard, gets through the whole demo.
@@ -131,6 +131,34 @@ test("in a low window the settings come into sight when they open", async ({ pag
     await page.getByText("AI model settings").press("Enter");
     const first = page.getByText("Without an AI key of your own, a script on this site answers.");
     await expect.poll(() => first.evaluate(one => { const { x, y } = one.getBoundingClientRect(); return one.contains(document.elementFromPoint(x + 5, y + 10)); }), `its first line can be read at ${width} × ${height}`).toBe(true);
+  }
+});
+
+test("in the high contrast of a system the next step still stands out, although its colour is gone", async ({ page }) => {
+  const button = (name: string) => page.getByRole("button", { name }).first();
+  const look = (one: Locator) => one.evaluate(one => { const { backgroundColor, color } = getComputedStyle(one); return [backgroundColor, color]; });
+  /** It is filled with the colour that the letters of every other button have, and so is the ring around it. */
+  const standsOut = async (next: Locator, other: Locator) => {
+    const [fill, letters] = await look(other);
+    await expect.poll(() => look(next)).toEqual([letters, fill]);
+    await expect(next).toHaveCSS("outline-color", letters!);
+  };
+  for (const colorScheme of ["dark", "light"] as const) {
+    await page.emulateMedia({ forcedColors: "active", colorScheme });
+    await visit(page, "/#question");
+    const next = button("Find the signs in this story"), other = button("Tick all 6 registries");
+    await standsOut(next, other);
+    await next.hover();
+    await standsOut(next, other);
+    // While a card asks, its first answer is the next step, and nothing else is.
+    await page.getByPlaceholder("Type a request…").fill("I don't want companies to read this. Which registries fit?");
+    await press(page, /^Send$/);
+    await expect(page.getByRole("group", { name: "Contact Aster registry on your behalf?" })).toBeVisible();
+    await standsOut(button("Allow"), button("Decline"));
+    const plain = await look(other);
+    expect(await look(next)).toEqual(plain);
+    await page.goto("/");
+    await expect.poll(() => look(page.getByRole("main").getByRole("link", { name: "Open the demo" }).first())).toEqual(plain.reverse());
   }
 });
 

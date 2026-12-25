@@ -198,5 +198,8 @@ details[open] > summary > .icon { rotate: 180deg; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 :root[data-motion="off"] :is(*, *::before, *::after) { animation: none !important; transition: none !important; }
 
-/* High contrast takes every background away. The houses are pictures, and keep their own colours. */
-@media (forced-colors: active) { .house, .wide { forced-color-adjust: none; color: var(--pine); } }
+/* High contrast takes every background away. The houses are pictures, and keep their own colours. The button that waits for a person is filled with the colour of the letters. */
+@media (forced-colors: active) {
+  .house, .wide { forced-color-adjust: none; color: var(--pine); }
+  .btn.main:not(:disabled, [aria-busy="true"]) { &, &:hover { border-color: ButtonText; outline-color: ButtonText; background: ButtonText; color: ButtonFace; forced-color-adjust: none; } }
+}
