@@ -134,6 +134,10 @@
   .ns-msgs:has(.ns-consent-actions) > .ns-turn-status { display: none; }
 }
 .grid:has(.ns-consent-actions) main .btn.main { background: var(--paper); }
+@media (forced-colors: active) {
+  .grid:has(.ns-consent-actions) main .btn.main:not(:disabled, [aria-busy="true"]) { background: ButtonFace; color: ButtonText; }
+  #agent-app .ns-consent:has(.ns-consent-actions):not(.ns-consent:has(.ns-consent-actions) ~ .ns-consent) [data-d="allow"] { &, &:hover { border-color: ButtonText; outline-color: ButtonText; background: ButtonText !important; color: ButtonFace; forced-color-adjust: none; } }
+}
 
 /* Not there yet, or not at all: one sentence fills the bar. */
 .talk[data-state] {
