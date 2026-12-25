@@ -76,6 +76,33 @@ for (const [width, height] of [[1440, 900], [375, 812]] as const) for (const red
   expect(wrong).toEqual([]);
 });
 
+for (const [width, height] of [[1440, 900], [375, 812]] as const) test(`the page stays where it is when the focus reaches what stands in sight at ${width} px`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
+  for (const url of ["/", "/#question", "http://localhost:4106/"]) {
+    await visit(page, url);
+    // The bar at the end of the room has a button as soon as there is something to send.
+    if (url === "/#question") for (const step of WAY.slice(0, 3)) await press(page, step);
+    const { reached, moved } = await page.evaluate(async () => {
+      const still = () => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))), far = document.documentElement.scrollHeight - innerHeight, reached: string[] = [], moved: string[] = [];
+      for (const one of document.querySelectorAll<HTMLElement>(":is(.head, .act, .talk) :is(a[href], button:enabled, input:enabled, summary)")) for (const part of [.2, .5, .8]) {
+        (document.activeElement as HTMLElement).blur();
+        scrollTo({ top: Math.round(far * part), behavior: "instant" });
+        await still();
+        const { top, bottom, height } = one.getBoundingClientRect(), was = scrollY, name = one.textContent!.trim() || one.getAttribute("aria-label")!;
+        if (!height || top < 0 || bottom > innerHeight || !one.checkVisibility({ visibilityProperty: true })) continue;
+        one.focus();
+        await still();
+        reached.push(name);
+        if (Math.abs(scrollY - was) > 1) moved.push(`${name}: ${Math.round(scrollY - was)} px`);
+      }
+      return { reached, moved };
+    });
+    expect(reached, url).toContain("N of 2");
+    if (url === "/#question") expect(reached).toContain("Ask 6 registries about 7 signs");
+    expect(moved, url).toEqual([]);
+  }
+});
+
 test("what an agent has done can be read with the keyboard alone, and the way back is kept", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await visit(page, "/#question");

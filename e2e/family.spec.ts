@@ -137,6 +137,20 @@ for (const [width, height] of [[1366, 641], [390, 664], [375, 667], [360, 640]] 
   await expect(letter(page).getByRole("button", { name: "Send the signs" })).toBeInViewport({ ratio: 1 });
 });
 
+test("the skip link leaves the address of the room, so loading the page again opens the same one", async ({ page }) => {
+  for (const [url, room] of [["/#sent", "Sent"], ["http://localhost:4102/#wishes", "Wishes"]] as const) {
+    await page.goto(url);
+    const tab = page.getByRole("navigation", { name: "This home" }).getByRole("link", { name: room });
+    await expect(tab).toHaveAttribute("aria-current", "page");
+    await page.locator("a.skip.work").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#content")).toBeFocused();
+    await expect(page).toHaveURL(new RegExp(url.slice(url.indexOf("#"))));
+    await page.reload();
+    await expect(tab).toHaveAttribute("aria-current", "page");
+  }
+});
+
 test("a press that has to wait says so, and pressing again adds nothing", async ({ page }) => {
   await page.goto("/#question");
   await ask(page, GIRL);

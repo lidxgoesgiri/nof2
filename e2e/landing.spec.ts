@@ -154,9 +154,15 @@ test.describe("the first picture", () => {
     expect(await hero.evaluate(one => Math.max(...one.getAnimations({ subtree: true }).map(({ effect }) => Number(effect!.getComputedTiming().endTime))))).toBeLessThanOrEqual(3800);
     await expect(again).toBeVisible();
     expect(await shut(page)).toBe(6);
-    await again.click();
+    await again.focus();
+    await page.keyboard.press("Enter");
     await expect(again).toBeDisabled();
     expect(await shut(page)).toBe(0);
+    // Whoever pressed it with the keyboard is still there, and a second press does not begin anew.
+    await expect(again).toBeFocused();
+    const began = await hero.evaluate(one => one.getAnimations({ subtree: true })[0]!.startTime);
+    await page.keyboard.press("Enter");
+    expect(await hero.evaluate(one => one.getAnimations({ subtree: true })[0]!.startTime)).toBe(began);
     await expect(again).toBeEnabled();
     expect(await shut(page)).toBe(6);
     await page.reload();

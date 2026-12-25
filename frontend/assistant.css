@@ -219,7 +219,7 @@
 @media (width >= 1200px) and (height >= 600px) {
   :root[data-view="rooms"]:has(.talk) { --foot: 0px; --talk: 340px; }
   :root[data-view="rooms"] .grid { display: grid; grid-template-columns: minmax(0, 1fr) var(--talk); align-items: start; }
-  :root[data-view="rooms"] .talk { position: sticky; top: var(--head); z-index: 5; height: calc(100svh - var(--head)); border-left: 2px solid var(--pine); background: var(--paper); pointer-events: auto; }
+  :root[data-view="rooms"] .talk { inset: var(--head) 0 auto auto; z-index: 5; width: var(--talk); height: calc(100svh - var(--head)); border-left: 2px solid var(--pine); background: var(--paper); pointer-events: auto; }
   :root[data-view="rooms"] .talk #agent-app {
     grid-template: auto auto auto auto auto minmax(0, auto) minmax(120px, 1fr) auto auto auto / minmax(0, 1fr) 72px; align-content: start; column-gap: 8px; padding: 14px 16px 8px;
     :is(.back, .base, .t-show) { display: none; }

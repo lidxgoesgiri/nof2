@@ -17,6 +17,8 @@ const followAddress = () => {
   let now = named() ?? rooms[0];
   const enter = () => {
     const room = named(), { tab } = home.get();
+    // What the skip link leads to has an address too. The one that stays is that of the room, for whoever loads the page again.
+    if (room === undefined) history.replaceState(null, "", `#${tab}`);
     if (room === undefined || room === tab) return;
     // What a new visit reads first waits behind the front page until somebody comes in.
     if (tab || !document.querySelector(".news-line.with-page")) tell("");
