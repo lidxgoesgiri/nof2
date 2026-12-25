@@ -5,8 +5,8 @@ import { expect, test, type Page } from "@playwright/test";
 const SIZES = [
   [1440, 900], [1366, 768], [1366, 641], [1536, 730], [1800, 900], [1920, 911], [1920, 1080], [2560, 1305], [1280, 720], [1200, 800], [1024, 768], [1440, 600], [905, 984],
   [890, 984], [768, 1024], [700, 800], [600, 960], [603, 656], [700, 700], [430, 932], [430, 798], [412, 732], [390, 750], [390, 664], [375, 812], [360, 800], [360, 740], [360, 640],
-  // These are too small for a scene that moves with the page: small phones, phones held sideways, and a page at 400 % zoom.
-  [320, 740], [320, 568], [812, 375], [740, 360], [320, 256],
+  // These are too small for a scene that moves with the page: small phones, phones held sideways, and a page at 200 or 400 % zoom.
+  [320, 740], [320, 568], [812, 375], [740, 360], [720, 450], [683, 384], [640, 512], [320, 256],
 ] as const;
 const canMove = (width: number, height: number) => width >= 900 ? height >= 560 : width >= 360 && height >= 620;
 

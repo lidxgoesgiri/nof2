@@ -7,7 +7,7 @@ import { button, count, place, room, stuck } from "./parts.js";
 import { SHORT, VERDICTS, when } from "./words.js";
 
 /** @typedef {ReturnType<typeof import("./desk.js").createDesk>} Desk */
-const CONTACTS = { opening: "A contact is open.", talking: "A contact is open.", sending: "The letter was sent.", sent: "The letter was sent.", closed: "The contact is closed." };
+const CONTACTS = { opening: "A contact is open.", talking: "A contact is open.", sending: "The letter is on its way.", sent: "The letter was sent.", closed: "The contact is closed." };
 const percent = (/** @type {number} */ share) => `${Math.round(share * 100)}%`;
 
 /** How many questions this desk holds without having read them. Their envelopes tell nothing else. @param {number} sealed @param {boolean} compared Whether they were all compared again just now. */

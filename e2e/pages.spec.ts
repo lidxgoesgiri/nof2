@@ -162,6 +162,13 @@ test("too many requests: the page says when to go on", async ({ page }) => {
   await said("Wait a few minutes, then load the page again.");
 });
 
+test("the rules of a registry are public, so they can be read without a visit too", async ({ page }) => {
+  await page.route("**/api/v1/seats", route => route.fulfill({ status: 429, headers: { "Retry-After": "600" }, contentType: "application/problem+json", body: JSON.stringify({ type: "/problems/rate-limited", title: "Too many requests", status: 429 }) }));
+  await page.goto("http://localhost:4103/");
+  await expect(page.getByText("We share questions with partner companies that develop medicines.")).toBeVisible();
+  await says(page, "Too many requests from here. You can go on in 10 minutes.");
+});
+
 test("a message can be put away, and a pause of all motion is remembered", async ({ page }) => {
   await page.goto("http://localhost:4106/desk/");
   await says(page, "New demo world. To see your own question, come here from the family page.");
