@@ -73,9 +73,10 @@ test("every room has an address, Back leaves one room, and a room begins at its 
   await expect(page.getByRole("link", { name: "Wishes" })).toHaveAttribute("aria-current", "page");
   await room(page, "Letters");
   await at("Letters");
-  // The skip link leads into the room that is open. It is no other room.
+  // The skip link leads into the room that is open. It is no other room, and the address stays.
   await page.getByRole("link", { name: "Skip to the content" }).press("Enter");
-  await expect(page).toHaveURL(/#content$/);
+  await expect(page.locator("#content")).toBeFocused();
+  await expect(page).toHaveURL(/#letters$/);
   await at("Letters");
   await page.goBack();
   await page.goBack();
@@ -135,6 +136,20 @@ for (const [width, height] of [[1366, 641], [390, 664], [375, 667], [360, 640]] 
   await press(page, "Ask 6 registries about 7 signs");
   await expect(letter(page).getByText("To Aster, Birch, Cedar, Dahlia, Elm, Fern, under the rules shown on this page.")).toBeInViewport({ ratio: 1 });
   await expect(letter(page).getByRole("button", { name: "Send the signs" })).toBeInViewport({ ratio: 1 });
+});
+
+test("the skip link leaves the address of the room, so loading the page again opens the same one", async ({ page }) => {
+  for (const [url, room] of [["/#sent", "Sent"], ["http://localhost:4102/#wishes", "Wishes"]] as const) {
+    await page.goto(url);
+    const tab = page.getByRole("navigation", { name: "This home" }).getByRole("link", { name: room });
+    await expect(tab).toHaveAttribute("aria-current", "page");
+    await page.locator("a.skip.work").focus();
+    await page.keyboard.press("Enter");
+    await expect(page.locator("#content")).toBeFocused();
+    await expect(page).toHaveURL(new RegExp(url.slice(url.indexOf("#"))));
+    await page.reload();
+    await expect(tab).toHaveAttribute("aria-current", "page");
+  }
 });
 
 test("a press that has to wait says so, and pressing again adds nothing", async ({ page }) => {

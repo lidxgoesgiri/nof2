@@ -133,13 +133,15 @@ test("a page whose files never come says so after eight seconds too", async ({ c
   ] as const;
   await Promise.all(silent.map(async ([url, file, meanwhile]) => {
     const page = await context.newPage();
-    await page.route(file, () => {});
+    let comes = false;
+    await page.route(file, route => comes ? route.continue() : undefined);
     await page.goto(url, { waitUntil: "commit" });
     await expect(page.getByText(meanwhile)).toBeVisible();
     await expect(page.getByRole("heading", { name: "This site did not answer." }), file).toBeVisible({ timeout: 9_500 });
     await expect(page.getByText("Check your connection, then load the page again.")).toBeVisible();
     await expect(page.getByText(meanwhile)).toBeHidden();
-    await page.unroute(file);
+    // Without its route the file would arrive at once, and what it draws would take the place of this button.
+    comes = true;
     await page.getByRole("button", { name: "Load the page again" }).click();
     // This button stands at the end of a page that has its seat.
     await expect(page.getByRole("button", { name: "Open a new demo world" }), file).toBeVisible();

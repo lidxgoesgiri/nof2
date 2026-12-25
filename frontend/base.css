@@ -16,12 +16,19 @@
   --human: Besley, "Besley Fallback", Rockwell, Georgia, serif; --ui: "Atkinson Hyperlegible Next", "Atkinson Fallback", Verdana, sans-serif;
   /* The header, the bar at the bottom, the edge of the page, and the column of the assistant. */
   --head: 64px; --tabs: 0px; --bar: 72px; --edge: 32px; --talk: 0px; --foot: 0px;
+  /* As much of the window as the header covers at the top, and the bars at the bottom. */
+  --under: calc(var(--head) + var(--tabs) + 16px); --over: calc(var(--foot) + var(--act, 0px) + 16px);
 }
 @media (width < 900px) { :root { --head: 56px; --tabs: 44px; --bar: 64px; --edge: 16px; } }
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-padding: calc(var(--head) + var(--tabs) + 16px) 0 calc(var(--foot) + var(--act, 0px) + 16px); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html { scroll-padding: var(--under) 0 var(--over); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+/* What stands in the header or in the bar itself is in sight already. Without this a browser takes it for covered, and moves the page each time it gets the focus. */
+@media (height >= 480px) {
+  .head :is(a, button) { scroll-margin-block: calc(-1 * var(--under)) var(--under); }
+  .act :is(a, button) { scroll-margin-block: var(--over) calc(-1 * var(--over)); }
+}
 body { margin: 0; background: var(--paper); color: var(--pine); font: 400 17px/27px var(--ui); }
 h1, h2, h3, h4, p, ol, ul, dl, dd, figure, blockquote { margin: 0; padding: 0; }
 h1, h2, h3, h4 { font-family: var(--human); font-weight: 620; text-wrap: balance; }

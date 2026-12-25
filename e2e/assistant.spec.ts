@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // Where the conversation stands on a page: a column beside it, or a bar at the bottom with a sheet behind it. What the assistant can do is in agents.spec.ts.
 const message = (page: Page) => page.getByPlaceholder("Type a request…"), send = (page: Page) => page.getByRole("button", { name: "Send", exact: true });
@@ -35,6 +35,24 @@ test("on a wide screen the whole conversation stands beside the page, and it has
     await expect(talk(page)).toContainText("What would you like to do first?");
     expect((await talk(page).boundingBox())!.height, `${height}`).toBeGreaterThanOrEqual(least);
     expect(await page.locator("#agent-app").evaluate(el => el.scrollHeight - el.clientHeight), `${height}`).toBeLessThanOrEqual(0);
+  }
+});
+
+test("the page stays where it is while somebody talks to the assistant beside it", async ({ page }) => {
+  for (const [width, height] of [[1440, 900], [1280, 720]] as const) {
+    await visit(page, width, height);
+    const place = () => page.evaluate(() => Math.round(scrollY));
+    // With the mouse alone, because Playwright brings what it presses into view by itself.
+    const click = async (one: Locator) => { await expect(one).toBeInViewport({ ratio: 1 }); const { x, y, width, height } = (await one.boundingBox())!; await page.mouse.click(x + width / 2, y + height / 2); };
+    await page.evaluate(() => scrollTo({ top: 400, behavior: "instant" }));
+    await click(message(page));
+    await page.keyboard.type(COMPANIES);
+    expect(await place(), `after typing, ${width} px`).toBe(400);
+    await page.keyboard.press("Enter");
+    for (const name of ["Aster", "Birch", "Cedar", "Dahlia", "Elm", "Fern"]) await click(card(page, name).getByRole("button", { name: "Allow", exact: true }));
+    await expect(talk(page)).toContainText("Fern, section F4: ");
+    await expect(message(page)).toBeFocused();
+    expect(await place(), `after six permissions, ${width} px`).toBe(400);
   }
 });
 

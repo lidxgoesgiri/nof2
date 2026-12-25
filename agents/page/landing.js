@@ -59,7 +59,7 @@ const decide = () => {
 document.addEventListener("click", event => {
   const pressed = event.target instanceof Element ? event.target.closest("a, .pace, .again") : null;
   if (!pressed || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-  const step = pressed.matches(".landing a[href='#question']") ? enter : pressed.matches(".brand") ? leave : pressed === look ? decide : pressed.matches(".pace") ? turnMotion : pressed === again ? () => play("again") : null;
+  const step = pressed.matches(".landing a[href='#question']") ? enter : pressed.matches(".brand") ? leave : pressed === look ? decide : pressed.matches(".pace") ? turnMotion : pressed === again ? () => { if (!again.ariaDisabled) play("again"); } : null;
   if (!step) return;
   event.preventDefault();
   step();
@@ -80,7 +80,8 @@ let runs = 0;
 const play = async kind => {
   if (still()) return;
   const mine = ++runs;
-  again.disabled = true;
+  // Not `disabled`, which would take the focus from whoever pressed it.
+  again.ariaDisabled = "true";
   delete hero.dataset.run;
   // Asking for a size makes the browser forget the run before.
   void hero.offsetWidth;
@@ -88,7 +89,9 @@ const play = async kind => {
   root.dataset.drawn = "";
   try { sessionStorage.setItem("nof2-drawn", "yes"); } catch {}
   await rest(hero);
-  if (mine === runs) again.hidden = again.disabled = false;
+  if (mine !== runs) return;
+  again.hidden = false;
+  again.ariaDisabled = null;
 };
 /** Shows the still form, or waits with the first picture until somebody sees it. */
 const settle = () => {
