@@ -24,7 +24,7 @@ export const wishesRoom = home => {
   if (open && !now) return around(stateBlock("This site did not answer.", "Check your connection, then load the page again."));
 
   const empty = now && Object.entries(TERMS).find(([term]) => !now[term]?.length)?.[1].label, lacks = `Tick at least one choice under ${empty}.`;
-  return html`${around(html`<p>Tick everything that suits you, the best first. No other family ever sees this list. A registry only hears yes or no to what it proposes, and what you would rather have. It carries the letter, so it can also read a name or a country that you allow in it. This demo has filled the list in, because this child is made up.</p>
+  return html`${around(html`<p>This child is made up, so this demo has filled in the list. Tick everything that suits you, the best first. No other family ever sees this list. A registry only hears yes or no to what it proposes, and what you would rather have. It carries the letter, so it can also read a name or a country that you allow in it.</p>
     <div class="wishes">${Object.entries(TERMS).map(([term, { label, options }]) => html`<fieldset class="wish${changed && label === empty && " missing"}" data-key="${term}"><legend>${label}</legend><div class="chips">${Object.entries(options).map(([value, words]) =>
       now ? chip(home, term, value, words, now[term].indexOf(value) + 1) : html`<i class="still"></i>`)}</div>${changed && label === empty && html`<p class="error">${icon("alert")}<span>${lacks}</span></p>`}</fieldset>`)}</div>`)}
   ${now && actionBar(failed ? failure.words : changed && empty ? lacks : changed ? "These changes are not kept yet." : "Your wishes are kept.", html`${button("keep-wishes", "Keep these wishes", async () => {

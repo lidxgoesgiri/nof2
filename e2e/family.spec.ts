@@ -53,6 +53,8 @@ for (const [width, height] of [[1440, 900], [393, 659]] as const) test(`once eno
   await expect(heading).toBeFocused();
   await expect.poll(() => inSight(heading)).toBe(true);
   await expect.poll(() => inSight(page.getByRole("button", { name: "Tick all 6 registries" }))).toBe(true);
+  // From here on the table asks, so the one colour that waits for a person is there.
+  await expect.poll(() => marigold(page)).toEqual(["Tick all 6 registries"]);
   await press(page, "Tick all 6 registries");
   await expect(lead).toHaveCount(0);
   await expect.poll(() => marigold(page)).toEqual(["Ask 6 registries about 7 signs"]);

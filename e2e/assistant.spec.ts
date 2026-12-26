@@ -148,6 +148,35 @@ test("an answer with lists, a table and a word that never ends fits into the con
   }
 });
 
+test("a long answer is read from its first words, also when the conversation was closed while it came", async ({ page }) => {
+  // The runtime leaves it at its last ones.
+  const first = () => talk(page).locator(".ns-msg.bot").last().evaluate(one => { const { left, top } = one.getBoundingClientRect(); return one.contains(document.elementFromPoint(left + 24, top + 10)); });
+  for (const [width, height] of [[1366, 641], [393, 659], [375, 548], [640, 360]] as const) {
+    await visit(page, width, height);
+    await askFromPage(page, COMPANIES);
+    await card(page).getByRole("button", { name: "Allow all" }).click();
+    await expect(talk(page)).toContainText("Fern (section F4). They share questions with nobody outside.");
+    await expect.poll(first, `${width} × ${height}`).toBe(true);
+    await expect(message(page)).toBeInViewport({ ratio: 1 });
+    if (width > 1200) continue;
+    await hide(page).click();
+    await show(page).click();
+    await expect.poll(first, `${width} × ${height}, opened again`).toBe(true);
+  }
+});
+
+test("while agents work, one sentence says so, and not the name of every program they run", async ({ page }) => {
+  await page.route("**/chat/completions", async route => { await new Promise(resolve => setTimeout(resolve, 700)); await route.continue(); });
+  await visit(page, 1440, 900);
+  await askFromPage(page, "Read my story and find the signs in it.");
+  const line = talk(page).locator(".ns-turn-status"), seen = new Set<string>();
+  await expect(line).toBeVisible();
+  expect(await line.evaluate(one => getComputedStyle(one, "::after").content)).toBe('"Working on your request…"');
+  while (await line.count()) { for (const words of await line.evaluateAll(all => all.map(one => (one as HTMLElement).innerText.trim()))) seen.add(words); await page.waitForTimeout(60); }
+  expect([...seen].filter(Boolean)).toEqual([]);
+  await expect(talk(page)).toContainText("I marked 7 signs.");
+});
+
 test("an answer that comes while the conversation is closed is announced", async ({ page }) => {
   await visit(page, 1024, 768);
   await askFromPage(page, "What happened to my question?");

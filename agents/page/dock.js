@@ -22,6 +22,12 @@ const settle = () => {
   if (words.querySelector(".ns-msg.user")) app.scrollTop = words.offsetTop + words.offsetHeight + find(".base").offsetHeight - app.clientHeight;
 };
 
+/** A long answer is read from its start. The runtime leaves it at its end. */
+const toStart = () => {
+  const said = [...document.querySelectorAll("#ns-msgs .ns-msg.user ~ .ns-msg.bot:not(.ns-consent)")].at(-1);
+  if (said && !waiting() && find(".ns-inputbar").dataset.turnActive !== "true") for (const box of [find("#ns-msgs"), find("#agent-app")]) box.scrollTop += Math.min(0, top(said) - top(box) - 12);
+};
+
 /** Opens or closes the sheet. The column beside a page is always open. @param {boolean} on */
 export const showTalk = on => {
   const box = find(".talk"), button = find(".t-show"), at = document.activeElement;
@@ -33,7 +39,7 @@ export const showTalk = on => {
   mind();
   // What is hidden now cannot keep the focus. The message box and the settings stay on the bar.
   if (!on && at && box.contains(at) && !at.closest("#ns-input, #ns-send, [data-ns-slot=settings]")) button.focus();
-  if (on) settle();
+  if (on) { settle(); toStart(); }
   // On a phone the bar has no room for this sentence.
   else if (waiting() && innerWidth < 900) tell("The assistant waits for your answer.");
 };
@@ -135,6 +141,8 @@ export const startDock = () => {
   }).observe(words, { childList: true, subtree: true });
   new MutationObserver(() => {
     if (bar.dataset.turnActive !== "false") return;
+    // The runtime scrolls once more in the next picture, just before this.
+    requestAnimationFrame(toStart);
     if (!quiet && !isOpen() && !beside()) tell("The assistant has answered. Open the conversation to read it.");
     quiet = false;
   }).observe(bar, { attributeFilter: ["data-turn-active"] });
