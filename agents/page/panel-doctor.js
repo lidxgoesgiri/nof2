@@ -15,7 +15,7 @@ const printAlone = async () => {
 /** @param {import("./home-parts.js").Home} home @param {import("./home.js").Ask} ask @param {string} [found] The registry that a letter came from. */
 export const doctorSheet = (home, { id, sample_id, signs, created_at, taken_back_at, envelopes }, found) => {
   const { samples, registries } = home.get(), { label, signs: known } = samples[sample_id], went = envelopes.filter(({ state }) => state !== "refused");
-  return html`<article class="doctor" data-key="doctor-${id}" aria-labelledby="doctor-${id}"><h3 id="doctor-${id}">A page for the doctor</h3>
+  return html`<article class="doctor" id="sheet-${id}" aria-labelledby="doctor-${id}"><h3 id="doctor-${id}">A page for the doctor</h3>
     <p class="when">${label}. ${when(new Date().toISOString(), DAY)}</p>
     <p>What a parent sees, with the medical name of each sign. It is a list and not a diagnosis. The codes come from the Human Phenotype Ontology, a standard list of medical signs.</p>
     <table role="table"><thead role="rowgroup"><tr role="row">${["What the parent sees", "Medical name", "HPO code"].map(head => html`<th scope="col" role="columnheader">${head}</th>`)}</tr></thead>

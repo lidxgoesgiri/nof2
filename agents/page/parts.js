@@ -66,6 +66,24 @@ let wrong = { id: "", words: "" };
 /** Written for the eye, because the news already told a screen reader. @param {...string} ids The buttons it stands beside. */
 export const wentWrong = (...ids) => ids.includes(wrong.id) && html`<p class="error" aria-hidden="true">${icon("alert")}<span>${wrong.words}</span></p>`;
 
+/** Whether at least this many pixels of something can be seen, or all of it: neither the header nor a bar covers that. @param {Element} one */
+const shows = (one, least = Infinity) => {
+  const { top, bottom } = one.getBoundingClientRect(), { scrollPaddingTop, scrollPaddingBottom } = getComputedStyle(document.documentElement);
+  return Math.min(bottom, innerHeight - parseFloat(scrollPaddingBottom)) - Math.max(top, parseFloat(scrollPaddingTop)) >= Math.min(least, bottom - top) - 1;
+};
+/**
+ * A step can take the pressed button away, and much of what stood above it. Then the page shows what came of it: the next button of that part, under as
+ * much of the answer as there is room for, or else that part from its heading on. What a button only opened comes into sight from its beginning.
+ * @param {string} id @param {Element | null} part The pair or the question that the button belonged to.
+ */
+const showWhatCame = (id, part) => {
+  const button = document.getElementById(id), opened = document.getElementById(button?.getAttribute("aria-controls") ?? ""), next = (part?.isConnected ? part : document.getElementById("panel"))?.querySelector(".btn.main");
+  if (opened) { if (!shows(opened, 200)) opened.scrollIntoView(); return; }
+  const at = next ?? (part?.contains(document.activeElement) ? document.activeElement : null);
+  // What stands in the bar of a room is in sight already.
+  if (!button && at && !at.closest(".act") && !shows(at)) at.scrollIntoView({ block: next ? "end" : "start" });
+};
+
 /** The steps that run now, by their button. @type {Map<string, { over: Promise<any>, free?: boolean }>} */
 const running = new Map();
 /** The buttons whose press waits for another step, or for a yes. @type {Set<string>} */
@@ -87,7 +105,7 @@ const press = async id => {
   const yes = !step.first || await step.first();
   waiting.delete(id);
   if (!yes) { if (step.no) tell(step.no); return; }
-  const { promise: over, resolve: end } = Promise.withResolvers(), slow = step.free ? undefined : setTimeout(() => tell(SLOW), 3_000);
+  const part = document.getElementById(id)?.closest("li, article") ?? null, { promise: over, resolve: end } = Promise.withResolvers(), slow = step.free ? undefined : setTimeout(() => tell(SLOW), 3_000);
   running.set(id, { over, free: step.free });
   wrong = { id: "", words: "" };
   tell("");
@@ -105,6 +123,7 @@ const press = async id => {
     running.delete(id);
     end(undefined);
     redraw();
+    showWhatCame(id, part);
   }
 };
 /** Lets the buttons and the boxes of this page work. @param {() => void} show Draws the page again. */

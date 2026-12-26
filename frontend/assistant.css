@@ -76,6 +76,7 @@
 .talk .t-knows {
   grid-area: 3 / 1 / 4 / 4; padding-block: 8px;
   summary { display: flex; align-items: center; gap: 6px; width: max-content; min-height: 36px; font-weight: 650; }
+  .short { display: none; }
   .icon { width: 16px; height: 16px; }
   &[open] > summary .icon { rotate: 180deg; }
 }
@@ -174,7 +175,14 @@
   .talk[data-open="true"] .t-who { grid-area: 2 / 1 / 3 / -1; padding: 0; font-size: 15px; line-height: 21px; }
   .talk .t-warn { grid-area: 4 / 1 / 5 / -1; padding: 6px 0 0; }
   .talk .t-knows { grid-area: 5 / 1 / 6 / -1; min-width: 0; padding-block: 8px 0; }
+  /* Before the first question the questions stand there without a title. After it they fold away, and their title stands beside New chat. */
   .talk .t-knows > summary { display: none; }
+  .talk #agent-app:has(.ns-msg.user) .t-knows {
+    > summary { display: flex; min-height: 44px; font-size: 15px; }
+    .long { display: none; }
+    .short { display: inline; }
+    &:not([open]) { grid-area: 8 / 2 / 9 / -1; justify-self: end; padding: 0; }
+  }
   .talk .suggestions { flex-wrap: nowrap; margin-inline: calc(var(--edge) * -1); padding-inline: var(--edge); overflow-x: auto; scrollbar-width: none; }
   .talk .suggestions button { max-width: none; white-space: nowrap; }
   .talk #agent-app {
