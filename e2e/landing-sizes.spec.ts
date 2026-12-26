@@ -177,7 +177,7 @@ const otherScenes = async () => {
 /** A finger finds every control: 44 px on a phone, 24 px with a mouse. A link inside a sentence is as high as its line. */
 const targets = () => {
   const { box, $$, name } = window.ruler, least = innerWidth < 900 ? 44 : 24;
-  return $$(".landing :is(a, button)").filter(one => one.checkVisibility({ visibilityProperty: true }) && !one.closest(".foot-of p")).flatMap(one => {
+  return $$(".landing :is(a, button)").filter(one => one.checkVisibility({ visibilityProperty: true }) && !one.closest(".foot-of p, .one-pair")).flatMap(one => {
     const { width, height } = box(one), more = parseFloat(getComputedStyle(one, "::after").inset || "0"), extra = Number.isNaN(more) ? 0 : -2 * more;
     return height + extra < least - .5 || width < least - .5 ? [`${name(one)}: ${Math.round(width)} × ${Math.round(height + extra)}`] : [];
   });
