@@ -55,7 +55,7 @@ Whoever gets your link within five minutes sits down in your visit, and a link f
 
 ## Agents can change the page without asking
 
-An agent can mark signs in the story, fill in wishes for a first contact, or draft a note. Those stay on the page until the person presses a button. No sign goes to a registry without a yes. Before that yes the parent also reads the wishes for a first contact, because the page later answers a registry by them, and does not ask again.
+An agent can mark signs in the story, fill in wishes for a first contact, or draft a note. Those stay on the page until the person presses a button. No sign goes to a registry without a yes. The same question shows the wishes for a first contact, because the page later answers a registry by them, and does not ask again. The page can show them, but it cannot know whether somebody reads them.
 
 ## Small differences in time can hide in the network
 

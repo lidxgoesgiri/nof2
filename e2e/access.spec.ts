@@ -173,7 +173,8 @@ for (const [width, height] of [[1440, 900], [375, 812]] as const) test.describe(
     await page.getByRole("main").getByRole("link", { name: "Open the demo" }).first().click();
     await expect(page.getByRole("checkbox", { name: "Fern" })).toBeVisible();
     await open(page, "the question");
-    for (const step of WAY) {
+    // On a phone the button leads to the wishes before it sends the signs.
+    for (const step of width < 900 ? WAY.toSpliced(WAY.indexOf("Send the signs"), 0, "Next: your wishes") : WAY) {
       const { origin } = new URL(page.url());
       await press(page, step);
       // These lead to another site. Until it is there, the old page still looks ready.

@@ -25,11 +25,11 @@ const nextOf = home => ask => {
     ? `**Demo guide:** press “Sit at ${registries.find(one => one.id === desk)?.name}'s desk” under Sent to see the other side.` : "The demo guide under Sent says how to go on."}` };
 };
 
-/** This page answers a registry for the parent later, so the parent reads by what before the signs go. Behind a paper there is no family that somebody could write to. @param {Home} home @returns {Partial<import("../page/parts.js").Asking>} */
+/** This page answers a registry for the parent later, so the question shows by what before the signs go. Behind a paper there is no family that somebody could write to. @param {Home} home @returns {Partial<import("../page/parts.js").Asking>} */
 const answersBy = home => {
   const { terms, sample } = home.get(), wishes = terms[sample]?.kept;
   return wishes ? {
-    about: ["If a registry proposes a first contact, this page answers for you by the wishes below, and does not ask you again.", "Your wishes for a first contact", "This demo has filled them in. The list stays here: a registry only hears yes or no, and what you would rather have. To change it first, press Don't send and open Wishes."],
+    about: ["Your wishes for a first contact", "If a registry proposes one, this page answers for you by this list, and does not ask you again. This demo has filled it in. To change it, press Don't send and open Wishes.", "Next: your wishes"],
     details: Object.fromEntries(inWords(wishes)),
   } : {};
 };
@@ -40,13 +40,15 @@ const answersBy = home => {
  * @param {Home} home @returns {Record<"ask_registries" | "take_back", (args: any) => import("../page/parts.js").Asking>}
  */
 export const dialogsOf = home => ({
-  ask_registries: (/** @type {{ registries: string[], signs: string[] }} */ { registries, signs }) => ({
-    ...answersBy(home),
-    title: "Send this question?", sentence: "Only these signs go to these registries: no story and no name. You can take them back at any time.", decline: "Don't send",
-    lists: /** @type {[string, string[]][]} */ ([[`These ${signs.length} signs go`, signs], ["These stay here", ["The story", "Every name", "Where the family lives"]]]),
-    to: `To ${registries.join(", ")}, under the rules shown on this page. In this demo nobody can read them after 72 hours.`,
-    ...(same(registries, home.ready().registries) && same(signs, home.ready().signs) ? { confirm: "Send the signs" } : { warning: "This is not what is ticked on the page, so nothing will be sent." }),
-  }),
+  ask_registries: (/** @type {{ registries: string[], signs: string[] }} */ { registries, signs }) => {
+    const { ready } = home, right = same(registries, ready().registries) && same(signs, ready().signs), answers = right ? answersBy(home) : {};
+    return {
+      title: "Send this question?", sentence: "Only these signs go to these registries: no story and no name. You can take them back at any time.", decline: "Don't send",
+      lists: [[`These ${signs.length} signs go`, signs], ["These stay here", ["The story", "Every name", "Where the family lives", ...(answers.about ? ["Your list of wishes"] : [])]]],
+      to: `To ${registries.join(", ")}, under the rules shown on this page. In this demo nobody can read them after 72 hours.`,
+      ...answers, ...(right ? { confirm: "Send the signs" } : { warning: "This is not what is ticked on the page, so nothing will be sent." }),
+    };
+  },
   take_back: (/** @type {{ ask: string, registries: string[] }} */ { ask, registries }) => {
     const found = home.get().asks.find(({ name }) => name === ask);
     return {

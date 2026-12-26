@@ -149,9 +149,12 @@ test("the parent reads exactly what the agent wrote before anything is sent, and
   }
 });
 
-test("before the signs go, the parent reads by which wishes this page answers a registry later", async () => {
-  const { home } = await ticked(), asked = () => dialogsOf(home).ask_registries(READY);
-  assert.equal(asked().about![0], "If a registry proposes a first contact, this page answers for you by the wishes below, and does not ask you again.");
+test("before the signs go, the question shows by which wishes this page answers a registry later", async () => {
+  const { home } = await ticked(), asked = (more = {}) => dialogsOf(home).ask_registries({ ...READY, ...more }), [head, words, lead] = asked().about!;
+  assert.deepEqual([head, lead], ["Your wishes for a first contact", "Next: your wishes"]);
+  assert.match(words, /this page answers for you by this list, and does not ask you again\. This demo has filled it in\./);
+  assert.deepEqual(asked().lists![1], ["These stay here", ["The story", "Every name", "Where the family lives", "Your list of wishes"]]);
+  assert.equal(asked({ registries: ["Aster"] }).about, undefined, "there is nothing to answer later when nothing will be sent");
   assert.deepEqual(asked().details, { Language: "English; Any, through an interpreter", How: "Letters; Voice call", "Who is with them": "A coordinator can be called; A coordinator joins", "What they tell first": "Only the signs the children share; Parents' first names too", Photos: "No photos", "When to answer": "No deadline; Within a month" });
   // The server answers by what was kept, and not by what somebody still tries out.
   home.draftTerms({ channel: ["letters"] });
@@ -159,7 +162,7 @@ test("before the signs go, the parent reads by which wishes this page answers a 
   await home.keepTerms();
   assert.equal(asked().details!.How, "Letters");
   home.pick("p3");
-  assert.deepEqual([asked().about, asked().details], [undefined, undefined], "nobody can write to a family behind a paper");
+  assert.deepEqual([asked().about, asked().details, asked().lists![1]![1].length], [undefined, undefined, 3], "nobody can write to a family behind a paper");
 });
 
 test("a page that is loaded again shows the ticks, the registries and the same numbers from what was asked", async () => {

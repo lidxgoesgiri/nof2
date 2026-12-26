@@ -177,18 +177,18 @@ export const stuck = answer => { const [title, ...words] = why(answer, "load the
 
 /**
  * Asks before something that cannot be undone. It starts on the heading, which Enter cannot press, so a stray Enter confirms nothing.
- * @typedef {{ title: string, sentence: string, lists?: [string, string[]][], to?: string, about?: [first: string, title: string, words: string], details?: Record<string, string>, warning?: string, confirm?: string, decline: string }} Asking `about`: why the details matter, which a small window shows before them, and what stands over them. Without `confirm` there is only something to read.
+ * @typedef {{ title: string, sentence: string, lists?: [string, string[]][], to?: string, about?: [title: string, words: string, lead: string], details?: Record<string, string>, warning?: string, confirm?: string, decline: string }} Asking `about`: the details are a part of their own, with a title and what they are for. Where a window has no room for them, the button first leads there, and says so. Without `confirm` there is only something to read.
  * @param {Asking & { exact?: string }} content @returns {Promise<boolean>}
  */
 export const askFirst = ({ title, sentence, lists = [], to, about, details = {}, warning, confirm, decline, exact }) => new Promise(resolve => {
   // One that is still fading away has had its answer.
   document.querySelectorAll(".ask:not([open])").forEach(one => one.remove());
-  const dialog = document.createElement("dialog"), list = Object.entries(details);
-  dialog.className = "ask";
+  const dialog = document.createElement("dialog"), list = Object.entries(details), rows = list.length > 0 && html`<dl>${list.map(([label, value]) => html`<div><dt>${label}</dt><dd>${value}</dd></div>`)}</dl>`;
+  dialog.className = `ask${about ? " spread" : ""}`;
   dialog.setAttribute("aria-label", title);
-  patch(dialog, html`${wideFlap(place())}<div class="page"><div class="roll"><h2 tabindex="-1" autofocus>${title}</h2><p>${sentence}</p>${to && html`<p>${to}</p>`}${about && html`<p>${about[0]}</p>`}
-    ${lists.length > 0 && html`<div class="two">${lists.map(([head, items]) => html`<div><h3>${head}</h3><ul>${items.map(item => html`<li>${item}</li>`)}</ul></div>`)}</div>`}
-    ${about && html`<h3>${about[1]}</h3><p>${about[2]}</p>`}${list.length > 0 && html`<dl>${list.map(([label, value]) => html`<div><dt>${label}</dt><dd>${value}</dd></div>`)}</dl>`}
+  patch(dialog, html`${wideFlap(place())}<div class="page"><div class="roll"><div class="leaves"><h2 tabindex="-1" autofocus>${title}</h2><p>${sentence}</p>${to && html`<p>${to}</p>`}
+    ${lists.length > 0 && html`<div class="two">${lists.map(([head, items]) => html`<div><h3>${head}</h3><ul>${items.map(item => html`<li>${item}</li>`)}</ul></div>`)}</div>`}${!about && rows}</div>
+    ${about && html`<div class="answers"><h3 tabindex="-1">${about[0]}</h3><p>${about[1]}</p>${rows}</div>`}
     ${warning && html`<p class="error">${icon("alert")}<span>Please note: ${warning}</span></p>`}
     ${exact && html`<details><summary class="link">Technical details</summary><pre>${exact}</pre></details>`}</div>
     <form method="dialog" class="feet">${confirm && html`<button value="confirm" class="btn main">${confirm}</button>`}<button value="decline" class="${confirm ? "link" : "btn"}">${decline}</button></form></div>`);
@@ -199,4 +199,19 @@ export const askFirst = ({ title, sentence, lists = [], to, about, details = {},
   });
   document.body.append(dialog);
   dialog.showModal();
+  if (about && confirm) leadTo(dialog, about[2], confirm);
 });
+
+/** How much of a part has to be in sight to count as shown. */
+const SHOWN = .6;
+/** Nobody says yes to what the window did not show: the button leads there first. @param {HTMLDialogElement} dialog @param {string} lead @param {string} confirm */
+const leadTo = (dialog, lead, confirm) => {
+  const [yes, part, roll] = [".main", ".answers", ".roll"].map(one => /** @type {HTMLElement} */ (dialog.querySelector(one))), { top, height } = part.getBoundingClientRect();
+  if (roll.getBoundingClientRect().bottom - top >= SHOWN * height) return;
+  const say = (/** @type {string} */ words, /** @type {(() => void) | null} */ run) => { yes.textContent = words; yes.setAttribute("type", run ? "button" : "submit"); yes.onclick = run; };
+  // Not at once: the second tap of a double tap would land on it.
+  const shown = () => { watch.disconnect(); setTimeout(say, 600, confirm, null); };
+  const watch = new IntersectionObserver(seen => { if (seen.some(({ intersectionRatio }) => intersectionRatio >= SHOWN)) shown(); }, { root: roll, threshold: SHOWN });
+  say(lead, () => { part.scrollIntoView(); /** @type {HTMLElement} */ (part.firstElementChild).focus({ preventScroll: true }); shown(); });
+  watch.observe(part);
+};

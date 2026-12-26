@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ask, BOY, changed, child, comment, fits, GIRL, inSight, lookAgain, marigold, pair, press, review, says, takeBack } from "./story.ts";
+import { ask, BOY, changed, child, comment, fits, GIRL, inSight, lookAgain, marigold, pair, press, review, says, send, takeBack } from "./story.ts";
 
 // A coordinator's desk: what somebody finds there, and what the page does when something goes another way.
 const BIRCH = "http://localhost:4104/desk/", DAHLIA = "http://localhost:4106/desk/", FERN = "http://localhost:4108/desk/";
@@ -187,7 +187,7 @@ test("a contact ends only after a yes, and the page says how the two children co
   await expect(page.getByText("Dahlia deleted it.")).toBeVisible();
   await page.goto("/#question");
   await press(page, "Ask 6 registries about 7 signs");
-  await page.getByRole("dialog").getByRole("button", { name: "Send the signs" }).click();
+  await send(page);
   await press(page, "Sit at Dahlia's desk");
   await press(page, "Open P1");
   await expect(page.getByRole("button", { name: "Look closer" })).toBeVisible();

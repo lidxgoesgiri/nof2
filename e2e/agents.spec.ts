@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { answer, child, doorKeys, GIRL, letter, press, question, ready, room, say, says } from "./story.ts";
+import { answer, child, doorKeys, GIRL, letter, press, question, ready, room, say, says, send } from "./story.ts";
 
 // The agents, tools, consent cards and dialogs here are the real ones. Only the model is a script (backend/src/llm/script.ts), as online for a visitor without a key.
 const NAMES = ["Aster", "Birch", "Cedar", "Dahlia", "Elm", "Fern"];
@@ -27,7 +27,7 @@ test("the helper reads the story, asks the ticked registries, and takes the ques
 
   await say(page, "Ask the registries I ticked.");
   const send = letter(page);
-  await expect(send.getByRole("listitem")).toHaveText([...GIRL, "The story", "Every name", "Where the family lives"]);
+  await expect(send.getByRole("listitem")).toHaveText([...GIRL, "The story", "Every name", "Where the family lives", "Your list of wishes"]);
   await expect(send.getByText("To Aster, Birch, Cedar, Dahlia, Elm, Fern, under the rules shown on this page.")).toBeVisible();
   await expect(send.getByText("Technical details")).toBeVisible();
   await send.getByRole("button", { name: "Don't send" }).click();
@@ -66,7 +66,7 @@ test("on a phone, the answer to a yes names the next step too, and promises no l
   await child(page, "A child from a paper, PMID 24613577");
   for (const step of ["Tick all 9 signs", "Tick all 6 registries"]) await press(page, step);
   await say(page, "Ask the registries I ticked.");
-  await letter(page).getByRole("button", { name: "Send the signs" }).click();
+  await send(page);
   await expect(answer(page)).toContainText("No letter can come: this child is from a paper, so there is no family to write to.");
   // The conversation covers the page here, and has little room of its own. The name of the button is in sight all the same, and the button stands right behind it.
   const guide = answer(page).getByRole("paragraph").last();
