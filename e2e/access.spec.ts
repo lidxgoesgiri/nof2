@@ -153,8 +153,8 @@ test("in the high contrast of a system the next step still stands out, although 
     // While a card asks, its first answer is the next step, and nothing else is.
     await page.getByPlaceholder("Type a request…").fill("I don't want companies to read this. Which registries fit?");
     await press(page, /^Send$/);
-    await expect(page.getByRole("group", { name: "Contact Aster registry on your behalf?" })).toBeVisible();
-    await standsOut(button("Allow"), button("Decline"));
+    await expect(page.getByRole("group", { name: "Contact 6 sites on your behalf?" })).toBeVisible();
+    await standsOut(button("Allow all"), button("Decline"));
     const plain = await look(other);
     await expect.poll(() => look(next)).toEqual(plain);
     await page.goto("/");
@@ -204,7 +204,7 @@ for (const [width, height] of [[1440, 900], [375, 812]] as const) test.describe(
     await page.getByText("AI model settings").click();
     await page.getByPlaceholder("Type a request…").fill("I don't want companies to read this. Which registries fit?");
     await press(page, /^Send$/);
-    await expect(page.getByRole("group", { name: "Contact Aster registry on your behalf?" })).toBeVisible();
+    await expect(page.getByRole("group", { name: "Contact 6 sites on your behalf?" })).toBeVisible();
     await open(page, "a card that asks");
     await press(page, "Developer");
     await open(page, "the developer's view");

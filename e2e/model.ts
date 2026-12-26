@@ -25,7 +25,7 @@ const goTo = async (page: Page, url: string) => { await page.goto(url); await re
 /** Says something, says yes to whatever the page asks first, and waits until the assistant is done. */
 const talk = async (page: Page, words: string, yes = "Allow") => {
   const mine = page.locator("#ns-msgs .ns-msg.user"), before = await mine.count(), until = Date.now() + 200_000;
-  const may = page.getByRole("group", { name: /Contact .+ on your behalf\?$/ }).getByRole("button", { name: "Allow", exact: true }), send = page.getByRole("dialog").getByRole("button", { name: yes, exact: true });
+  const may = page.getByRole("group", { name: /Contact .+ on your behalf\?$/ }).getByRole("button", { name: /^Allow/ }), send = page.getByRole("dialog").getByRole("button", { name: yes, exact: true });
   await say(page, words);
   await expect(mine).toHaveCount(before + 1);
   while (await page.locator(".ns-inputbar").getAttribute("data-turn-active") === "true") {

@@ -9,7 +9,8 @@ const visit = async (page: Page, width: number, height: number, url = "/#questio
 /** Asks without touching the message box, the way a button of the page does. */
 const askFromPage = (page: Page, words: string) => page.evaluate(text => { document.querySelector<HTMLInputElement>("#ns-input")!.value = text; document.querySelector<HTMLButtonElement>("#ns-send")!.click(); }, words);
 const COMPANIES = "I don't want companies to read this. Which registries fit?";
-const card = (page: Page, name: string) => page.getByRole("group", { name: `Contact ${name} registry on your behalf?` });
+/** The card that asks before other sites are contacted, about six at once or about one. */
+const card = (page: Page, whom = "6 sites") => page.getByRole("group", { name: `Contact ${whom} on your behalf?` });
 /** What somebody sees in the one colour that asks for a person. */
 const marigold = (page: Page) => page.evaluate(() => [...document.querySelectorAll("button, a")].filter(one => getComputedStyle(one).backgroundColor === "rgb(249, 178, 51)" && one.checkVisibility({ visibilityProperty: true })).map(one => one.textContent));
 
@@ -49,10 +50,10 @@ test("the page stays where it is while somebody talks to the assistant beside it
     await page.keyboard.type(COMPANIES);
     expect(await place(), `after typing, ${width} px`).toBe(400);
     await page.keyboard.press("Enter");
-    for (const name of ["Aster", "Birch", "Cedar", "Dahlia", "Elm", "Fern"]) await click(card(page, name).getByRole("button", { name: "Allow", exact: true }));
+    await click(card(page).getByRole("button", { name: "Allow all" }));
     await expect(talk(page)).toContainText("Fern (section F4). They share questions with nobody outside.");
     await expect(message(page)).toBeFocused();
-    expect(await place(), `after six permissions, ${width} px`).toBe(400);
+    expect(await place(), `after the yes, ${width} px`).toBe(400);
   }
 });
 
@@ -89,12 +90,12 @@ for (const [width, height] of [[1024, 768], [375, 812], [812, 375]] as const) te
   await visit(page, width, height);
   await askFromPage(page, COMPANIES);
   await expect(hide(page)).toBeVisible();
-  const first = card(page, "Aster");
+  const first = card(page);
   await expect(first.locator(".ns-consent-title")).toBeInViewport({ ratio: 1 });
   await expect(first.locator(".ns-consent-title")).toBeFocused();
-  await expect.poll(() => marigold(page)).toEqual(["Allow"]);
-  await first.getByRole("button", { name: "Decline" }).click();
-  const second = card(page, "Birch");
+  await expect.poll(() => marigold(page)).toEqual(["Allow all"]);
+  await first.getByRole("button", { name: "Choose" }).click();
+  const second = card(page, "Aster registry");
   await expect(second.locator(".ns-consent-title")).toBeFocused();
   await expect(second.locator(".ns-consent-title")).toBeInViewport({ ratio: 1 });
   await expect.poll(() => marigold(page)).toEqual(["Allow"]);
@@ -114,12 +115,14 @@ test("in the column, all three answers to a question about another site are in s
       await page.getByText("The script knows these 5 questions").click();
       await start.getByRole("button", { name: COMPANIES }).click();
     } else await askFromPage(page, COMPANIES);
-    const first = card(page, "Aster");
-    await expect(first).toBeVisible();
-    for (const name of ["Allow", "Always allow", "Decline"]) {
-      const button = first.getByRole("button", { name, exact: true });
-      await expect(button, `${name}, ${width} × ${height}, ${opened ? "questions open" : "questions folded"}`).toBeInViewport({ ratio: 1 });
-      await expect(button, "it can be pressed, but can it be seen?").toHaveCSS("opacity", "1");
+    for (const [whom, names] of [["6 sites", ["Allow all", "Decline", "Choose"]], ["Aster registry", ["Allow", "Always allow", "Decline"]]] as const) {
+      await expect(card(page, whom)).toBeVisible();
+      for (const name of names) {
+        const button = card(page, whom).getByRole("button", { name, exact: true });
+        await expect(button, `${name}, ${width} × ${height}, ${opened ? "questions open" : "questions folded"}`).toBeInViewport({ ratio: 1 });
+        await expect(button, "it can be pressed, but can it be seen?").toHaveCSS("opacity", "1");
+        if (name === "Choose") await button.click();
+      }
     }
   }
 });

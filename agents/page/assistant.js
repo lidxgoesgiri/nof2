@@ -1,4 +1,5 @@
 import { LONGEST } from "./api.js";
+import { askAbout, askTogether, nameCard } from "./consent.js";
 import { nextCard, quietTurn, startDock } from "./dock.js";
 import { html } from "./html.js";
 import { icon } from "./house.js";
@@ -9,18 +10,6 @@ import { patch } from "./patch.js";
 const find = (/** @type {string} */ selector) => /** @type {HTMLElement} */ (document.querySelector(selector));
 /** After an answer the focus goes back to the conversation. On a phone the message box would bring up the keyboard. */
 const inChat = () => { if (!document.activeElement || document.activeElement === document.body) find(matchMedia("(pointer: coarse)").matches ? "#ns-msgs" : "#ns-input")?.focus(); };
-
-/**
- * A card asks before an agent of another site is called. It has no role of its own, so this names it.
- * The runtime cuts a long request off without a sign. Nobody can say yes to what they do not see, so this puts all of it on the card.
- * @param {string} [request]
- */
-const nameCard = request => {
-  const card = [...document.querySelectorAll("#ns-msgs .ns-consent")].at(-1), title = card?.querySelector(".ns-consent-title"), words = card?.querySelector(".ns-consent-req");
-  if (words) words.textContent = `“${request}”`;
-  card?.setAttribute("role", "group");
-  card?.setAttribute("aria-label", title?.textContent ?? "");
-};
 
 /** Whether somebody answers here, once that is known. */
 const { promise: answers, resolve: known } = Promise.withResolvers();
@@ -91,14 +80,17 @@ export const startAssistant = async (greeting, dialogs = {}, rest = true) => {
       inChat();
       return yes;
     };
-    engine.onConsent = async (/** @type {any} */ info) => {
-      const answer = consent(info);
-      nameCard(info.requestText);
+    /** Shows the card that asks before another site is contacted, completes what it says, and brings it into view. @param {any} site @param {() => void} complete */
+    const showCard = async (site, complete) => {
+      const answer = consent(site);
+      complete();
       nextCard();
       const decision = await answer;
       if (!nextCard()) inChat();
       return decision;
     };
+    engine.onConsent = (/** @type {import("./consent.js").Site} */ site) => showCard(site, () => nameCard(site));
+    askTogether(engine, sites => askAbout(sites, showCard));
     note.hidden = false;
     find(".ns-settings-body").prepend(note);
     // What it can do on this page, action by action. The runtime puts this list above the conversation, where it takes the room of a message.
