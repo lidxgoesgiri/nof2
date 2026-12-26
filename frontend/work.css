@@ -36,6 +36,13 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: calc(100
 @keyframes arrive { from { transform: translateX(var(--from, 24px)); } }
 @media (width < 900px) { .place .mid { --from: 16px; column-gap: 14px; } .place p { font-size: 15px; line-height: 21px; } }
 
+/* The guide belongs to this demo and not to the page it stands on, so it lies there in dashes. */
+.guide { margin-top: 24px; padding: 20px 26px 22px; border: 2px dashed var(--pine); border-radius: 3px; }
+.guide p { max-width: 74ch; }
+.guide p + p { margin-top: 8px; }
+.guide .do { align-items: flex-start; margin-top: 8px; }
+@media (width < 900px) { .guide { padding: 16px; } .guide .do > .btn { width: 100%; } }
+
 .room-of { padding-block: 36px 48px; background: var(--sage-tint); }
 .room-of.home { background: var(--dusk-tint); }
 .room-of.last { flex: 1; }

@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { answer, ask, BOY, child, comment, GIRL, lookAgain, marigold, pair, press, question, ready, review, room, says, takeBack, WAY } from "./story.ts";
+import { answer, ask, BOY, child, comment, GIRL, inSight, lookAgain, marigold, pair, press, question, ready, review, room, says, takeBack, WAY } from "./story.ts";
 
 /** What the first family's page says when its world has just begun. */
 const NEW_WORLD = "New demo world. It lasts 72 hours. After that nobody can read it.";
@@ -186,14 +186,30 @@ test("after the made-up pair the demo leads to a real one, and the desk shows bo
   await expect(page).toHaveURL(/#question$/);
   await expect(page.getByRole("combobox", { name: "Whose page is this?" })).toHaveValue("p1");
   await expect(page.locator("main").getByRole("link", { name: /^PubMed 24613577/ })).toBeVisible();
-  for (const step of ["Tick all 9 signs", "Tick all 6 registries", "Ask 6 registries about 9 signs", "Send the signs", "Sit at Fern's desk", "Open P1"]) await press(page, step);
+  for (const step of ["Tick all 9 signs", "Tick all 6 registries", "Ask 6 registries about 9 signs", "Send the signs"]) await press(page, step);
+  // Behind a paper there is no family here, so nothing on this page may promise a letter.
+  const next = page.getByRole("region", { name: "What happens next" });
+  await expect(next).toContainText("No letter comes here. This child is from a paper, so there is no family to write to. A real family would find it under Letters.");
+  await expect(next).not.toContainText(/A letter comes|Until a letter|Wishes/);
+  for (const step of ["Sit at Fern's desk", "Open P1"]) await press(page, step);
   const real = page.getByRole("complementary", { name: "Demo guide" }).filter({ hasText: "This pair is real" });
   await expect(page.getByText("8 same, 0 close, of 9 asked")).toBeVisible();
   await expect(real).toHaveCount(0);
   await press(page, "Look closer");
   await expect(page.getByText("The two papers name the same disease.")).toBeVisible();
   for (const pmid of ["24613577", "20979188"]) await expect(page.getByRole("link", { name: `PubMed ${pmid} (opens in a new tab)` })).toBeVisible();
-  await expect(real).toHaveText("Demo guide. This pair is real: two papers, two people, one disease. The program put them side by side by comparing their signs.");
+  await expect(real).toContainText("Demo guide. This pair is real: two papers, two people, one disease. The program put them side by side by comparing their signs. This demo ends here. The front page tells how often the program is right, and how often it is wrong.");
+  await expect.poll(() => marigold(page)).toEqual(["See what we measured"]);
+
+  // On the page of the question the story is over too, instead of leading to the same desk again.
+  await page.getByRole("link", { name: "Back to the asking family's page" }).click();
+  await expect(page).toHaveURL("http://localhost:4101/#sent");
+  await expect.poll(() => marigold(page)).toEqual(["See what we measured"]);
+  await expect(page.getByRole("complementary", { name: "Demo guide" })).toContainText("The story of this child ends at Fern's desk.");
+  await page.getByRole("link", { name: "See what we measured" }).click();
+  await expect(page).toHaveURL("http://localhost:4101/#measured");
+  await expect.poll(() => inSight(page.getByRole("heading", { name: "What we measured, and what goes wrong" }))).toBe(true);
+  await expect(page.getByRole("link", { name: /^a girl of 16/ })).toBeVisible();
 });
 
 test("a pair from two papers can turn out to be a false alarm, and only after the verdict", async ({ page }) => {
@@ -206,6 +222,8 @@ test("a pair from two papers can turn out to be a false alarm, and only after th
   await press(page, "Not related");
   await says(page, "Decided: Not related.");
   await expect(page.getByText("The two papers name different diseases, so this pair was a false alarm.")).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Demo guide" })).toContainText("Most pairs that reach a desk are like this one. That is why a person decides before any family hears of it.");
+  await expect(page.getByRole("link", { name: "See what we measured" })).toHaveAttribute("href", "http://localhost:4101/#measured");
   await expect(page.getByRole("blockquote")).toHaveText("Several signs are common in many illnesses.");
   await expect(page.getByRole("heading", { name: "First contact" })).toHaveCount(0);
 });

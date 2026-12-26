@@ -160,6 +160,11 @@ export const seat = (pass, to, at, words, { look = "", off = false } = {}) => bu
   return answer.reason === "no-seat" || answer.reason === "rate-limited" ? answer : { words: "This link could not be made. Press again." };
 }, { look: `${look} seat`, off, busy: "Opening the other page…", pre: house(at, { size: "xs" }) });
 
+/** A part of the asking family's page, where the demo began. This browser has a seat there already, so the address is enough. @param {string} part */
+export const atHome = part => new URL(part, /** @type {HTMLAnchorElement} */ (document.querySelector(".brand")).href).href;
+/** Where the demo ends: on the front page, where the numbers stand. */
+export const toNumbers = (look = "main") => html`<a class="btn ${look}" href="${atHome("#measured")}">See what we measured</a>`;
+
 /** A link to a paper. It opens beside this page, because Back would bring the page without what somebody ticked or wrote. @param {string} pmid */
 export const paper = pmid => html`<a href="https://pubmed.ncbi.nlm.nih.gov/${pmid}/" target="_blank" rel="noopener">PubMed ${pmid}<span class="vh"> (opens in a new tab)</span>${icon("out")}</a>`;
 

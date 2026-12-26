@@ -112,7 +112,7 @@
 .round .icon { width: 18px; height: 18px; margin-top: 2px; }
 @starting-style { div > .round .refused .proposed span { text-decoration-color: transparent; } div > .round .no { opacity: 0; } }
 .contact .says, .contact .error { margin-top: 18px; }
-.contact .do { margin-top: 14px; }
+:is(.contact, .source) .do { margin-top: 14px; }
 .contact > h4 { margin: 24px 0 8px; }
 
 @media (width < 900px) {
