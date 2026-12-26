@@ -1,16 +1,9 @@
 import { expect, test, type Page } from "@playwright/test";
-import { GIRL, letter, press, question, room, says } from "./story.ts";
+import { answer, doorKeys, GIRL, letter, press, question, ready, room, say, says } from "./story.ts";
 
 // The agents, tools, consent cards and dialogs here are the real ones. Only the model is a script (backend/src/llm/script.ts), as online for a visitor without a key.
 const NAMES = ["Aster", "Birch", "Cedar", "Dahlia", "Elm", "Fern"];
 
-const ready = (page: Page) => expect(page.getByPlaceholder("Type a request…")).toBeVisible();
-const say = async (page: Page, words: string) => {
-  await page.getByPlaceholder("Type a request…").fill(words);
-  await page.getByRole("button", { name: "Send", exact: true }).click();
-};
-/** The newest thing the assistant said. */
-const answer = (page: Page) => page.locator("#ns-msgs .ns-msg.bot").last();
 /** Answers the cards that ask before agents of other sites are called, in whatever order they come. */
 const answerCards = (page: Page, answers: Record<string, "Allow" | "Always allow" | "Decline">) => Promise.all(Object.entries(answers).map(([partner, choice]) =>
   page.getByRole("group", { name: `Contact ${partner} on your behalf?` }).last().getByRole("button", { name: choice, exact: true }).click()));
@@ -173,13 +166,6 @@ test("a home the coordinator does not want to call is left alone, and nothing is
   await expect(answer(page)).toContainText("You did not allow a call, so nothing was settled.");
   await expect(page.getByRole("button", { name: "Ask both homes about the first package" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Send the letter to both families" })).toHaveCount(0);
-});
-
-/** The secret half of the keys to both doors, as the desk hands them to its page while a talk is open. */
-const doorKeys = (page: Page): Promise<string[]> => page.evaluate(async () => {
-  const read = async (path: string) => (await fetch(`/api/v1/desk${path}`)).json(), { pairs } = await read("");
-  const { asker, listed } = await read(`/contacts/${pairs.find((pair: { contact: object | null }) => pair.contact).contact.id}`);
-  return [asker, listed].map(({ door }) => door.split(".")[1]);
 });
 
 test("the desk clerk settles the terms with both homes, and the coordinator sends the letter", async ({ page }) => {
