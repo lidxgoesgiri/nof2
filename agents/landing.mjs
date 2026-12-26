@@ -86,10 +86,10 @@ const steps = (/** @type {Facts} */ { registries }) => html`<section class="step
 /** Which windows are lit says nothing, only how many of them. They are scattered in the same way at every build. */
 const chance = (/** @type {number} */ n) => Math.abs(Math.sin(n * 12.9898 + 4.1) * 43758.5453) % 1;
 const SCATTERED = Array.from({ length: 100 }, (_, n) => n).sort((a, b) => chance(a) - chance(b));
-const measured = (/** @type {Facts} */ { numbers: { low, high, wrong, share, diseases, asked, added }, source }) => {
+const measured = (/** @type {Facts} */ { numbers: { low, high, exact, wrong, share, diseases, asked, added }, source }) => {
   // The number itself is text. Beside it stands one that counts up, for the eye only.
   const up = (/** @type {number} */ to) => html`<i class="count" style="--to:${to}"></i>`, found = /** @type {[string, Markup, string][]} */ ([
-    [`${low} to ${high} of 100`, html`${up(low)} to ${up(high)} of 100`, "Real pairs that reach a coordinator on the first question."],
+    [`${low} to ${high} of 100`, html`${up(low)} to ${up(high)} of 100`, `Real pairs that reach a coordinator on the first question. With names as exact as in a doctor's report it is ${exact[0]} to ${exact[1]}, so a parent can print a page for the child's doctor.`],
     [`${wrong} to 1`, html`${up(wrong)} to 1`, `Wrong pairs for each right one, if ${share}% of the families who ask have a match. The ${share}% is an assumption, taken from two years of Care4Rare Canada.`],
     [`${diseases}`, up(diseases), "diseases, each with at least two published case reports, dealt over six lists."],
     [`${asked}`, up(asked), `questions to the six live registries, with and without a close child. The words were the same, and we measured no difference in time. A delay of ${added} ms that we added on purpose was found.`],

@@ -17,7 +17,7 @@ const readSource = (name: keyof typeof SOURCES): string => {
 };
 
 export type Entry = { name: string; parents: string[]; lay: string[] };
-export type Case = { pmid: string; dx: string; dxName: string; yes: string[] };
+export type Case = { pmid: string; dx: string; dxName: string; yes: string[]; no: string[] };
 
 export const readOntology = () => {
   const entries = new Map<string, Entry>(), renamed = new Map<string, string>(), text = readSource("hp.obo");
@@ -38,7 +38,7 @@ export const readPapers = ({ entries, renamed }: Ontology): Case[][] => {
     const yes = found.yes.map(known).filter(id => id !== undefined);
     if (!found.dx || yes.length < 3) continue;
     const papers = byDisease.get(found.dx) ?? byDisease.set(found.dx, []).get(found.dx)!;
-    if (!papers.some(paper => paper.pmid === found.pmid)) papers.push({ ...found, yes });
+    if (!papers.some(paper => paper.pmid === found.pmid)) papers.push({ ...found, yes, no: found.no.map(known).filter(id => id !== undefined) });
   }
   return [...byDisease.values()].filter(papers => papers.length >= 2);
 };
@@ -62,13 +62,13 @@ export const deal = (shuffle: ReturnType<typeof dealer>, diseases: number): numb
   return home;
 };
 
-/** A paper as a parent would tell it: each sign, or the nearest wider sign that has a plain name, at most eight. */
-export const askInPlainWords = ({ entries }: Ontology, shuffle: ReturnType<typeof dealer>, { yes }: Case): string[] => {
+/** A paper as a parent would tell it: each sign, or the nearest wider sign that has a plain name, at most eight unless it says otherwise. */
+export const askInPlainWords = ({ entries }: Ontology, shuffle: ReturnType<typeof dealer>, { yes }: Case, most = 8): string[] => {
   const plain = (id: string): string | undefined => {
     for (let level = [id]; level.length; level = level.flatMap(at => entries.get(at)!.parents)) { const found = level.find(at => entries.get(at)!.lay.length); if (found) return found; }
     return undefined;
   };
-  return shuffle([...new Set(yes.map(plain).filter(id => id !== undefined))]).slice(0, 8);
+  return shuffle([...new Set(yes.map(plain).filter(id => id !== undefined))]).slice(0, most);
 };
 
 /** Counts every sign and its groups among the given children, and keeps the terms that are asked for. */

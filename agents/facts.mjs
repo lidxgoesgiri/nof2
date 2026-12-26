@@ -77,11 +77,13 @@ const numbersOf = ({ measure, leak, matching }) => {
   const [low, high] = measure.rule.true_pairs_flagged.map(share => Math.round(share * 100)), [, diseases, lists] = /^(\d+) diseases, each described by at least two published case reports, were dealt over (\d+) lists\.\r?$/m.exec(matching) ?? [];
   const [real] = leak.checks, control = leak.checks.find(({ control }) => control), added = /with (\d+) ms added/.exec(control?.name ?? "")?.[1];
   must([low, high].every(found => found >= 28 && found <= 40), "About two of three real pairs are missed on the first question.", "backend/data/measure.json");
+  const [least, most] = (measure.in_other_words.find(({ says }) => says === "at most 8 medical names")?.true_pairs_flagged ?? [0, 0]).map(share => Math.round(share * 100));
+  must(least > high, "With names as exact as in a doctor's report it is more.", "backend/data/measure.json");
   must(diseases && lists === "6", "each with at least two published case reports, dealt over six lists.", "evidence/matching.md");
   must(/^the six registries on the internet/.test(leak.where), "questions to the six live registries.", "evidence/leak-online.json");
   must(!real.leak && !real.differences.length, "The words were the same, and we measured no difference in time.", "evidence/leak-online.json");
   must(added && control?.leak, "A delay that we added on purpose was found.", "evidence/leak-online.json");
-  return { low, high, wrong: measure.rule.wrong_per_right, share: Math.round(measure.assumed_share_with_a_match * 100), diseases: Number(diseases), asked: real.requests, added: Number(added) };
+  return { low, high, exact: [least, most], wrong: measure.rule.wrong_per_right, share: Math.round(measure.assumed_share_with_a_match * 100), diseases: Number(diseases), asked: real.requests, added: Number(added) };
 };
 
 /** @param {typeof SOURCES & { directory: { source?: string | null } }} [sources] */

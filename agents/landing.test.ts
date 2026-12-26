@@ -86,14 +86,15 @@ test("the two homes agree on what Dahlia's desk would propose", () => {
 
 test("every number on the front page is read from the file that proves it", () => {
   const page = said({});
-  for (const words of ["34 to 37 of 100", "22 to 1", "if 15% of the families who ask have a match. The 15% is an assumption, taken from two years of Care4Rare Canada.", "350", "400", "A delay of 10 ms that we added on purpose was found."]) assert.ok(page.includes(words), words);
+  for (const words of ["34 to 37 of 100", "22 to 1", "With names as exact as in a doctor's report it is 46 to 47, so a parent can print a page for the child's doctor.", "if 15% of the families who ask have a match. The 15% is an assumption, taken from two years of Care4Rare Canada.", "350", "400", "A delay of 10 ms that we added on purpose was found."]) assert.ok(page.includes(words), words);
   const measure = structuredClone(SOURCES.measure), leak = structuredClone(SOURCES.leak);
   Object.assign(measure.rule, { true_pairs_flagged: [0.31, 0.36], wrong_per_right: 19 });
   measure.assumed_share_with_a_match = 0.2;
+  measure.in_other_words.find(({ says }) => says === "at most 8 medical names")!.true_pairs_flagged = [0.41, 0.44];
   leak.checks[0]!.requests = 640;
   leak.checks[1]!.name = "The same, with 25 ms added when there is a close child";
   const other = said({ measure, leak, matching: SOURCES.matching.replace("350 diseases", "312 diseases") });
-  for (const words of ["31 to 36 of 100", "19 to 1", "if 20% of the families who ask", "312", "640", "A delay of 25 ms"]) assert.ok(other.includes(words), words);
+  for (const words of ["31 to 36 of 100", "19 to 1", "if 20% of the families who ask", "it is 41 to 44", "312", "640", "A delay of 25 ms"]) assert.ok(other.includes(words), words);
   for (const words of ["34 to 37", "22 to 1", "350", "10 ms"]) assert.ok(!other.includes(words), words);
   assert.match(String(landing(factsOf({ ...SOURCES, measure }))), /aria-label="31 of 100 windows are lit, 5 are half lit, 64 are dark\."/);
 });
@@ -106,6 +107,7 @@ test("when a file no longer bears out a sentence, the site is not built", () => 
     ["the delay that was added on purpose was not found", changed("leak", ({ checks }) => { checks[1]!.leak = false; })],
     ["no delay was added at all", changed("leak", ({ checks }) => { checks.pop(); })],
     ["half of the pairs are found, not one of three", changed("measure", ({ rule }) => { rule.true_pairs_flagged = [0.5, 0.55]; })],
+    ["exact names find no more than everyday ones", changed("measure", ({ in_other_words }) => { in_other_words.at(-2)!.true_pairs_flagged = [0.36, 0.38]; })],
     ["the evidence does not say how many diseases there were", { matching: "# How often the matching rule is right\n" }],
     ["the diseases were dealt over seven lists", { matching: SOURCES.matching.replace("over 6 lists", "over 7 lists") }],
     ["the story does not hold a quote", changed("samples", all => { all.f1.story = all.f1.story.replace("dripping", "sweating"); })],

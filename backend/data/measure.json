@@ -9,6 +9,73 @@
   "wrong_per_question": 1.1,
   "wrong_per_right": 22
  },
+ "in_other_words": [
+  {
+   "says": "at most 4 everyday names",
+   "true_pairs_flagged": [
+    0.27,
+    0.28
+   ],
+   "third_papers": [
+    0.23,
+    0.26
+   ],
+   "wrong_per_question": 1.1,
+   "wrong_per_right": 28
+  },
+  {
+   "says": "at most 8 everyday names",
+   "true_pairs_flagged": [
+    0.34,
+    0.37
+   ],
+   "third_papers": [
+    0.31,
+    0.38
+   ],
+   "wrong_per_question": 1.1,
+   "wrong_per_right": 22
+  },
+  {
+   "says": "at most 12 everyday names",
+   "true_pairs_flagged": [
+    0.37,
+    0.39
+   ],
+   "third_papers": [
+    0.35,
+    0.4
+   ],
+   "wrong_per_question": 1.2,
+   "wrong_per_right": 23
+  },
+  {
+   "says": "at most 8 medical names",
+   "true_pairs_flagged": [
+    0.46,
+    0.47
+   ],
+   "third_papers": [
+    0.4,
+    0.43
+   ],
+   "wrong_per_question": 1.7,
+   "wrong_per_right": 27
+  },
+  {
+   "says": "at most 12 medical names",
+   "true_pairs_flagged": [
+    0.5,
+    0.51
+   ],
+   "third_papers": [
+    0.43,
+    0.48
+   ],
+   "wrong_per_question": 1.9,
+   "wrong_per_right": 27
+  }
+ ],
  "runs": [
   {
    "seed": 11,

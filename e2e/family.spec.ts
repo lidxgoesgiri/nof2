@@ -156,6 +156,7 @@ test("while a family waits, one page can go along to the doctor, and nothing els
   await expect(sheet(page).getByRole("row", { name: /^Decreased ability to sweat/ })).toHaveText(/^Decreased ability to sweat\s*Hypohidrosis\s*HP:0000966$/);
   await expect(sheet(page)).toContainText("Made-up girl, five years old");
   await expect(sheet(page)).toContainText("It is a list and not a diagnosis.");
+  await expect(sheet(page).getByRole("heading", { name: "Do you know a more exact name?" })).toBeVisible();
   await expect(sheet(page).getByRole("listitem")).toHaveText([/^Aster\s*localhost:4103$/, /^Birch\s*localhost:4104$/, /^Cedar\s*localhost:4105$/, /^Dahlia\s*localhost:4106$/, /^Elm\s*localhost:4107$/, /^Fern\s*localhost:4108$/]);
   // No letter has come, and the page keeps quiet about that.
   await expect(sheet(page)).not.toContainText(/another child|other family|letter/i);
@@ -166,8 +167,9 @@ test("while a family waits, one page can go along to the doctor, and nothing els
   const lines = async (one: Locator) => (await one.innerText()).split("\n").map(words => words.trim()).filter(Boolean), printed = await lines(page.locator("body")), own = await lines(sheet(page));
   expect(printed.slice(0, own.length)).toEqual(own);
   expect(printed.slice(own.length)).toEqual([expect.stringMatching(/^This service uses the Human Phenotype Ontology \(release /)]);
-  expect(own).toContain("Notes");
-  expect(own.join(" ")).not.toContain("Print this page");
+  // The room to write in is only on paper, and what the parent does with it is only on the screen.
+  await expect(sheet(page).locator(".room-to-write")).toBeVisible();
+  expect(own.join(" ")).not.toMatch(/Print this page|In this demo/);
   await page.emulateMedia({ media: null });
   for (const format of ["A4", "Letter"]) {
     await press(page, "Print this page");
