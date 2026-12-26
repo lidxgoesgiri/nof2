@@ -630,6 +630,8 @@ main.landing { display: block; overflow-x: clip; }
   .count { --upto: var(--to); counter-reset: upto var(--upto); font-style: normal; }
   .count::before { content: counter(upto); }
   .missed { grid-column: 1 / -1; max-width: 46em; margin-top: 28px; font: 620 calc(26 * var(--u))/1.35 var(--human); letter-spacing: -.01em; }
+  .one-pair { grid-column: 1 / -1; max-width: 46em; margin-top: 18px; }
+  .said { white-space: nowrap; }
   .proof { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 4px 32px; margin-top: 18px; }
   @media (900px <= width < 1200px), (width >= 900px) and (height < 740px) { .measured > .band { grid-template-columns: 380px minmax(0, 1fr); gap: 0 40px; } .facade { gap: 9px 10px; padding: 20px; } }
   @media (900px <= width < 1200px) { .measured dl > div { grid-template-columns: 1fr; gap: 4px; } .measured dt { font-size: 30px; } }

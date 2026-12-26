@@ -3,7 +3,7 @@ import { reading } from "./home-parts.js";
 import { html } from "./html.js";
 import { placeOf, wideFlap } from "./house.js";
 import { doctorSheet } from "./panel-doctor.js";
-import { place, stateBlock } from "./parts.js";
+import { button, place, stateBlock } from "./parts.js";
 import { inWords } from "./terms.js";
 import { when } from "./words.js";
 
@@ -22,8 +22,9 @@ const letter = (home, { id, registry_name, sample_id, terms, shared_signs, other
 /** What follows the newest letter: for the parent who asked a page to take along, and in both homes the end of the demo. @param {Home} home @param {any} letter */
 const after = (home, { registry_id, registry_name, sample_id }) => {
   const { asks, registries } = home.get(), ask = asks.find(one => one.sample_id === sample_id), first = /** @type {HTMLAnchorElement | null} */ (document.querySelector(".brand"))?.href;
-  return html`${ask && doctorSheet(home, ask, registry_name)}<aside class="guide" aria-label="Demo guide"><p><b>Demo guide.</b> This demo ends here. In real life ${registry_name} would now set up the first contact on these terms.</p>
-    <p>${place() === "home-b" ? html`<a class="link" href="${new URL("#letters", first)}">See the same letter in the first home</a>` : html`The other family has the same letter. You can open their page from <a href="${registries.find(({ id }) => id === registry_id)?.origin}/desk/">${registry_name}'s desk</a>.`}</p></aside>`;
+  return html`${ask && doctorSheet(home, ask, registry_name)}<aside class="guide" aria-label="Demo guide"><p><b>Demo guide.</b> This story ends here. In real life ${registry_name} would now set up the first contact on these terms.</p>
+    <p>${place() === "home-b" ? html`<a class="link" href="${new URL("#letters", first)}">See the same letter in the first home</a>` : html`The other family has the same letter. You can open their page from <a href="${registries.find(({ id }) => id === registry_id)?.origin}/desk/">${registry_name}'s desk</a>.`}</p>
+    ${place() !== "home-b" && html`<p>Both children in this story are made up. The next pair is real.</p><div class="do">${button("real-pair", "Ask as a girl from a paper", async () => { home.pick("p1"); home.show("question"); }, { look: "main", free: true })}</div>`}</aside>`;
 };
 
 /** @param {Home} home */

@@ -114,7 +114,7 @@ const AGENTS: Record<string, (turn: Turn) => Reply> = {
     const rows: Row[] = read.result.signs, [rarest] = rows.filter(({ relation }) => relation === "same").sort((a, b) => a.seen_in - b.seen_in), near = rows.find(({ relation }) => relation === "close");
     if (note) return trouble(note) ?? note.result.kept.map(({ text }: { text: string }) => text).join(" ");
     return [["website_draft_note", { pair, sentences: [
-      ...rarest ? [{ text: `Both children have this sign: ${rarest.asked}. It was seen in ${rarest.seen_in} of ${read.result.seen_out_of} published children.`, refs: [rarest.ref] }] : [],
+      ...rarest ? [{ text: `Both children have this sign: ${rarest.asked}. It was seen in ${rarest.seen_in} of ${read.result.seen_out_of} published cases.`, refs: [rarest.ref] }] : [],
       ...near ? [{ text: `These two are only close: ${near.asked}, and ${near.listed}.`, refs: [near.ref] }] : [],
     ] }]];
   },

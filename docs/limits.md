@@ -13,7 +13,7 @@ Two children with the same signs can have different diseases, and children with 
 
 - **Everyday names find less than a doctor's.** With the names that the reports themselves use, 46 to 47 of 100 true pairs are found instead of 34 to 37, and more wrong ones with them. More than a third of the signs in the reports have no everyday name in the ontology at all. A parent can print a page on which the doctor writes more exact names. This demo cannot take them in, because the signs of each child are fixed.
 
-These numbers come from published case reports, asked with at most eight everyday signs ([how they were measured](../evidence/matching.md)). Real families may describe their children in other ways.
+These numbers come from published case reports, asked with at most eight everyday signs ([how they were measured](../evidence/matching.md)). Real families may describe their children in other ways. Some of the people in the reports were adults by then, and a small child may not show every sign yet.
 
 The list of signs is in English. An agent may be able to read a story in another language and look for the English words, but nobody has tried that yet. Without a model, a visitor ticks the signs in English.
 
