@@ -80,8 +80,8 @@ const showWhatCame = (id, part) => {
   const button = document.getElementById(id), opened = document.getElementById(button?.getAttribute("aria-controls") ?? ""), next = (part?.isConnected ? part : document.getElementById("panel"))?.querySelector(".btn.main");
   if (opened) { if (!shows(opened, 200)) opened.scrollIntoView(); return; }
   const at = next ?? (part?.contains(document.activeElement) ? document.activeElement : null);
-  // What stands in the bar of a room is in sight already.
-  if (!button && at && !at.closest(".act") && !shows(at)) at.scrollIntoView({ block: next ? "end" : "start" });
+  // What stands in the bar of a room is in sight already. The pressed button can also be the next one: then the answer came above it, and moved it down.
+  if ((!button || button === next) && at && !at.closest(".act") && !shows(at)) at.scrollIntoView({ block: next ? "end" : "start" });
 };
 
 /** The steps that run now, by their button. @type {Map<string, { over: Promise<any>, free?: boolean }>} */

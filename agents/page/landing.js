@@ -15,6 +15,12 @@ const dress = () => {
   document.title = main.dataset.title ?? "";
   if (main === work) at(".place").after(line); else main.prepend(line);
 };
+/** A window can take its size late, or be turned. Until somebody moves the page, it goes on showing the part that it opened with. @param {Element | null} part */
+const hold = part => {
+  const moved = new AbortController(), { signal } = moved;
+  addEventListener("resize", () => { part?.scrollIntoView(); }, { signal });
+  for (const happens of ["wheel", "pointerdown", "keydown"]) addEventListener(happens, () => { moved.abort(); }, { signal, passive: true });
+};
 /** Opens the view that the address names. An address that names neither a room nor a part of the front page, such as the one of the skip link, opens nothing. */
 const follow = () => {
   const name = location.hash.slice(1), part = name ? document.getElementById(name) : null, view = rooms.includes(name) ? "rooms" : !name || landing.contains(part) ? "landing" : root.dataset.view;
@@ -24,6 +30,7 @@ const follow = () => {
   // Whoever is talking to the assistant goes on talking.
   if (!document.activeElement?.closest(".talk")) (view === "rooms" ? work : landing).focus({ preventScroll: true });
   part?.scrollIntoView();
+  hold(part);
 };
 
 /** Opens the rooms. The house in sight becomes the small one in their banner. */
@@ -143,6 +150,7 @@ const measure = () => {
 };
 
 dress();
+hold(document.getElementById(location.hash.slice(1)));
 new ResizeObserver(measure).observe(landing);
 document.fonts.ready.then(measure);
 settle();

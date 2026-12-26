@@ -306,6 +306,20 @@ test.describe("when nothing may move", () => {
   });
 });
 
+test("a window that takes its size late still shows the part that its address names, until somebody scrolls", async ({ page }) => {
+  const title = page.getByRole("heading", { name: "What we measured, and what goes wrong" });
+  await page.setViewportSize({ width: 262, height: 439 });
+  await page.goto("/#measured");
+  await expect(title).toBeInViewport();
+  await page.setViewportSize({ width: 393, height: 659 });
+  await expect(title).toBeInViewport({ ratio: 1 });
+  await page.mouse.move(200, 300);
+  await page.mouse.wheel(0, 1500);
+  await expect(title).not.toBeInViewport();
+  await page.setViewportSize({ width: 393, height: 852 });
+  await expect(title).not.toBeInViewport();
+});
+
 test("the front page asks no other address for anything, and nothing on it breaks", async ({ page }) => {
   const elsewhere: string[] = [], broken: string[] = [];
   page.on("request", request => { if (!/^(http:\/\/localhost:4101\/|data:|blob:)/.test(request.url())) elsewhere.push(request.url()); });
