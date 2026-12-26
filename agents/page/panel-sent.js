@@ -13,7 +13,7 @@ import { SHORT, STATES, when } from "./words.js";
 
 /** The flaps close one after another, a little faster each time. The order is that of the registries, and never says anything about a question. In milliseconds. */
 const DELAYS = [0, 50, 95, 135, 170, 200, 225, 245, 260];
-/** @param {Home} home @param {Ask["envelopes"][number]} envelope @param {number} n */
+/** @param {Home} home @param {ReturnType<Home["envelopesOf"]>[number]} envelope @param {number} n */
 const envelope = (home, { registry_id, state, moved }, n) => {
   const name = nameOf(home, registry_id), [word, sign, says] = STATES[state];
   // The eye gets a name and a word on the picture, a screen reader one sentence.
@@ -54,12 +54,17 @@ const takeBack = (home, ask, id, look) => button(id, `Take ${ask.name} back`, as
   return answer.ok ? `${ask.name} is being taken back. A letter that was already sent stays.` : answer;
 }, { look, busy: "Taking it back…", no: "Nothing changed.", first: () => askFirst(dialogsOf(home).take_back({ ask: ask.name, registries: ask.envelopes.map(({ registry_id }) => nameOf(home, registry_id)) })) });
 
-/** What a parent can expect now. It is the same for every question: this page does not learn whether a child is close, so it must not look as if it did. @param {string} id */
-const next = id => html`<section class="next" aria-labelledby="next-${id}"><h4 id="next-${id}">What happens next</h4>
-  <ol><li><b>Each registry compares</b> your signs with the children on its list, now and whenever a child joins.</li>
-  <li><b>A coordinator there reads them</b> only when a child is close, and decides. You are not told, because that would say something about another child.</li>
-  <li><b>A letter comes here,</b> under <a href="#letters">Letters</a>, if it leads to a first contact.</li></ol>
-  <p>Until then your question stays sealed, and “Received” is all that a registry says, whether a child is close or not.</p></section>`;
+/** What a parent can expect now. Until a letter comes it is the same for every question: this page does not learn whether a child is close, so it must not look as if it did. @param {Home} home @param {Ask} ask */
+const next = (home, ask) => {
+  const { id } = ask, letters = home.lettersFor(ask);
+  return html`<section class="next" aria-labelledby="next-${id}"><h4 id="next-${id}">What happens next</h4>${letters.length ? html`
+    ${letters.map(({ registry_name }) => html`<p><b>${registry_name} wrote to you.</b> A coordinator there read your signs beside those of another child, and the wishes of both families allow a first contact. The letter is under <a href="#letters">Letters</a>.</p>`)}
+    ${home.envelopesOf(ask).some(({ state }) => state === "sealed") && html`<p>The other registries keep your question sealed, and compare it whenever a child joins.</p>`}` : html`
+    <ol><li><b>Each registry compares</b> your signs with the children on its list, now and whenever a child joins.</li>
+    <li><b>A coordinator there reads them</b> only when a child is close, and decides. You are not told, because that would say something about another child.</li>
+    <li><b>A letter comes here,</b> under <a href="#letters">Letters</a>, if it leads to a first contact. This page settles its terms by your <a href="#wishes">Wishes</a>, and does not ask you again.</li></ol>
+    <p>Until a letter comes, “Received” is all that a registry says, whether a child is close or not.</p>`}</section>`;
+};
 
 /** @param {Home} home @param {Ask} ask @param {boolean} newest Of the questions that are still with the registries. */
 const card = (home, ask, newest) => {
@@ -67,9 +72,9 @@ const card = (home, ask, newest) => {
   // A child from a paper has no doctor to visit.
   const sheet = `doctor-of-${id}`, forDoctor = newest && source === "fictional", shown = forDoctor && opened.has(sheet);
   return html`<article class="card question${gone && " gone"}" data-key="${id}" aria-labelledby="ask-${id}"><header><h3 id="ask-${id}">${name}</h3><p>${label}</p><p class="when">Sent ${when(ask.created_at)}</p></header>
-    <ul class="envs" data-step="${tries && tries % 2 + 1}">${envelopes.map((one, n) => envelope(home, one, n))}</ul>
+    <ul class="envs" data-step="${tries && tries % 2 + 1}">${home.envelopesOf(ask).map((one, n) => envelope(home, one, n))}</ul>
     ${envelopes.filter(({ state }) => state === "refused").map(one => refusal(home, ask, one))}
-    ${newest && next(id)}
+    ${newest && next(home, ask)}
     <p class="of">${count(ask.signs.length, "sign")}: ${ask.signs.map(one => signs.find(({ id }) => id === one)?.plain ?? one).join("; ")}</p>
     <div class="do">${open ? button(`look-${id}`, "Hide what they hold", async () => { home.forget(id); }, { free: true, also: html`aria-expanded="true" aria-controls="holds-${id}"` })
       : button(`look-${id}`, `See what each registry holds of ${name}`, async () => { const answer = await home.look(id); return answer.ok ? undefined : answer; }, { busy: `Reading from ${count(envelopes.length, "registry", "registries")}…`, also: html`aria-expanded="false"` })}
@@ -80,16 +85,19 @@ const card = (home, ask, newest) => {
 const ONLY = "Only this guide knows that. A real family's page never does.";
 /** Where the story of this demo goes on. It stands outside the question, because a real family's page could not know it. @param {Home} home @param {Ask} ask */
 const guide = (home, ask) => {
-  const { samples, registries } = home.get(), child = samples[ask.sample_id], { desk, signs, follows } = guideFor(ask, child), name = nameOf(home, desk), paper = child.source === "published", asked = ask.envelopes.some(({ registry_id }) => registry_id === desk);
-  const words = !follows ? `This story is made to go on at ${name}'s desk, with ${paper ? `all ${signs} signs` : `exactly the ${signs} marked signs`}. ${asked ? "With other signs, that desk may only show one more sealed question." : `${name} was not asked.`} To follow the story, take ${ask.name} back and ask again. ${ONLY}`
+  const { samples, registries } = home.get(), child = samples[ask.sample_id], { desk, signs, follows } = guideFor(ask, child), name = nameOf(home, desk), paper = child.source === "published", asked = ask.envelopes.some(({ registry_id }) => registry_id === desk), [letter] = home.lettersFor(ask);
+  const words = letter ? `This story came to its end with the letter from ${letter.registry_name}. At that desk you can still see both children side by side, and open the other family's page.`
+    : !follows ? `This story is made to go on at ${name}'s desk, with ${paper ? `all ${signs} signs` : `exactly the ${signs} marked signs`}. ${asked ? "With other signs, that desk may only show one more sealed question." : `${name} was not asked.`} To follow the story, take ${ask.name} back and ask again. ${ONLY}`
     : paper ? `This child comes from a published paper, so there is no family to write to. At ${name}'s desk you can read the two lists side by side and decide. After that the desk shows what the papers say.`
     : ask.sample_id === "f2" ? `A real family would now wait. In this demo you can change seats. This boy's question stays sealed everywhere until one more child joins a list, and at ${name}'s desk you can let that happen. ${ONLY}`
     : `A real family would now wait. In this demo you can change seats and see the other side: this made-up girl's story goes on at ${name}'s desk. ${ONLY}`;
-  return html`<aside class="guide" data-key="guide" aria-label="Demo guide"><p><b>Demo guide.</b> ${words}</p><div class="do">${!follows && takeBack(home, ask, `guide-${ask.id}`)}
-    <details><summary class="link">Other desks${icon("down")}</summary>${follows && ask.sample_id === "f1" && html`<p>At every other desk her question stays sealed. A pair you see there belongs to another question.</p>`}<div class="desks">${registries.filter(({ id }) => !follows || id !== desk).map(one => seat(home, one.id, `${one.name}'s desk`))}</div></details></div></aside>`;
+  return html`<aside class="guide" data-key="guide" aria-label="Demo guide"><p><b>Demo guide.</b> ${words}</p><div class="do">${!letter && !follows && takeBack(home, ask, `guide-${ask.id}`)}
+    <details><summary class="link">${letter ? "All desks" : "Other desks"}${icon("down")}</summary>${follows && ask.sample_id === "f1" && html`<p>At every other desk her question stays sealed. A pair you see there belongs to another question.</p>`}<div class="desks">${registries.filter(({ id }) => letter || !follows || id !== desk).map(one => seat(home, one.id, `${one.name}'s desk`))}</div></details></div></aside>`;
 };
-/** Six envelopes that all say "Received" look like the end. So the next step of the demo stays in sight, wherever somebody reads. @param {Home} home @param {Ask} ask */
+/** Six envelopes that all say "Received" look like the end. So the next step stays in sight, wherever somebody reads: in the demo the other side, and then the letter. @param {Home} home @param {Ask} ask */
 const goOn = (home, ask) => {
+  const [letter] = home.lettersFor(ask);
+  if (letter) return actionBar(`${letter.registry_name} wrote to you.`, button("read-letter", "Read the letter", async () => { home.show("letters"); }, { look: "main", free: true }));
   const { desk, follows, waits } = guideFor(ask, home.get().samples[ask.sample_id]), name = nameOf(home, desk), late = ask.envelopes.some(({ registry_id, state }) => registry_id === desk && state === "waiting");
   return follows && actionBar(waits ? `${name} does not have the question yet.${late ? " This page keeps trying." : ""}` : "Demo guide: now see the other side.", seat(home, desk, `Sit at ${name}'s desk`, { look: "main", off: waits }));
 };

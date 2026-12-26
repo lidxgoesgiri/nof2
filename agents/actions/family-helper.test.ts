@@ -82,6 +82,28 @@ test("only what the page shows is ever sent, and a question keeps its short name
   assert.ok(Math.abs(Date.parse(asks[0].sent_at) - Date.now()) < 10_000);
 });
 
+test("an agent hears which registry wrote, for the question that led to the letter and for no other", async () => {
+  const browser = browserAt(sites, "home-a"), letters: object[] = [];
+  const { act, home } = await opened({ ...browser, call: async (method: string, path: string, body?: object) => path === "/letters" ? { ok: true, letters } : browser.call(method, path, body) });
+  const states = async () => (await act("show_asks")).asks.map(({ ask, envelopes }: any) => [ask, ...envelopes.map(({ state }: any) => state)]);
+  home.tick(Object.keys(QUOTES).slice(0, 4), true);
+  home.chooseOnly(["reg-1", "reg-4"]);
+  await act("ask_registries", READY);
+  assert.deepEqual(await states(), [["A1", "sealed", "sealed"]]);
+  const wrote = (more: object) => letters.push({ id: crypto.randomUUID(), registry_id: "reg-4", registry_name: "Dahlia", side: "asker", sample_id: "f1", opened_at: new Date().toISOString(), ...more });
+  wrote({ side: "listed" });
+  wrote({ sample_id: "f2" });
+  wrote({ opened_at: new Date(0).toISOString() });
+  assert.deepEqual(await states(), [["A1", "sealed", "sealed"]], "a letter about another child, or from before the question, says nothing about it");
+  wrote({});
+  assert.deepEqual(await states(), [["A1", "sealed", "letter_came"]]);
+  assert.deepEqual(home.lettersFor(home.get().asks[0]!).map(({ registry_name }) => registry_name), ["Dahlia"]);
+  // Its registry deletes the question. The next one starts anew, and the old letter is not an answer to it.
+  assert.equal((await act("take_back", { ask: "A1", registries: READY.registries })).ok, true);
+  await act("ask_registries", (await act("show_asks")).ready);
+  assert.deepEqual(await states(), [["A2", "sealed", "sealed"], ["A1", "taken_back", "taken_back"]]);
+});
+
 test("the parent reads exactly what the agent wrote before anything is sent, and a warning when the page says something else", async () => {
   const { act, home } = await ticked(), { ask_registries, take_back } = dialogsOf(home), words = (dialog: object) => JSON.stringify(dialog), warning = /nothing will be sent/;
   const right = ask_registries({ registries: [...READY.registries].reverse(), signs: READY.signs }), wrong = ask_registries({ registries: ["Aster"], signs: [...READY.signs, "Seizures"] });

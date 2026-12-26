@@ -9,7 +9,7 @@ import { inWords, TERMS } from "./terms.js";
 /** @typedef {import("./desk.js").OpenPair} OpenPair */
 /** @typedef {keyof typeof TERMS} Term */
 
-const STATUS = { opening: "The two homes are being asked to open a door.", talking: "Both doors are open. No letter was sent yet.", sending: "The letter is on its way to both homes.", sent: "The letter is with both families.", closed: "This contact is closed." };
+const STATUS = { opening: "The two homes are being asked to open a door.", talking: "Both doors are open. Each home answers by the wishes its family kept. No letter was sent yet.", sending: "The letter is on its way to both homes.", sent: "The letter is with both families.", closed: "This contact is closed." };
 /** @type {Record<string, string>} */
 const CLOSED = { coordinator: "You ended it.", no_common_terms: "The two families had no terms in common.", taken_back: "The asking family took its question back." };
 /** @param {string} term @param {string} value */
@@ -33,12 +33,12 @@ const roundOf = ({ package: proposed, asker, listed }, n, last) => {
 /** What the coordinator can do while both doors are open. @param {Desk} desk @param {OpenPair} pair */
 const talking = (desk, { name }) => {
   const talk = desk.talk(), rounds = talk?.rounds ?? [], stuck = talk?.none_left, nothing = stuck && `The two families have nothing in common under "${labelOf(stuck)}", so no letter can go out.`;
-  const says = talk?.settled ? "Both families accept these terms." : nothing || (rounds.length ? "Not everything suited both families. The next package is ready." : "");
+  const says = talk?.settled ? "These terms suit both families." : nothing || (rounds.length ? "Not everything suited both families. The next package is ready." : "");
   const failed = wentWrong(...["ask-homes", "send", "end"].map(step => `${step}-${name}`));
   return html`${rounds.map((round, n) => roundOf(round, n + 1, n === rounds.length - 1))}${failed || (says && html`<p class="says">${says}</p>`)}
     <div class="do">${talk?.settled ? button(`send-${name}`, "Send the letter to both families", async () => besideIt(desk, await desk.send(), "The letter is on its way to both homes."), { look: "main", busy: "Sending…" })
       : !stuck && button(`ask-homes-${name}`, `Ask both homes about the ${rounds.length ? "next" : "first"} package`, async () => {
-        const step = await desk.askHomes(), words = step.none_left ? `The two families have nothing in common under "${labelOf(step.none_left)}", so no letter can go out.` : step.settled ? "Both families accept these terms." : "Not everything suited both families. The next package is ready.";
+        const step = await desk.askHomes(), words = step.none_left ? `The two families have nothing in common under "${labelOf(step.none_left)}", so no letter can go out.` : step.settled ? "These terms suit both families." : "Not everything suited both families. The next package is ready.";
         return besideIt(desk, !step.ok ? step : step.waiting_for?.length ? { ok: false, words: "One home did not answer. Ask again in a moment." } : { ok: true, words });
       }, { look: "main", busy: "Asking both homes…" })}
     ${button(`end-${name}`, "End this contact without a letter", async () => besideIt(desk, await desk.close(stuck ? "no_common_terms" : "coordinator"), "This contact is closed."), stuck ? { look: "main" } : { look: "link", no: "Nothing changed.", first: () => askFirst({
@@ -59,5 +59,5 @@ export const contactCard = (desk, pair) => {
       <div class="do"><a class="link" href="${atHome("#sent")}">Go to the asking family's page</a></div>`}
     ${state === "talking" && contact && talking(desk, pair)}
     ${state === "sent" && html`<div class="do">${seat(async () => ({ ok: true, url: atHome("#letters") }), "home-a", "home-a", "Read the letter as the parent", { look: "main" })}${seat(desk.passTo, "home-b", "home-b", "Open the other family's page")}</div>`}
-    ${contact?.terms && html`<h4>What both families agreed on</h4><dl class="terms">${inWords(contact.terms).map(([label, words]) => html`<div><dt>${label}</dt><dd>${words}</dd></div>`)}</dl>`}`);
+    ${contact?.terms && html`<h4>Terms that suit both families</h4><dl class="terms">${inWords(contact.terms).map(([label, words]) => html`<div><dt>${label}</dt><dd>${words}</dd></div>`)}</dl>`}`);
 };

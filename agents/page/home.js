@@ -60,6 +60,8 @@ export const createHome = ({ call, file } = BROWSER) => {
       body: { sample_id: get().sample, signs: signs.map(({ id }) => id), registries: registries.map(({ id, policy }) => ({ id, policy_version: policy?.version })) },
     };
   };
+  /** The letters that a question led to. A child has one question at a time, so a letter belongs to the last one that was sent before it came. @param {Ask} ask */
+  const lettersFor = ({ id, sample_id }) => get().letters.filter(one => one.side === "asker" && one.sample_id === sample_id && get().asks.find(ask => ask.sample_id === sample_id && ask.created_at < one.opened_at)?.id === id);
   const onItsWay = () => get().asks.some(({ envelopes }) => envelopes.some(({ state }) => state === "waiting" || state === "taking_back"));
   /** The made-up children whose wishes this page does not have yet. */
   const wishesMissing = () => Object.keys(get().samples).filter(id => get().samples[id].source === "fictional" && !get().terms[id]);
@@ -116,7 +118,12 @@ export const createHome = ({ call, file } = BROWSER) => {
   };
 
   return {
-    ...store, signs, locked, chosen, chooseOnly, refresh, loadRegistries,
+    ...store, signs, locked, chosen, chooseOnly, refresh, loadRegistries, lettersFor,
+    /** The envelopes of a question as this page shows them: the one of a registry that wrote is open. @param {Ask} ask @returns {(Omit<Envelope, "state"> & { state: Envelope["state"] | "letter_came" })[]} */
+    envelopesOf: ask => {
+      const wrote = lettersFor(ask).map(({ registry_id }) => registry_id);
+      return ask.envelopes.map(one => one.state === "sealed" && wrote.includes(one.registry_id) ? { ...one, state: "letter_came" } : one);
+    },
     /** @param {string} [pass] What the link that led here brought along. */
     start: async pass => {
       const [{ seat, trouble }, samples] = await Promise.all([takeSeat(call, pass), file("samples.json").catch(() => null)]);

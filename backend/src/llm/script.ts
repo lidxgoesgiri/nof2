@@ -53,7 +53,7 @@ const compared = (answers: Turn["answers"]): string => {
 };
 
 type Envelope = { registry: string, state: string };
-const STATES: Record<string, string> = { waiting: "is on its way to", sealed: "is sealed at", refused: "was turned down by", taking_back: "is being deleted by", taken_back: "was deleted by" };
+const STATES: Record<string, string> = { waiting: "is on its way to", sealed: "is sealed at", letter_came: "led to a letter from", refused: "was turned down by", taking_back: "is being deleted by", taken_back: "was deleted by" };
 /** What became of one question. */
 const became = (ask: string, envelopes: Envelope[]) => `${ask} ${[...Map.groupBy(envelopes, ({ state }) => state)].map(([state, at]) => `${STATES[state]} ${names(at.map(({ registry }) => registry))}`).join(", and ")}.`;
 const SEALED = "Sealed means that a registry has it and keeps it to itself. A coordinator only gets to read it when a child on the list is close, and it is compared again whenever a child joins. This page never learns which of the two it is. If it leads to a first contact, a letter comes to this page, under Letters.";
@@ -74,7 +74,8 @@ const AGENTS: Record<string, (turn: Turn) => Reply> = {
     if (back && asks[0]) return [["website_take_back", { ask: asks[0].ask, registries: asks[0].envelopes.map(({ registry }) => registry) }]];
     if (ask_now) return ready.signs.length < 4 || !ready.registries.length ? "Tick at least four signs and one registry first." : [["website_ask_registries", { registries: ready.registries, signs: ready.signs }]];
     if (!asks.length) return "You have not asked anything yet.";
-    return [...asks.map(one => became(one.ask, one.envelopes)), ...asks.some(one => one.envelopes.some(({ state }) => state === "sealed")) ? [SEALED] : []].join("\n\n");
+    const any = (wanted: string) => asks.some(one => one.envelopes.some(({ state }) => state === wanted));
+    return [...asks.map(one => became(one.ask, one.envelopes)), ...any("letter_came") ? ["The letter is on this page, under Letters."] : [], ...any("sealed") ? [SEALED] : []].join("\n\n");
   },
   "You read a parent's story": ({ answers }) => {
     const [read, found, marked] = answers;
@@ -103,7 +104,7 @@ const AGENTS: Record<string, (turn: Turn) => Reply> = {
     if (last?.tool !== "website_draft_package") return [["website_draft_package", !last && LETTERS.test(said) ? { prefer: { channel: "letters" } } : {}]];
     const { settled, none_left, waiting_for = [], in_words = [] } = last.result ?? {}, tries = answers.filter(({ result }) => result?.waiting_for?.length).length;
     if (trouble(last)) return trouble(last)!;
-    if (settled) return `Both families accept these terms:\n${in_words.map((line: string) => `- ${line}`).join("\n")}\n\nThe button "Send the letter to both families" sends it.`;
+    if (settled) return `These terms suit both families:\n${in_words.map((line: string) => `- ${line}`).join("\n")}\n\nThe button "Send the letter to both families" sends it.`;
     if (none_left) return `The two families have nothing in common under "${none_left}", so no letter can go out.`;
     if (tries > 1) return `${waiting_for.length > 1 ? "Neither home answered" : `The ${waiting_for[0] === "asker" ? "asking" : "listed"} family's home did not answer`}. Ask me again in a moment.`;
     return (waiting_for.length ? waiting_for : ["asker", "listed"]).map((side: string): [string, object] => [`courier_${side}`, { request: "Take the current package." }]);

@@ -145,9 +145,9 @@ test("what happens next stands under the envelopes, and is the same whether a ch
   await expect(next("A1").getByRole("listitem")).toHaveText([
     "Each registry compares your signs with the children on its list, now and whenever a child joins.",
     "A coordinator there reads them only when a child is close, and decides. You are not told, because that would say something about another child.",
-    "A letter comes here, under Letters, if it leads to a first contact.",
+    "A letter comes here, under Letters, if it leads to a first contact. This page settles its terms by your Wishes, and does not ask you again.",
   ]);
-  await expect(next("A1")).toContainText("Until then your question stays sealed, and “Received” is all that a registry says, whether a child is close or not.");
+  await expect(next("A1")).toContainText("Until a letter comes, “Received” is all that a registry says, whether a child is close or not.");
   const close = await next("A1").innerText();
   // Nobody has a child with these.
   await room(page, "New question");

@@ -1,10 +1,11 @@
 import { html } from "./html.js";
 import { count } from "./parts.js";
 
-/** What a family reads about one envelope: a word on it, the icon beside that word, and a sentence. None of these says whether a child was close: the page never learns that. @type {Record<"waiting" | "sealed" | "refused" | "taking_back" | "taken_back", [string, "" | "clock" | "alert" | "undo", (name: string) => string]>} */
+/** What a family reads about one envelope: a word on it, the icon beside that word, and a sentence. Before a letter none of these says whether a child was close: the page never learns that. @type {Record<"waiting" | "sealed" | "letter_came" | "refused" | "taking_back" | "taken_back", [string, "" | "clock" | "alert" | "undo", (name: string) => string]>} */
 export const STATES = {
   waiting: ["On its way", "clock", name => `${name} did not get it yet. This page keeps trying.`],
   sealed: ["Received", "", name => `${name} has it, sealed.`],
+  letter_came: ["Wrote to you", "", name => `${name} wrote to you. The letter is under Letters.`],
   refused: ["Turned down", "alert", name => `${name} turned it down.`],
   taking_back: ["Being deleted", "undo", name => `${name} was asked to delete it, but did not answer yet. This page keeps trying.`],
   taken_back: ["Deleted", "", name => `${name} deleted it.`],

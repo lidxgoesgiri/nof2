@@ -181,6 +181,7 @@ h2 + .question { margin-top: 16px; }
 .next { padding: 18px 0; border-block: 1px solid var(--line); }
 .next ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin: 8px 0 14px; padding-left: 20px; }
 .next li { padding-left: 4px; }
+.next p { margin-top: 8px; }
 .next li::marker { font: 620 17px/27px var(--human); }
 .question.gone { border: 1px solid var(--line); }
 .envs { display: grid; grid-template-columns: repeat(6, minmax(0, 128px)); justify-content: space-between; margin: -14px 0 22px; list-style: none; }
@@ -294,6 +295,7 @@ main:has(.guide) .act { border-top-style: dashed; }
 .letter h4 { margin: 24px 0 8px; }
 .letter .when { color: var(--pine-soft); font: 400 16px/24px var(--ui); }
 .letter ul { columns: 2; column-gap: 32px; margin-bottom: 18px; padding-left: 20px; }
+.letter dl + p { margin-top: 18px; }
 .letter ~ :is(.doctor, .guide) { max-width: 720px; margin-inline: auto; }
 @starting-style {
   .letter.opens .wide > * { transform: rotateX(-180deg); }

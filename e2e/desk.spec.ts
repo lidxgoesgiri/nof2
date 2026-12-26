@@ -84,7 +84,7 @@ test("a verdict can be changed until a contact is open", async ({ page }) => {
   // The buttons are gone, so whoever works without a mouse goes on at the verdict.
   await expect(page.getByRole("heading", { name: "You decided: Look closer." })).toBeFocused();
   await press(page, "Open a contact");
-  await expect(contact(page)).toContainText("Both doors are open. No letter was sent yet.");
+  await expect(contact(page)).toContainText("Both doors are open. Each home answers by the wishes its family kept. No letter was sent yet.");
   await expect(page.getByRole("button", { name: "Change the verdict" })).toHaveCount(0);
   await expect(pair(page, "P1")).toContainText("A contact is open.");
 });
@@ -140,7 +140,7 @@ test("the last round stands open and the ones before it fold, and the terms stay
   await expect(round(page, 1)).toBeVisible();
   await expect(round(page, 1).getByRole("row", { name: /^Language/ })).toContainText("no, rather: Any, through an interpreter");
   await press(page, "Ask both homes about the next package");
-  await expect(contact(page).getByText("Both families accept these terms.")).toBeVisible();
+  await expect(contact(page).getByText("These terms suit both families.")).toBeVisible();
   await expect(round(page, 2)).toBeVisible();
   await expect(round(page, 1)).toBeHidden();
   await contact(page).getByText("Round 1", { exact: true }).click();
@@ -175,7 +175,7 @@ test("a contact ends only after a yes, and the page says how the two children co
   await expect(end).toContainText("No letter goes out, and this pair gets no second contact. Neither family learns that there was one.");
   await end.getByRole("button", { name: "Keep it open" }).click();
   await says(page, "Nothing changed.");
-  await expect(contact(page)).toContainText("Both doors are open. No letter was sent yet.");
+  await expect(contact(page)).toContainText("Both doors are open. Each home answers by the wishes its family kept. No letter was sent yet.");
   await press(page, "End this contact without a letter");
   await end.getByRole("button", { name: "End the contact" }).click();
   await expect(contact(page)).toContainText("This contact is closed. You ended it.");

@@ -49,7 +49,9 @@ test("no page says what this demo must not say", () => {
 
 test("the page for the doctor names the numbers that were measured", () => {
   const least = (says: string) => Math.round(100 * Math.min(...measure.in_other_words.find(row => row.says === says)!.true_pairs_flagged)), sheet = written("page/panel-doctor.js").join(" ");
+  const wrong = (says: string) => measure.in_other_words.find(row => row.says === says)!.wrong_per_question;
   assert.match(sheet, new RegExp(`found ${least("at most 8 medical names")} of 100 children with the same disease .* and ${least("at most 8 everyday names")} by everyday names`));
+  assert.match(sheet, new RegExp(`more wrong pairs too, about ${wrong("at most 8 medical names")} instead of ${wrong("at most 8 everyday names")} for each question`), "what the better number costs");
 });
 
 test("a family is not told that there might be somebody", () => {
