@@ -54,9 +54,8 @@ const compared = (answers: Turn["answers"]): string => {
 
 type Envelope = { registry: string, state: string };
 const STATES: Record<string, string> = { waiting: "is on its way to", sealed: "is sealed at", letter_came: "led to a letter from", refused: "was turned down by", taking_back: "is being deleted by", taken_back: "was deleted by" };
-/** What became of one question. */
-const became = (ask: string, envelopes: Envelope[]) => `${ask} ${[...Map.groupBy(envelopes, ({ state }) => state)].map(([state, at]) => `${STATES[state]} ${names(at.map(({ registry }) => registry))}`).join(", and ")}.`;
-const SEALED = "Sealed means that a registry has it and keeps it to itself. A coordinator only gets to read it when a child on the list is close, and it is compared again whenever a child joins. This page never learns which of the two it is. If it leads to a first contact, a letter comes to this page, under Letters.";
+/** What became of one question. When it is the same everywhere, a long row of names is only their number. */
+const became = (ask: string, envelopes: Envelope[]) => `${ask} ${[...Map.groupBy(envelopes, ({ state }) => state)].map(([state, at]) => `${STATES[state]} ${at.length === envelopes.length && at.length > 3 ? `all ${at.length} registries` : names(at.map(({ registry }) => registry))}`).join(", and ")}.`;
 
 /** One script for each agent, found by the first words of its instructions. */
 const AGENTS: Record<string, (turn: Turn) => Reply> = {
@@ -69,13 +68,14 @@ const AGENTS: Record<string, (turn: Turn) => Reply> = {
     if (!back && !ask_now && !/happened/i.test(said)) return UNKNOWN;
     if (!last) return [["website_show_asks"]];
     if (trouble(last)) return trouble(last)!;
-    const { ready, asks, ask, envelopes } = last.result as { ready: { signs: string[], registries: string[] }, asks: { ask: string, envelopes: Envelope[] }[], ask: string, envelopes: Envelope[] };
-    if (last.tool !== "website_show_asks") return `Done. ${became(ask, envelopes)}`;
+    type Question = { ask: string, envelopes: Envelope[], next?: string };
+    const { ready, asks, ask, envelopes, next } = last.result as Question & { ready: { signs: string[], registries: string[] }, asks: Question[] };
+    if (last.tool !== "website_show_asks") return [`Done. ${became(ask, envelopes)}`, next].filter(Boolean).join("\n\n");
     if (back && asks[0]) return [["website_take_back", { ask: asks[0].ask, registries: asks[0].envelopes.map(({ registry }) => registry) }]];
     if (ask_now) return ready.signs.length < 4 || !ready.registries.length ? "Tick at least four signs and one registry first." : [["website_ask_registries", { registries: ready.registries, signs: ready.signs }]];
     if (!asks.length) return "You have not asked anything yet.";
-    const any = (wanted: string) => asks.some(one => one.envelopes.some(({ state }) => state === wanted));
-    return [...asks.map(one => became(one.ask, one.envelopes)), ...any("letter_came") ? ["The letter is on this page, under Letters."] : [], ...any("sealed") ? [SEALED] : []].join("\n\n");
+    const wrote = asks.some(one => one.envelopes.some(({ state }) => state === "letter_came"));
+    return [...asks.map(one => became(one.ask, one.envelopes)), ...wrote ? ["The letter is on this page, under Letters."] : [], ...asks.flatMap(({ next = [] }) => next)].join("\n\n");
   },
   "You read a parent's story": ({ answers }) => {
     const [read, found, marked] = answers;

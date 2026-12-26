@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { answer, doorKeys, GIRL, letter, press, question, ready, room, say, says } from "./story.ts";
+import { answer, child, doorKeys, GIRL, letter, press, question, ready, room, say, says } from "./story.ts";
 
 // The agents, tools, consent cards and dialogs here are the real ones. Only the model is a script (backend/src/llm/script.ts), as online for a visitor without a key.
 const NAMES = ["Aster", "Birch", "Cedar", "Dahlia", "Elm", "Fern"];
@@ -36,13 +36,18 @@ test("the helper reads the story, asks the ticked registries, and takes the ques
 
   await say(page, "Ask the registries I ticked.");
   await send.getByRole("button", { name: "Send the signs" }).click();
-  await expect(answer(page)).toHaveText("Done. A1 is sealed at Aster, Birch, Cedar, Dahlia, Elm and Fern.");
-  // The page turns to where the question is now.
+  await expect(answer(page)).toContainText("Done. A1 is sealed at all 6 registries.");
+  // What the parent can expect now, and a next step that is on the page.
+  await expect(answer(page)).toContainText("If it leads to a first contact, a letter comes here, under Letters.");
+  await expect(answer(page)).toContainText("Demo guide: press “Sit at Dahlia's desk” under Sent to see the other side.");
+  await expect(page.getByRole("button", { name: "Sit at Dahlia's desk" })).toBeInViewport({ ratio: 1 });
+  // The page turns to where the question is now, and what it said about the ticks before stays behind.
   await expect(page).toHaveURL(/#sent$/);
+  await expect(page.locator("#news")).toHaveText("");
   await expect(question(page, "A1").getByText(/ has it, sealed\.$/)).toHaveCount(6);
   await say(page, "What happened to my question?");
-  await expect(answer(page)).toContainText("A1 is sealed at Aster, Birch, Cedar, Dahlia, Elm and Fern.");
-  await expect(answer(page)).toContainText("a letter comes to this page, under Letters");
+  await expect(answer(page)).toContainText("A1 is sealed at all 6 registries.");
+  await expect(answer(page)).toContainText("You are not told, to protect that child. If it leads to a first contact, a letter comes here, under Letters.");
 
   await say(page, "Take my question back.");
   const back = page.getByRole("dialog", { name: "Take this question back?" });
@@ -52,6 +57,25 @@ test("the helper reads the story, asks the ticked registries, and takes the ques
   await say(page, "Take my question back.");
   await back.getByRole("button", { name: "Take it back" }).click();
   await expect(page.getByText(/ deleted it\.$/)).toHaveCount(6);
+});
+
+test("on a phone, the answer to a yes names the next step too, and promises no letter for a child from a paper", async ({ browser }) => {
+  const page = await (await browser.newContext({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true, baseURL: "http://localhost:4101" })).newPage();
+  await page.goto("/#question");
+  await ready(page);
+  await child(page, "A child from a paper, PMID 24613577");
+  for (const step of ["Tick all 9 signs", "Tick all 6 registries"]) await press(page, step);
+  await say(page, "Ask the registries I ticked.");
+  await letter(page).getByRole("button", { name: "Send the signs" }).click();
+  await expect(answer(page)).toContainText("No letter can come: this child is from a paper, so there is no family to write to.");
+  // The conversation covers the page here, and has little room of its own. The name of the button is in sight all the same, and the button stands right behind it.
+  const guide = answer(page).getByRole("paragraph").last();
+  await expect(guide).toHaveText(/^Demo guide: press “Sit at Fern's desk” under Sent/);
+  await expect(guide).toBeInViewport({ ratio: .5 });
+  await press(page, "Hide the conversation");
+  await expect(page.getByRole("button", { name: "Sit at Fern's desk" })).toBeInViewport({ ratio: 1 });
+  await press(page, "Sit at Fern's desk");
+  await expect(page).toHaveURL("http://localhost:4108/desk/");
 });
 
 test("what somebody is writing to the assistant survives a button that asks it something", async ({ page }) => {

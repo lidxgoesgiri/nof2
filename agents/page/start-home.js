@@ -19,15 +19,14 @@ const followAddress = () => {
     const room = named(), { tab } = home.get();
     // What the skip link leads to has an address too. The one that stays is that of the room, for whoever loads the page again.
     if (room === undefined) history.replaceState(null, "", `#${tab}`);
-    if (room === undefined || room === tab) return;
-    // What a new visit reads first waits behind the front page until somebody comes in.
-    if (tab || !document.querySelector(".news-line.with-page")) tell("");
-    home.show(room);
+    if (room !== undefined && room !== tab) home.show(room);
   };
   home.show(now);
   home.subscribe(() => {
     const { tab } = home.get();
     if (tab === now) return;
+    // What was said in one room is not true of the next, whoever turned the page. Only what a new visit reads first waits behind the front page until somebody comes in.
+    if (now || !document.querySelector(".news-line.with-page")) tell("");
     now = tab;
     if (named() !== tab) location.hash = tab;
     // Whoever goes back to the front page returns to where they left it.

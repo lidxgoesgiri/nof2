@@ -67,7 +67,8 @@ test("only what the page shows is ever sent, and a question keeps its short name
   }
   assert.equal(writes(), 0);
   const envelopes = [{ registry: "Aster", state: "sealed" }, { registry: "Dahlia", state: "sealed" }];
-  assert.deepEqual(await act("ask_registries", { signs: READY.signs.toReversed(), registries: ["Dahlia", "Aster"] }), { ok: true, ask: "A1", envelopes });
+  const { next, ...sent } = await act("ask_registries", { signs: READY.signs.toReversed(), registries: ["Dahlia", "Aster"] });
+  assert.deepEqual(sent, { ok: true, ask: "A1", envelopes });
   assert.deepEqual(home.get().asks[0]!.signs, Object.keys(QUOTES).slice(0, 4));
 
   assert.equal((await act("ask_registries", READY)).reason, "already-asked");
@@ -97,11 +98,35 @@ test("an agent hears which registry wrote, for the question that led to the lett
   assert.deepEqual(await states(), [["A1", "sealed", "sealed"]], "a letter about another child, or from before the question, says nothing about it");
   wrote({});
   assert.deepEqual(await states(), [["A1", "sealed", "letter_came"]]);
+  assert.equal((await act("show_asks")).asks[0].next, "The other registries keep A1 sealed, and compare it whenever a child joins.");
   assert.deepEqual(home.lettersFor(home.get().asks[0]!).map(({ registry_name }) => registry_name), ["Dahlia"]);
   // Its registry deletes the question. The next one starts anew, and the old letter is not an answer to it.
   assert.equal((await act("take_back", { ask: "A1", registries: READY.registries })).ok, true);
   await act("ask_registries", (await act("show_asks")).ready);
   assert.deepEqual(await states(), [["A2", "sealed", "sealed"], ["A1", "taken_back", "taken_back"]]);
+});
+
+test("an agent hears what a parent can expect now, and where this demo goes on", async () => {
+  const { act, home } = await opened();
+  /** Asks Aster and Dahlia about the first signs of a child. */
+  const asked = async (child: string, many: number): Promise<string> => {
+    home.pick(child);
+    home.tick(home.signs().slice(0, many).map(({ id }) => id), true);
+    home.chooseOnly(["reg-1", "reg-4"]);
+    return (await act("ask_registries", (await act("show_asks")).ready)).next;
+  };
+  const girl = await asked("f1", 7);
+  assert.match(girl, /a coordinator reads A1 only when a child on the list is close, .* You are not told, .* a letter comes here, under Letters\.\n/);
+  assert.match(girl, /\*\*Demo guide:\*\* press “Sit at Dahlia's desk” under Sent to see the other side\.$/);
+  // Behind a paper there is no family, and the desk where this child's story goes on was not asked.
+  const paper = await asked("p1", 9);
+  assert.match(paper, /reads A2 .* You are not told, .* No letter can come: this child is from a paper, so there is no family to write to\.\n/);
+  assert.match(paper, /The demo guide under Sent says how to go on\.$/);
+  // Like the page, it says this only of the newest question that is still with the registries.
+  const told = async () => (await act("show_asks")).asks.map(({ ask, next }: any) => [ask, next]);
+  assert.deepEqual(await told(), [["A2", paper], ["A1", undefined]]);
+  await act("take_back", { ask: "A2", registries: READY.registries });
+  assert.deepEqual(await told(), [["A2", undefined], ["A1", girl]]);
 });
 
 test("the parent reads exactly what the agent wrote before anything is sent, and a warning when the page says something else", async () => {
