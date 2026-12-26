@@ -54,7 +54,7 @@ Two children are as close as the rarest groups their signs share, averaged over 
 - The child is the closest one in that registry's list.
 - At most one of 347 reference questions, all about other diseases, comes as close to that child.
 
-The rule is plain code without a model ([`match.ts`](../backend/src/reference/match.ts)), so the same question gets the same result every time. `npm run measure` counts [how often it is right](../evidence/matching.md).
+The rule is plain code without a model ([`match.ts`](../backend/src/reference/match.ts)), so the same question gets the same result every time. `npm run measure` counts [how often it is right](../evidence/matching.md), and sets it beside the well-known other ways to compare signs.
 
 ## Who may ask a server something
 

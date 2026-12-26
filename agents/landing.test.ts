@@ -49,7 +49,7 @@ test("everything the front page has to say is there before any script runs", () 
     "What a parent does", "Find the signs", "The assistant marks the signs in the story, each beside the words it came from.", "Tick what is right", "Only ticked signs are sent, and nothing is ticked in advance.",
     "Read the rules", "One table shows who reads a question, how long it is kept and who else gets it.", "Say yes once", "One window shows exactly what goes and what stays. You can take it back at any time.",
     "What we measured, and what goes wrong", "Each window is one of 100 real pairs. A lit window reached a coordinator.", "Read the paper behind the 15%",
-    "About two of three real pairs are missed on the first question. That is why every sealed question is compared again whenever a child joins a list.",
+    "About two of three real pairs are missed on the first question. That is why every sealed question is compared again whenever a child joins a list. With a second child with the same disease on the lists, the same questions found 44 of 100 instead of 34.",
     "Two tools for registries", "The registry kit", "Adds one more registry to this demo, with its own site, database, key, rules, desk and agents, from a list of children in a CSV file.",
     "The leak test", "One file, no packages. It tells whether a registry's answer gives away who is on its list, by its words, its headers or its timing.", "The same letter opens in both homes.",
     "This site gives no diagnosis and no medical advice. For those, the child's doctor is the one to ask.", "One team made all eight demo sites. In real life each registry would run its own.", "The demo needs JavaScript. This page explains how it works without it.",
@@ -98,10 +98,12 @@ test("every number on the front page is read from the file that proves it", () =
   Object.assign(measure.rule, { true_pairs_flagged: [0.31, 0.36], wrong_per_right: 19 });
   measure.assumed_share_with_a_match = 0.2;
   measure.in_other_words.find(({ says }) => says === "at most 8 medical names")!.true_pairs_flagged = [0.41, 0.44];
+  measure.growing_lists[0]!.true_pairs_flagged = 0.32;
+  measure.growing_lists[1]!.true_pairs_flagged = 0.43;
   leak.checks[0]!.requests = 640;
   leak.checks[1]!.name = "The same, with 25 ms added when there is a close child";
   const other = said({ measure, leak, matching: SOURCES.matching.replace("350 diseases", "312 diseases") });
-  for (const words of ["31 to 36 of 100", "19 to 1", "if 20% of the families who ask", "it is 41 to 44", "312", "640", "A delay of 25 ms"]) assert.ok(other.includes(words), words);
+  for (const words of ["31 to 36 of 100", "19 to 1", "if 20% of the families who ask", "it is 41 to 44", "found 43 of 100 instead of 32", "312", "640", "A delay of 25 ms"]) assert.ok(other.includes(words), words);
   for (const words of ["34 to 37", "22 to 1", "350", "10 ms"]) assert.ok(!other.includes(words), words);
   assert.match(String(landing(factsOf({ ...SOURCES, measure }))), /aria-label="31 of 100 windows are lit, 5 are half lit, 64 are dark\."/);
 });
@@ -115,6 +117,7 @@ test("when a file no longer bears out a sentence, the site is not built", () => 
     ["no delay was added at all", changed("leak", ({ checks }) => { checks.pop(); })],
     ["half of the pairs are found, not one of three", changed("measure", ({ rule }) => { rule.true_pairs_flagged = [0.5, 0.55]; })],
     ["exact names find no more than everyday ones", changed("measure", ({ in_other_words }) => { in_other_words.at(-2)!.true_pairs_flagged = [0.36, 0.38]; })],
+    ["a second child with the same disease changes nothing", changed("measure", ({ growing_lists }) => { growing_lists[1]!.true_pairs_flagged = growing_lists[0]!.true_pairs_flagged; })],
     ["the evidence does not say how many diseases there were", { matching: "# How often the matching rule is right\n" }],
     ["the diseases were dealt over seven lists", { matching: SOURCES.matching.replace("over 6 lists", "over 7 lists") }],
     ["the story does not hold a quote", changed("samples", all => { all.f1.story = all.f1.story.replace("dripping", "sweating"); })],

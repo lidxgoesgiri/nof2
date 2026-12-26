@@ -86,7 +86,7 @@ const steps = (/** @type {Facts} */ { registries }) => html`<section class="step
 /** Which windows are lit says nothing, only how many of them. They are scattered in the same way at every build. */
 const chance = (/** @type {number} */ n) => Math.abs(Math.sin(n * 12.9898 + 4.1) * 43758.5453) % 1;
 const SCATTERED = Array.from({ length: 100 }, (_, n) => n).sort((a, b) => chance(a) - chance(b));
-const measured = (/** @type {Facts} */ { numbers: { low, high, exact, wrong, share, diseases, asked, added }, source }) => {
+const measured = (/** @type {Facts} */ { numbers: { low, high, exact, grown, wrong, share, diseases, asked, added }, source }) => {
   // The number itself is text. Beside it stands one that counts up, for the eye only.
   const up = (/** @type {number} */ to) => html`<i class="count" style="--to:${to}"></i>`, found = /** @type {[string, Markup, string][]} */ ([
     [`${low} to ${high} of 100`, html`${up(low)} to ${up(high)} of 100`, `Real pairs that reach a coordinator on the first question. With names as exact as in a doctor's report it is ${exact[0]} to ${exact[1]}, so a parent can print a page for the child's doctor.`],
@@ -97,7 +97,7 @@ const measured = (/** @type {Facts} */ { numbers: { low, high, exact, wrong, sha
   return html`<section class="measured" id="measured" aria-labelledby="measured-title"><div class="band"><h2 id="measured-title">What we measured, and what goes wrong</h2>
   <div class="windows"><div class="facade" role="img" aria-label="${low} of 100 windows are lit, ${high - low} are half lit, ${100 - high} are dark.">${SCATTERED.map((_, n) => { const rank = SCATTERED.indexOf(n); return rank < high ? html`<i class="${rank < low ? "lit" : "half"}" style="--d:${Math.round(750 * Math.sqrt(rank / high))}ms"></i>` : html`<i></i>`; })}</div><p>Each window is one of 100 real pairs. A lit window reached a coordinator.</p></div>
   <dl>${found.map(([said, shown, words]) => html`<div><dt><span class="vh">${said}</span><span aria-hidden="true">${shown}</span></dt><dd>${words}</dd></div>`)}</dl>
-  <p class="missed">About two of three real pairs are missed on the first question. That is why every sealed question is compared again whenever a child joins a list.</p>
+  <p class="missed">About two of three real pairs are missed on the first question. That is why every sealed question is compared again whenever a child joins a list. With a second child with the same disease on the lists, the same questions found ${grown[1]} of 100 instead of ${grown[0]}.</p>
   <p class="one-pair">One of these pairs is in the demo. In 2010, doctors in Berlin wrote about ${outside("https://pubmed.ncbi.nlm.nih.gov/20979188/", "a woman of 25", "said")}. In 2014, doctors in Liège wrote about ${outside("https://pubmed.ncbi.nlm.nih.gov/24613577/", "a girl of 16", "said")} with the same rare syndrome. The girl asks with nine signs, and the woman has eight of them.</p>
   <p class="proof">${source && [outside(`${source}/blob/main/evidence/matching.md`, "How we measured this"), outside(`${source}/blob/main/docs/privacy.md`, "How we tested the answers")]}${outside("https://pubmed.ncbi.nlm.nih.gov/34906465/", `Read the paper behind the ${share}%`)}</p>
 </div></section>`;
