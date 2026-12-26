@@ -124,6 +124,19 @@ test("the parent reads exactly what the agent wrote before anything is sent, and
   }
 });
 
+test("before the signs go, the parent reads by which wishes this page answers a registry later", async () => {
+  const { home } = await ticked(), asked = () => dialogsOf(home).ask_registries(READY);
+  assert.equal(asked().about![0], "If a registry proposes a first contact, this page answers for you by the wishes below, and does not ask you again.");
+  assert.deepEqual(asked().details, { Language: "English; Any, through an interpreter", How: "Letters; Voice call", "Who is with them": "A coordinator can be called; A coordinator joins", "What they tell first": "Only the signs the children share; Parents' first names too", Photos: "No photos", "When to answer": "No deadline; Within a month" });
+  // The server answers by what was kept, and not by what somebody still tries out.
+  home.draftTerms({ channel: ["letters"] });
+  assert.equal(asked().details!.How, "Letters; Voice call");
+  await home.keepTerms();
+  assert.equal(asked().details!.How, "Letters");
+  home.pick("p3");
+  assert.deepEqual([asked().about, asked().details], [undefined, undefined], "nobody can write to a family behind a paper");
+});
+
 test("a page that is loaded again shows the ticks, the registries and the same numbers from what was asked", async () => {
   const { act, home, browser } = await ticked();
   home.choose("reg-4", false);

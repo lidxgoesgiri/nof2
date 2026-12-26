@@ -177,18 +177,18 @@ export const stuck = answer => { const [title, ...words] = why(answer, "load the
 
 /**
  * Asks before something that cannot be undone. It starts on the heading, which Enter cannot press, so a stray Enter confirms nothing.
- * @typedef {{ title: string, sentence: string, lists?: [string, string[]][], to?: string, details?: Record<string, string>, warning?: string, confirm?: string, decline: string }} Asking Without `confirm` there is only something to read.
+ * @typedef {{ title: string, sentence: string, lists?: [string, string[]][], to?: string, about?: [first: string, title: string, words: string], details?: Record<string, string>, warning?: string, confirm?: string, decline: string }} Asking `about`: why the details matter, which a small window shows before them, and what stands over them. Without `confirm` there is only something to read.
  * @param {Asking & { exact?: string }} content @returns {Promise<boolean>}
  */
-export const askFirst = ({ title, sentence, lists = [], to, details = {}, warning, confirm, decline, exact }) => new Promise(resolve => {
+export const askFirst = ({ title, sentence, lists = [], to, about, details = {}, warning, confirm, decline, exact }) => new Promise(resolve => {
   // One that is still fading away has had its answer.
   document.querySelectorAll(".ask:not([open])").forEach(one => one.remove());
   const dialog = document.createElement("dialog"), list = Object.entries(details);
   dialog.className = "ask";
   dialog.setAttribute("aria-label", title);
-  patch(dialog, html`${wideFlap(place())}<div class="page"><div class="roll"><h2 tabindex="-1" autofocus>${title}</h2><p>${sentence}</p>${to && html`<p>${to}</p>`}
+  patch(dialog, html`${wideFlap(place())}<div class="page"><div class="roll"><h2 tabindex="-1" autofocus>${title}</h2><p>${sentence}</p>${to && html`<p>${to}</p>`}${about && html`<p>${about[0]}</p>`}
     ${lists.length > 0 && html`<div class="two">${lists.map(([head, items]) => html`<div><h3>${head}</h3><ul>${items.map(item => html`<li>${item}</li>`)}</ul></div>`)}</div>`}
-    ${list.length > 0 && html`<dl>${list.map(([label, value]) => html`<div><dt>${label}</dt><dd>${value}</dd></div>`)}</dl>`}
+    ${about && html`<h3>${about[1]}</h3><p>${about[2]}</p>`}${list.length > 0 && html`<dl>${list.map(([label, value]) => html`<div><dt>${label}</dt><dd>${value}</dd></div>`)}</dl>`}
     ${warning && html`<p class="error">${icon("alert")}<span>Please note: ${warning}</span></p>`}
     ${exact && html`<details><summary class="link">Technical details</summary><pre>${exact}</pre></details>`}</div>
     <form method="dialog" class="feet">${confirm && html`<button value="confirm" class="btn main">${confirm}</button>`}<button value="decline" class="${confirm ? "link" : "btn"}">${decline}</button></form></div>`);
