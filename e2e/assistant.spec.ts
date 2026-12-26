@@ -167,6 +167,28 @@ test("the questions to start with fold away once there is a conversation, and co
   await expect(page.getByText("The script knows this question")).toBeVisible();
 });
 
+test("on a phone the questions the script knows stay in reach after the first of them", async ({ page }) => {
+  await visit(page, 393, 659);
+  await show(page).click();
+  const start = page.getByRole("group", { name: "Questions to start with" }), knows = page.getByText("What it knows", { exact: true });
+  await expect(knows).toBeHidden();
+  await start.getByRole("button", { name: "What happened to my question?" }).click();
+  await expect(talk(page)).toContainText("You have not asked anything yet.");
+  await expect(start).toBeHidden();
+  const before = (await talk(page).boundingBox())!.height;
+  await knows.click();
+  await expect(start.getByRole("button", { name: "Letters only" })).toHaveCount(0);
+  await expect(start.getByRole("button", { name: "Take my question back." })).toBeVisible();
+  // Another press puts them away, and so does a question.
+  await knows.click();
+  await expect(start).toBeHidden();
+  expect((await talk(page).boundingBox())!.height).toBe(before);
+  await knows.click();
+  await start.getByRole("button", { name: "Take my question back." }).click();
+  await expect(talk(page).locator(".ns-msg.user")).toHaveCount(2);
+  await expect(start).toBeHidden();
+});
+
 test("the settings say where messages go, and open above the bar", async ({ page }) => {
   for (const [width, height] of [[1440, 900], [1024, 768]] as const) {
     await visit(page, width, height);

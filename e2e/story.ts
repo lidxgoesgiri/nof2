@@ -1,4 +1,4 @@
-import { expect, type Page, type Route } from "@playwright/test";
+import { expect, type Locator, type Page, type Route } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 
@@ -56,6 +56,8 @@ export const takeBack = async (page: Page, name: string) => {
 
 /** Passes an answer of the server on, with something in it changed. */
 export const changed = (change: (body: any) => any) => async (route: Route) => { const answer = await route.fetch(); await route.fulfill({ response: answer, json: change(await answer.json()) }); };
+/** Whether somebody sees the whole of it now, without scrolling: it is inside the window, and neither the header nor a bar lies on it. */
+export const inSight = (one: Locator) => one.evaluate(one => { const { left, top, width, height } = one.getBoundingClientRect(); return [.05, .5, .95].every(share => one.contains(document.elementFromPoint(left + width / 2, top + height * share))); });
 /** Everything somebody sees on the page in the one colour that waits for a person. */
 export const marigold = (page: Page) => page.evaluate(() => [...document.querySelectorAll("main button, main a")].filter(one => getComputedStyle(one).backgroundColor === "rgb(249, 178, 51)" && one.checkVisibility()).map(one => one.textContent!.trim()));
 /** Nothing reaches over the edge of the window or of the card it lies on, and a finger finds every control. */

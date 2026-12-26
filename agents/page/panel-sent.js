@@ -44,7 +44,7 @@ const held = (home, { id, name, sample_id }, rows) => {
       : answer === "holds_nothing" ? html`<td role="cell" colspan="4">${registry} holds nothing.</td>` : html`<td role="cell" colspan="4" class="says">${icon("alert")}${registry} did not answer. Read it again in a moment.</td>`}</tr>`;
   };
   const holding = rows.filter(({ answer }) => answer === "holds"), same = holding.every(({ row }) => words(row) === words(holding[0].row));
-  return html`<div class="held"><p class="held-title" id="held-${id}">What each registry holds of ${name}, read just now</p><table class="holds" role="table" aria-labelledby="held-${id}"><thead role="rowgroup"><tr role="row">${["Registry", "Holds", "Under rules", "Received", "Deletes it by"].map(head => html`<th scope="col" role="columnheader">${head}</th>`)}</tr></thead><tbody role="rowgroup">${rows.map(row)}</tbody></table>
+  return html`<div class="held" id="holds-${id}"><p class="held-title" id="held-${id}">What each registry holds of ${name}, read just now</p><table class="holds" role="table" aria-labelledby="held-${id}"><thead role="rowgroup"><tr role="row">${["Registry", "Holds", "Under rules", "Received", "Deletes it by"].map(head => html`<th scope="col" role="columnheader">${head}</th>`)}</tr></thead><tbody role="rowgroup">${rows.map(row)}</tbody></table>
     ${same ? holding.length > 0 && html`<p class="of">The signs: ${words(holding[0].row)}</p>` : holding.map(({ registry_id, row }) => html`<p class="of">${nameOf(home, registry_id)} has: ${words(row)}</p>`)}</div>`;
 };
 
@@ -71,9 +71,9 @@ const card = (home, ask, newest) => {
     ${envelopes.filter(({ state }) => state === "refused").map(one => refusal(home, ask, one))}
     ${newest && next(id)}
     <p class="of">${count(ask.signs.length, "sign")}: ${ask.signs.map(one => signs.find(({ id }) => id === one)?.plain ?? one).join("; ")}</p>
-    <div class="do">${open ? button(`look-${id}`, "Hide what they hold", async () => { home.forget(id); }, { free: true, also: html`aria-expanded="true"` })
+    <div class="do">${open ? button(`look-${id}`, "Hide what they hold", async () => { home.forget(id); }, { free: true, also: html`aria-expanded="true" aria-controls="holds-${id}"` })
       : button(`look-${id}`, `See what each registry holds of ${name}`, async () => { const answer = await home.look(id); return answer.ok ? undefined : answer; }, { busy: `Reading from ${count(envelopes.length, "registry", "registries")}…`, also: html`aria-expanded="false"` })}
-    ${forDoctor && button(sheet, shown ? "Hide the page for the doctor" : "Show a page for the doctor", turn(sheet), { free: true, also: html`aria-expanded="${String(shown)}"` })}
+    ${forDoctor && button(sheet, shown ? "Hide the page for the doctor" : "Show a page for the doctor", turn(sheet), { free: true, also: shown ? html`aria-expanded="true" aria-controls="sheet-${id}"` : html`aria-expanded="false"` })}
     ${!ask.taken_back_at && takeBack(home, ask, `take-back-${id}`, "link")}</div>${open && held(home, ask, open)}${shown && doctorSheet(home, ask)}</article>`;
 };
 

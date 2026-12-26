@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ask, BOY, changed, child, comment, fits, GIRL, lookAgain, marigold, pair, press, review, says, takeBack } from "./story.ts";
+import { ask, BOY, changed, child, comment, fits, GIRL, inSight, lookAgain, marigold, pair, press, review, says, takeBack } from "./story.ts";
 
 // A coordinator's desk: what somebody finds there, and what the page does when something goes another way.
 const BIRCH = "http://localhost:4104/desk/", DAHLIA = "http://localhost:4106/desk/", FERN = "http://localhost:4108/desk/";
@@ -216,7 +216,32 @@ test("one thing at a time asks for the coordinator", async ({ page }) => {
   await expect.poll(() => marigold(page)).toEqual([]);
 });
 
+for (const [width, height] of [[1280, 720], [393, 659], [360, 640]] as const) test(`each step at the desk leaves the next one in sight at ${width} × ${height}`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
+  await atDahlia(page);
+  await press(page, "Open P1");
+  for (const [step, next] of [["Look closer", "Open a contact"], ["Open a contact", "Ask both homes about the first package"], ["Ask both homes about the next package", "Send the letter to both families"], ["Send the letter to both families", "Read the letter as the parent"]] as const) {
+    // The answers to the first package are read from their beginning on, and the next button stands under them.
+    if (step.endsWith("next package")) { await press(page, "Ask both homes about the first package"); await expect(page.getByRole("heading", { name: "Round 1" })).toBeInViewport(); }
+    await press(page, step);
+    const button = page.getByRole("button", { name: next });
+    await expect(button).toBeVisible();
+    await expect.poll(() => inSight(button), `${next}, after ${step}`).toBe(true);
+  }
+});
+
+test("on a phone a step that ends something leaves in sight what came of it", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 659 });
+  await atDahlia(page);
+  for (const step of ["Open P1", "Look closer", "Open a contact", "Ask both homes about the first package", "End this contact without a letter"]) await press(page, step);
+  await page.getByRole("dialog").getByRole("button", { name: "End the contact" }).click();
+  const closed = page.getByText("This contact is closed. You ended it.");
+  await expect(closed).toBeVisible();
+  await expect.poll(() => inSight(closed)).toBe(true);
+});
+
 test("a desk without a pair lets the next child join, and then has one", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 659 });
   await page.goto("/#question");
   await child(page, "Made-up boy, nine years old");
   await ask(page, BOY);
@@ -229,6 +254,8 @@ test("a desk without a pair lets the next child join, and then has one", async (
   await expect(page.getByText(/^Made-up child, eight years old joined the list \d+ \w+ \d{4}\.$/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "Pairs with close signs" })).toBeVisible();
   await expect.poll(() => marigold(page)).toEqual(["Open P1"]);
+  // The button that let the child in stood at the end of the page. What came of it stands further up.
+  await expect.poll(() => inSight(page.getByRole("button", { name: "Open P1" }))).toBe(true);
 });
 
 test("a pair that its family takes back while it stands open says so", async ({ page, context }) => {

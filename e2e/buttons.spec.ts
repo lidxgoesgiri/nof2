@@ -2,7 +2,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { ask, BOY, child, comment, GIRL, lookAgain, pair, press, question, review, room, says, takeBack, WAY } from "./story.ts";
 
 /** What the first family's page says when its world has just begun. */
-const NEW_WORLD = "New demo world. It lasts 72 hours. Questions and letters from an earlier visit are no longer here.";
+const NEW_WORLD = "New demo world. It lasts 72 hours. After that nobody can read it.";
 /** Asks both homes again and again, by the button, until they agree. */
 const settle = async (page: Page) => {
   for (let round = 1; round <= 5; round++) {

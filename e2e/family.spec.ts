@@ -1,5 +1,5 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { ask, BOY, changed, child, fits, GIRL, letter, lookAgain, marigold, press, question, room, says, takeBack, tick, WAY } from "./story.ts";
+import { ask, BOY, changed, child, fits, GIRL, inSight, letter, lookAgain, marigold, press, question, room, says, takeBack, tick, WAY } from "./story.ts";
 
 // The rooms of a family's home: what a parent finds there, and what the page does when something goes another way.
 const bar = (page: Page) => page.locator(".act"), ticked = (page: Page) => page.getByRole("checkbox", { checked: true }), marked = (page: Page) => page.getByRole("checkbox", { name: / from / });
@@ -27,7 +27,7 @@ test("nothing is ticked before somebody ticks it, and the page says what is stil
   const says = async (words: string, can = false) => { await expect(bar(page).getByRole("status")).toHaveText(words); await expect(bar(page).getByRole("button")).toBeEnabled({ enabled: can }); };
   await says("Tick at least 4 signs and one registry first.");
   await tick(page, GIRL.slice(0, 4));
-  await says("4 signs ticked. Tick at least one registry.");
+  await says("4 signs ticked. Tick at least one registry.", true);
   await tick(page, ["Fern"]);
   await says("Fern needs 5 signs. You ticked 4.");
   await page.getByRole("checkbox", { name: "Fern" }).uncheck();
@@ -40,6 +40,22 @@ test("nothing is ticked before somebody ticks it, and the page says what is stil
   await says("A question holds at most 12 signs. You ticked 13.");
   await signs.last().uncheck();
   await says("12 signs to 1 registry", true);
+});
+
+for (const [width, height] of [[1440, 900], [393, 659]] as const) test(`once enough signs are ticked, one button leads to the registries at ${width} × ${height}`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
+  await page.goto("/#question");
+  await press(page, "Find the signs in this story");
+  await press(page, "Tick the 7 marked signs");
+  const lead = page.getByRole("button", { name: "Choose the registries" }), heading = page.getByRole("heading", { name: "The registries" });
+  await expect.poll(() => inSight(lead)).toBe(true);
+  await lead.press("Enter");
+  await expect(heading).toBeFocused();
+  await expect.poll(() => inSight(heading)).toBe(true);
+  await expect.poll(() => inSight(page.getByRole("button", { name: "Tick all 6 registries" }))).toBe(true);
+  await press(page, "Tick all 6 registries");
+  await expect(lead).toHaveCount(0);
+  await expect.poll(() => marigold(page)).toEqual(["Ask 6 registries about 7 signs"]);
 });
 
 test("registries can be chosen by what they share, and a double click counts once", async ({ page }) => {
@@ -181,6 +197,18 @@ test("while a family waits, one page can go along to the doctor, and nothing els
   await expect(page.locator("body")).not.toHaveClass(/doctor-only/);
   await press(page, "Hide the page for the doctor");
   await expect(sheet(page)).toHaveCount(0);
+});
+
+test("on a phone the page for the doctor comes into sight when it opens", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 659 });
+  await page.goto("/#question");
+  await ask(page, GIRL);
+  // What the registries hold stands open above it, and is longer than the window.
+  await press(page, "See what each registry holds of A1");
+  await expect(page.getByRole("table", { name: /^What each registry holds/ })).toBeInViewport();
+  await press(page, "Show a page for the doctor");
+  await expect.poll(() => inSight(sheet(page).getByRole("heading", { name: "A page for the doctor" }))).toBe(true);
+  await expect(page.getByRole("button", { name: "Hide the page for the doctor" })).toBeFocused();
 });
 
 test("a child from a paper has no doctor to visit", async ({ page }) => {
@@ -475,7 +503,7 @@ test("one thing at a time asks for the parent", async ({ page }) => {
   await press(page, "Find the signs in this story");
   await expect.poll(() => marigold(page)).toEqual(["Tick the 7 marked signs"]);
   await press(page, "Tick the 7 marked signs");
-  await expect.poll(() => marigold(page)).toEqual([]);
+  await expect.poll(() => marigold(page)).toEqual(["Choose the registries"]);
   await press(page, "Tick all 6 registries");
   await expect.poll(() => marigold(page)).toEqual(["Ask 6 registries about 7 signs"]);
   // Somebody who ticked enough by hand is not sent back to the list.

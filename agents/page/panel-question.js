@@ -115,12 +115,20 @@ const missing = home => {
     : !n || !most ? "Tick at least 4 signs and one registry first."
     : most.needs > n ? `${most.name} needs ${most.needs} signs. You ticked ${n}.` : "";
 };
+/** The registries stand below the signs, out of sight for whoever has just ticked them. */
+const toRegistries = async () => {
+  const heading = /** @type {HTMLElement} */ (document.getElementById("the-registries"));
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+  heading.scrollIntoView();
+};
 /** Why the last question did not leave, and which ticks it was about. Once they change, it is no longer true. */
 let failure = { of: "", words: "" };
 /** @param {Home} home */
 const bar = home => {
   const asked = home.locked(), question = home.question(), { signs: { length: n }, registries: { length: m } } = question, many = count(m, "registry", "registries"), of = JSON.stringify(question), lacks = missing(home), failed = !lacks && failure.of === of;
   if (asked) return actionBar(`${asked.name} is with ${count(asked.envelopes.length, "registry", "registries")}. Take it back before you ask again.`, html`<a class="link" href="#sent">See ${asked.name}</a>`);
+  if (n >= 4 && n <= 12 && !m && home.get().registries.some(({ policy }) => policy)) return actionBar(lacks, button("to-registries", "Choose the registries", toRegistries, { look: "main", free: true }));
   return actionBar(lacks || (failed ? failure.words : `${count(n, "sign")} to ${many}`), button("ask", lacks ? "Ask the registries" : `Ask ${many} about ${count(n, "sign")}`, async () => {
     const answer = await home.ask(question), ask = home.get().asks.find(({ id }) => id === answer.id);
     if (!ask) { failure = { of, words: why(answer) }; return answer; }
@@ -134,6 +142,6 @@ export const questionRoom = home => {
   const waits = reading(home), off = Boolean(home.locked()), signs = home.signs(), marked = signs.filter(({ quote }) => quote), rest = signs.filter(({ quote }) => !quote);
   return html`<section class="room-of home"><div class="mid">${picker(home)}
     <div class="cols${home.get().fresh && " fresh"}"><div class="tale"><h2>The story</h2>${waits ? html`<div class="card sheet-of story" aria-busy="true">${still([96, 88, 93, 70, 90, 84, 40])}</div>` : story(home)}</div>
-    <div><h2>The signs</h2>${waits ? html`<div class="list-top" aria-busy="true">${still([80, 60, 72, 54, 66])}</div>` : [listTop(home, off, missing(home) ? "main" : ""), marked.length > 0 && [list(home, marked, off), rest.length > 0 && html`<h3>Other signs you can tick</h3>`], rest.length > 0 && list(home, rest, off)]}</div></div></div></section>
-  <section class="room-of reg last"><div class="mid"><h2>The registries</h2>${registriesOf(home, off)}</div></section>${!waits && bar(home)}`;
+    <div><h2>The signs</h2>${waits ? html`<div class="list-top" aria-busy="true">${still([80, 60, 72, 54, 66])}</div>` : [listTop(home, off, home.ready().signs.length < 4 ? "main" : ""), marked.length > 0 && [list(home, marked, off), rest.length > 0 && html`<h3>Other signs you can tick</h3>`], rest.length > 0 && list(home, rest, off)]}</div></div></div></section>
+  <section class="room-of reg last"><div class="mid"><h2 id="the-registries">The registries</h2>${registriesOf(home, off)}</div></section>${!waits && bar(home)}`;
 };

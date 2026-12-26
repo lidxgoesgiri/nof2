@@ -64,9 +64,13 @@ const say = (now, rest = "") => { find(".t-now").textContent = now; find(".t-res
 /** The questions this network suggests. A press on one asks it. @param {string[]} queries @param {boolean} script */
 const startWith = (queries, script) => {
   const box = find(".t-knows");
-  patch(box, html`<summary>${!script ? "Suggested questions" : queries.length === 1 ? "The script knows this question" : `The script knows these ${queries.length} questions`}${icon("down")}</summary><div class="suggestions" role="group" aria-label="Questions to start with">${queries.map(words => html`<button type="button">${words}</button>`)}</div>`);
+  patch(box, html`<summary>${script ? html`<span class="long">The script knows ${queries.length === 1 ? "this question" : `these ${queries.length} questions`}</span><span class="short">What it knows</span>` : "Suggested questions"}${icon("down")}</summary><div class="suggestions" role="group" aria-label="Questions to start with">${queries.map(words => html`<button type="button">${words}</button>`)}</div>`);
   box.hidden = false;
-  box.addEventListener("click", ({ target }) => { if (target instanceof HTMLButtonElement) ask(target.textContent); });
+  box.addEventListener("click", ({ target }) => {
+    if (!(target instanceof HTMLButtonElement)) return;
+    /** @type {HTMLDetailsElement} */ (box).open = false;
+    ask(target.textContent);
+  });
 };
 
 /**

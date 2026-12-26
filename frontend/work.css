@@ -101,6 +101,7 @@ main { display: flex; flex-direction: column; min-width: 0; min-height: calc(100
   .news-line.with-page .news { position: relative; border-top: 0; border-radius: 0 0 3px 3px; }
   .news-line.with-page:has(#news:empty) { height: 0; }
   main:has(.news-line:not(.with-page) #news:not(:empty)) .end { padding-bottom: 92px; }
+  html:has(.news-line:not(.with-page, .beside) #news:not(:empty)) { --slip: 80px; }
 }
 /* A window as low as a phone held sideways, or a page at 400% zoom: everything belongs to the page, and nothing keeps its place. */
 @media (height < 480px) {
