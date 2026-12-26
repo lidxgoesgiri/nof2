@@ -38,17 +38,19 @@ export const deskPanel = desk => {
     const { children, rule, sealed, pairs, arrivals, review } = now;
     // One thing at a time waits for a person: what stands open, or else the first pair without a verdict, or else the child who joins next.
     const busy = open && (!open.verdict || choosing || (!review && open.verdict.verdict === "look_closer" && hasFamilies(open) && open.contact?.state !== "closed")), next = busy ? undefined : pairs.find(({ verdict }) => !verdict), last = !busy && !next && arrivals.every(({ arrived_at }) => arrived_at);
-    return room(review ? html`<p class="sum">${review.decided < review.total ? `You decided on ${review.decided} of ${review.total} pairs.` : `You decided on all ${review.total} pairs. Thank you. You can close this page.`}</p>`
-      : html`<p class="sum">${count(children, "child is", "children are")} on this list.</p>${pile(sealed, compared)}`,
-    html`<h2>${pairs.length ? "Pairs with close signs" : "No pair waits for you."}</h2>${pairs.length > 0 && html`<ul class="pairs">${pairs.map(pair => row(desk, pair, { next: pair === next, blind: Boolean(review), last }))}</ul>`}`,
     // Half of the pairs in a blind review are right, and this would push whoever decides on them.
-    !review && html`<section class="trust"><h3>How far to trust this list</h3><p>In a test with published cases, one question to six registries found ${percent(rule.true_pairs_flagged[0])} to ${percent(rule.true_pairs_flagged[1])} of the real pairs, and brought about ${rule.wrong_per_question} wrong ones to all six desks together. If 15% of the families who ask have a match on one of the six lists, that is ${rule.wrong_per_right} wrong pairs for each right one.</p></section>`,
-    arrivals.length > 0 && html`<section class="trust"><h3>Later in this demo</h3><div>${arrivals.some(({ arrived_at }) => !arrived_at) && html`<p>In real life a child joins a list months after a question came in. Here you decide when.</p>`}${arrivals.map(({ child_id, label, arrived_at }) => arrived_at ? html`<p>${label} joined the list ${when(arrived_at, { dateStyle: "long" })}.</p>`
+    const trust = !review && html`<section class="trust"><h3>How far to trust this list</h3><p>In a test with published cases, one question to six registries found ${percent(rule.true_pairs_flagged[0])} to ${percent(rule.true_pairs_flagged[1])} of the real pairs, and brought about ${rule.wrong_per_question} wrong ones to all six desks together. If 15% of the families who ask have a match on one of the six lists, that is ${rule.wrong_per_right} wrong pairs for each right one.</p></section>`;
+    const later = arrivals.length > 0 && html`<section class="trust"><h3>Later in this demo</h3><div>${arrivals.some(({ arrived_at }) => !arrived_at) && html`<p>In real life a child joins a list months after a question came in. Here you decide when.</p>`}${arrivals.map(({ child_id, label, arrived_at }) => arrived_at ? html`<p>${label} joined the list ${when(arrived_at, { dateStyle: "long" })}.</p>`
       : html`<div class="do">${button(`arrive-${child_id}`, `Let this child join the list: ${label}`, async () => {
         const answer = await desk.letIn(child_id);
         if (!answer.ok) return answer;
         compared = true;
         return "The child is on the list now. Every sealed question was compared again.";
-      }, { look: busy || next ? "" : "main", busy: "Joining the list…" })}</div>`)}</div></section>`);
+      }, { look: busy || next ? "" : "main", busy: "Joining the list…" })}</div>`)}</div></section>`;
+    return room(review ? html`<p class="sum">${review.decided < review.total ? `You decided on ${review.decided} of ${review.total} pairs.` : `You decided on all ${review.total} pairs. Thank you. You can close this page.`}</p>`
+      : html`<p class="sum">${count(children, "child is", "children are")} on this list.</p>${pile(sealed, compared)}`,
+    html`<h2>${pairs.length ? "Pairs with close signs" : "No pair waits for you."}</h2>${pairs.length > 0 && html`<ul class="pairs">${pairs.map(pair => row(desk, pair, { next: pair === next, blind: Boolean(review), last }))}</ul>`}`,
+    // Without a pair the next child is all there is to do here.
+    pairs.length ? [trust, later] : [later, trust]);
   };
 };

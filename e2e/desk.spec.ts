@@ -220,9 +220,9 @@ for (const [width, height] of [[1280, 720], [393, 659], [360, 640]] as const) te
   await page.setViewportSize({ width, height });
   await atDahlia(page);
   await press(page, "Open P1");
-  for (const [step, next] of [["Look closer", "Open a contact"], ["Open a contact", "Ask both homes about the first package"], ["Ask both homes about the next package", "Send the letter to both families"], ["Send the letter to both families", "Read the letter as the parent"]] as const) {
-    // The answers to the first package are read from their beginning on, and the next button stands under them.
-    if (step.endsWith("next package")) { await press(page, "Ask both homes about the first package"); await expect(page.getByRole("heading", { name: "Round 1" })).toBeInViewport(); }
+  const way = ["Look closer", "Open a contact", "Ask both homes about the first package", "Ask both homes about the next package", "Send the letter to both families", "Read the letter as the parent"];
+  for (const [n, next] of way.slice(1).entries()) {
+    const step = way[n]!;
     await press(page, step);
     const button = page.getByRole("button", { name: next });
     await expect(button).toBeVisible();
@@ -249,6 +249,9 @@ test("a desk without a pair lets the next child join, and then has one", async (
   await expect(page.getByRole("heading", { name: "No pair waits for you." })).toBeVisible();
   const join = "Let this child join the list: Made-up child, eight years old";
   await expect.poll(() => marigold(page)).toEqual([join]);
+  // What there is to do here comes before how far to trust the list, and somebody sees that it goes on.
+  await expect(page.locator("#panel").getByRole("heading", { level: 3 })).toHaveText(["Later in this demo", "How far to trust this list"]);
+  await expect.poll(() => inSight(page.getByRole("heading", { name: "Later in this demo" }))).toBe(true);
   await press(page, join);
   await says(page, "The child is on the list now. Every sealed question was compared again.");
   await expect(page.getByText(/^Made-up child, eight years old joined the list \d+ \w+ \d{4}\.$/)).toBeVisible();
