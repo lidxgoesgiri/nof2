@@ -39,7 +39,7 @@ sequenceDiagram
 2. **The parent asks.** One approval sends the ticked signs to the ticked registries. The story is not part of it. The home writes the request down before anything leaves. A copy without an answer is sent again under the same number, so a registry never holds it twice ([`asks.ts`](../backend/src/home/asks.ts)).
 3. **The registry keeps it sealed.** It refuses only what it can see in the question itself: too few signs, or rules that have changed since the parent read them. Otherwise it answers "received". [Why that answer gives nothing away](privacy.md#why-received-tells-nothing).
 4. **A coordinator opens the desk.** The registry compares its questions with its list at that moment ([`pairs.ts`](../backend/src/registry/pairs.ts)). The desk shows the pairs that pass the rule and a count of the questions that stay sealed. A child who joins the list later is compared with the old questions at the next look.
-5. **The coordinator decides.** They see the signs of both children side by side, how many of the 350 published children have each shared sign, and how often this rule is wrong. The verdict is "look closer", "not related" or "cannot tell". No agent has a tool for it.
+5. **The coordinator decides.** They see the signs of both children side by side, how many of the 350 published cases have each shared sign, and how often this rule is wrong. The verdict is "look closer", "not related" or "cannot tell". No agent has a tool for it.
 6. **Two homes are asked about terms.** The registry opens one door at each home. A courier agent for each door carries the same package there: language, channel, who is present, what is shared first, photos, and pace. The agent behind the door says which terms suit its family and what the family would rather have. Fixed rules work out the next package ([`package.js`](../agents/page/package.js)). A home answers at most six different packages; settling takes five at most.
 7. **One letter opens in two homes.** Both homes first hold the letter. Then the asking family's opens, then the other one ([`doors.ts`](../backend/src/registry/doors.ts)). A home refuses a letter under terms its family does not accept, or one that says more than was agreed.
 
@@ -47,7 +47,7 @@ Until the letter opens, the parent can take the question back. Every registry de
 
 ## The matching rule
 
-In the ontology, every sign belongs to wider groups. "Heat intolerance" belongs to "Abnormality of temperature regulation", for example. A group that few of the 350 published children fall into weighs more than a common one.
+In the ontology, every sign belongs to wider groups. "Heat intolerance" belongs to "Abnormality of temperature regulation", for example. A group that few of the 350 published cases fall into weighs more than a common one.
 
 Two children are as close as the rarest groups their signs share, averaged over all signs and in both directions. A registry shows a pair only when both of these hold:
 

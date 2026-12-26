@@ -27,6 +27,13 @@ const read = (page: string) => page.replace(/<(style|svg)\b.*?<\/\1>/gs, "").rep
 const FACTS = factsOf(), said = (sources: object) => read(String(landing(factsOf({ ...SOURCES, ...sources })))).join("\n");
 const signOf = (id: string) => { const { name, plain } = vocabulary.find(one => one.id === id)!; return plain[0] ?? name; };
 
+test("the real pair that the front page tells about is the one that the rule finds", () => {
+  const { pairs: { p1 } } = JSON.parse(readFileSync(new URL("../backend/tests/golden.json", import.meta.url), "utf8")), page = String(landing(FACTS));
+  assert.deepEqual([p1.same, p1.asked, p1.pmid, samples.p1.pmid], [8, 9, "20979188", "24613577"]);
+  assert.ok(said({}).replaceAll("(opens in a new tab)", "").replace(/\s+/g, " ").replaceAll(" .", ".").includes("One of these pairs is in the demo. In 2010, doctors in Berlin wrote about a woman of 25. In 2014, doctors in Liège wrote about a girl of 16 with the same rare syndrome. The girl asks with nine signs, and the woman has eight of them."));
+  for (const { pmid } of [p1, samples.p1]) assert.ok(page.includes(`href="https://pubmed.ncbi.nlm.nih.gov/${pmid}/"`), pmid);
+});
+
 test("everything the front page has to say is there before any script runs", () => {
   const lines = read(file("home-a", "index.html")), all = lines.join("\n");
   for (const words of [

@@ -250,7 +250,7 @@ test("whoever reviews blindly keeps each verdict once, and learns nothing that c
   await expect(page.getByText(/on this list|sealed|From a (made-up|published)/)).toHaveCount(0);
   await expect.poll(async () => (await marigold(page)).length).toBe(1);
   await press(page, /^Open P1$/);
-  await expect(page.getByRole("columnheader")).toHaveText(["The asking child", "How near", "The listed child", "Seen in published children"]);
+  await expect(page.getByRole("columnheader")).toHaveText(["The asking child", "How near", "The listed child", "Seen in published cases"]);
   // Three equals: a colour would push.
   await expect.poll(() => marigold(page)).toEqual([]);
   await comment(page).fill("Too little to go by.");

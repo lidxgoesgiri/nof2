@@ -21,7 +21,7 @@ const NEAR = { same: "same", close: "close", loose: "far" }, ORDER = Object.keys
 /** @param {OpenPair} pair @param {{ blind: boolean, fresh: boolean }} as */
 const sides = ({ child, signs, seen_out_of }, { blind, fresh }) => {
   const turn = [...signs].sort((a, b) => ORDER.indexOf(a.relation) - ORDER.indexOf(b.relation));
-  return html`<table class="sides${fresh && " fresh"}" role="table" aria-label="The two children, sign by sign"><thead role="rowgroup"><tr role="row">${["The asking child", "How near", blind ? "The listed child" : child.label, "Seen in published children"].map(head => html`<th scope="col" role="columnheader">${head}</th>`)}</tr></thead>
+  return html`<table class="sides${fresh && " fresh"}" role="table" aria-label="The two children, sign by sign"><thead role="rowgroup"><tr role="row">${["The asking child", "How near", blind ? "The listed child" : child.label, "Seen in published cases"].map(head => html`<th scope="col" role="columnheader">${head}</th>`)}</tr></thead>
     <tbody role="rowgroup">${signs.map(sign => html`<tr role="row" class="${NEAR[sign.relation]}" style="--i:${Math.min(turn.indexOf(sign), 7)}"><th scope="row" role="rowheader"><i>${sign.ref}</i> <span>${inWords(sign.asked)}</span></th><td role="cell" class="tie"><u></u><b>${NEAR[sign.relation]}</b></td><td role="cell">${inWords(sign.listed)}</td><td role="cell" class="seen">${sign.seen_in} of ${seen_out_of}</td></tr>`)}</tbody></table>`;
 };
 
@@ -56,7 +56,8 @@ const decision = (desk, { name, verdict, contact }, blind) => {
 const caseOf = (who, from) => html`<div><b>${who}</b><p>${from ? html`${paper(from.pmid)}: “${from.title.replace(/\.$/, "")}”. Diagnosis: ${from.diagnosis}.` : "This child is made up."}</p></div>`;
 /** Two slips of paper. Those that name different diseases do not hold together. @param {OpenPair["papers"]} papers */
 const cases = ({ question, child, same_diagnosis: same }) => html`<div class="source"><h4>Where the two cases come from</h4><div class="cases${same === false && " apart"}">${caseOf("The asking child", question)}${caseOf("The listed child", child)}</div>
-  ${same !== null && html`<p>${same ? "The two papers name the same disease." : "The two papers name different diseases, so this pair was a false alarm."}</p>`}</div>`;
+  ${same !== null && html`<p>${same ? "The two papers name the same disease." : "The two papers name different diseases, so this pair was a false alarm."}</p>`}
+  ${same && html`<aside class="guide" aria-label="Demo guide"><p><b>Demo guide.</b> This pair is real: two papers, two people, one disease. The program put them side by side by comparing their signs.</p></aside>`}</div>`;
 
 /** @param {Desk} desk @param {OpenPair} pair @param {boolean} blind Whoever reviews blindly decides alone, once, and reads nothing that could sway the next verdict. */
 export const pairCard = (desk, pair, blind) => {

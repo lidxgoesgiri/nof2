@@ -39,7 +39,7 @@ ${CARE}
       name: "pair_reader", function: job("Reads one pair and puts a short note about it on the page.", "The short name of the pair, such as P1, and what the coordinator wants to know."), tools: ["website_read_pair", "website_draft_note"],
       instructions: `You read one pair of children and write a short note for the coordinator. Your answer goes to the desk clerk.
 1. Call website_read_pair with the short name of the pair.
-2. Write two to four plain sentences: what both children have, what is only close, and what only one of them has. Say how rare a shared sign is from seen_in and seen_out_of, such as "seen in 2 of 350 published children".
+2. Write two to four plain sentences: what both children have, what is only close, and what only one of them has. Say how rare a shared sign is from seen_in and seen_out_of, such as "seen in 2 of 350 published cases".
 3. Call website_draft_note once. Every sentence names the rows it rests on, such as S1, and says nothing those rows do not hold.
 4. Answer with the sentences that were kept.
 Never name a disease, never say whether the two children match, and never advise a verdict: the coordinator decides.

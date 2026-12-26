@@ -31,6 +31,8 @@ flowchart LR
 - **A registry** keeps the question sealed. Its coordinator only gets to read it when a child on the list is close.
 - **Two families** hear of each other only after a coordinator has decided and both homes have accepted the same six terms for a first contact.
 
+The families in the main story are made up. After it, the demo leads to a real pair. In 2010, doctors in Berlin wrote about [a woman of 25](https://pubmed.ncbi.nlm.nih.gov/20979188/). In 2014, doctors in Liège wrote about [a girl of 16](https://pubmed.ncbi.nlm.nih.gov/24613577/) with the same rare syndrome. When the girl asks, a coordinator at Fern sees the two side by side: eight of her nine signs are the same.
+
 It does not diagnose, and it never says that nobody matches. That can't be proven, and [the matching misses about two of three true pairs](docs/limits.md#the-matching-misses-more-than-it-finds).
 
 ## Built on the open agentic web
@@ -100,7 +102,7 @@ npm run dev      # http://localhost:4101 to http://localhost:4108
 | Part | Status |
 |---|---|
 | Eight separate sites, signed requests between them, matching, talks about terms, letters | Real code, run by the tests over HTTP and in Chrome |
-| 350 children on the registries' lists | Published, de-identified case reports. [Sources](docs/data.md) |
+| 350 people on the registries' lists | Published, de-identified case reports. The demo calls all of them children, also [those who were grown up](docs/data.md) when their doctors wrote about them |
 | The six registries, their rules, two stories and four families | Made up, and labelled on the pages |
 | The assistant without an AI key | A script. It uses the agents' real tools, knows the suggested questions, and says that it is a script |
 | The assistant with an AI key | The same agents, run by a real model. That has not been tried yet |

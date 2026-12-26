@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ask, BOY, child, comment, GIRL, lookAgain, pair, press, question, review, room, says, takeBack } from "./story.ts";
+import { ask, BOY, child, comment, GIRL, lookAgain, pair, press, question, review, room, says, takeBack, WAY } from "./story.ts";
 
 /** What the first family's page says when its world has just begun. */
 const NEW_WORLD = "New demo world. It lasts 72 hours. Questions and letters from an earlier visit are no longer here.";
@@ -49,7 +49,7 @@ test("a family asks six registries, one coordinator looks closer, and both famil
   const doctor = page.getByRole("article", { name: "A page for the doctor" }), guide = page.getByRole("complementary", { name: "Demo guide" });
   await expect(doctor.getByRole("row")).toHaveCount(1 + GIRL.length);
   await expect(doctor).toContainText("The Dahlia registry found another child with close signs, and both families agreed to a first contact. What the other family tells is not on this page, because it is theirs to pass on.");
-  await expect(guide).toContainText("This demo ends here. In real life Dahlia would now set up the first contact on these terms.");
+  await expect(guide).toContainText("This story ends here. In real life Dahlia would now set up the first contact on these terms.");
   await expect(page.getByRole("link", { name: "See the same letter in the first home" })).toHaveCount(0);
 
   await guide.getByRole("link", { name: "Dahlia's desk" }).click();
@@ -131,6 +131,24 @@ test("two families with nothing in common get no letter, and the coordinator can
   await expect(page.getByRole("button", { name: /^(Ask both homes|Send the letter)/ })).toHaveCount(0);
   await press(page, "End this contact without a letter");
   await expect(page.getByText("This contact is closed. The two families had no terms in common.")).toBeVisible();
+});
+
+test("after the made-up pair the demo leads to a real one, and the desk shows both papers after the verdict", async ({ page }) => {
+  await page.goto("/#question");
+  for (const step of WAY) await press(page, step);
+  await expect(page.getByRole("complementary", { name: "Demo guide" })).toContainText("Both children in this story are made up. The next pair is real.");
+  await press(page, "Ask as a girl from a paper");
+  await expect(page).toHaveURL(/#question$/);
+  await expect(page.getByRole("combobox", { name: "Whose page is this?" })).toHaveValue("p1");
+  await expect(page.locator("main").getByRole("link", { name: /^PubMed 24613577/ })).toBeVisible();
+  for (const step of ["Tick all 9 signs", "Tick all 6 registries", "Ask 6 registries about 9 signs", "Send the signs", "Sit at Fern's desk", "Open P1"]) await press(page, step);
+  const real = page.getByRole("complementary", { name: "Demo guide" }).filter({ hasText: "This pair is real" });
+  await expect(page.getByText("8 same, 0 close, of 9 asked")).toBeVisible();
+  await expect(real).toHaveCount(0);
+  await press(page, "Look closer");
+  await expect(page.getByText("The two papers name the same disease.")).toBeVisible();
+  for (const pmid of ["24613577", "20979188"]) await expect(page.getByRole("link", { name: `PubMed ${pmid} (opens in a new tab)` })).toBeVisible();
+  await expect(real).toHaveText("Demo guide. This pair is real: two papers, two people, one disease. The program put them side by side by comparing their signs.");
 });
 
 test("a pair from two papers can turn out to be a false alarm, and only after the verdict", async ({ page }) => {

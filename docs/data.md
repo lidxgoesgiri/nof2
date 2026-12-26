@@ -2,6 +2,8 @@
 
 No private patient data is used anywhere. Every child in the demo is either described in a published paper or made up, and the pages say which.
 
+The papers are about people of any age. The demo calls each of them a child, also the woman of 25 on Fern's list whom [this paper](https://pubmed.ncbi.nlm.nih.gov/20979188/) describes. The files that we keep hold no ages.
+
 | Data | Source | Used for |
 |---|---|---|
 | Names of signs and how they belong together | [Human Phenotype Ontology](https://hpo.jax.org/), release 2026-12-09, unchanged | Finding signs in a story, and comparing two children |
@@ -15,8 +17,8 @@ The files, their licences and their checksums are in [`backend/third_party/`](..
 
 `npm run reference` works them out from the frozen files, and `npm run verify` checks that nobody changed them by hand ([`reference.ts`](../backend/scripts/lib/reference.ts)).
 
-1. 350 diseases are described by at least two of the case reports. The child from the second report goes on a list. The first report plays the child of a parent who asks.
-2. The 350 children are dealt over six registries, 58 or 59 each, in a random order that is the same on every computer.
+1. 350 diseases are described by at least two of the case reports. The person in the second report goes on a list. The one in the first report plays the child of a parent who asks.
+2. These 350 people are dealt over six registries, 58 or 59 each, in a random order that is the same on every computer.
 3. Two made-up children are added: one at Dahlia, and one at Elm who only joins during the demo.
 
 At a desk, a published child is only "Child 12". The number, title and diagnosis of the paper open after the coordinator has decided, so that the decision rests on the signs.
