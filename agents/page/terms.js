@@ -7,5 +7,5 @@ export const TERMS = {
   photos: { label: "Photos", options: { never: "No photos", after_first_contact: "After the first contact", from_the_start: "From the start" } },
   pace: { label: "When to answer", options: { no_deadline: "No deadline", within_a_month: "Within a month", within_a_week: "Within a week" } },
 };
-/** One answer to each term, as a person reads it. @param {Record<string, string>} chosen @returns {[label: string, words: string][]} */
-export const inWords = chosen => Object.entries(TERMS).map(([term, { label, options }]) => [label, /** @type {Record<string, string>} */ (options)[chosen[term]]]);
+/** What was settled for each term, or everything that would suit, as a person reads it. @param {Record<string, string | string[]>} chosen @returns {[label: string, words: string][]} */
+export const inWords = chosen => Object.entries(TERMS).map(([term, { label, options }]) => [label, [chosen[term]].flat().map(value => /** @type {Record<string, string>} */ (options)[value]).join("; ")]);

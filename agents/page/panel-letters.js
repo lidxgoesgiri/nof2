@@ -10,14 +10,14 @@ import { when } from "./words.js";
 /** @typedef {import("./home-parts.js").Home} Home */
 
 /** @param {Home} home @param {any} letter */
-const letter = (home, { id, registry_name, sample_id, terms, shared_signs, other, opened_at }) => {
+const letter = (home, { id, registry_name, side, sample_id, terms, shared_signs, other, opened_at }) => {
   const { samples, read } = home.get();
   return html`<article class="letter${!read.includes(id) && " opens"}" data-key="${id}" aria-labelledby="letter-${id}">${wideFlap(placeOf(registry_name), "l")}<div class="page"><h3 id="letter-${id}">A letter from the ${registry_name} registry</h3>
     <p class="when">Opened ${when(opened_at)}</p><p class="when">Child on this page: ${samples[sample_id]?.label ?? sample_id}</p>
     <h4>Another family's child has these signs too:</h4><ul>${shared_signs.map((/** @type {any} */ { plain, name }) => html`<li>${plain ?? name}</li>`)}</ul>
     <p>${other.first_name ? `The other parent's first name is ${other.first_name}${other.country ? `, and the family lives in ${other.country}` : ""}.` : "These terms share only the signs, so there is no name of the other family here."}</p>
     <h4>Terms that suit both families</h4><dl class="terms">${inWords(terms).map(([label, words]) => html`<div><dt>${label}</dt><dd>${words}</dd></div>`)}</dl>
-    <p>This page said yes for you, because all of this is among your <a href="#wishes">Wishes</a>. The other family's page did the same for them.</p></div></article>`;
+    <p>This page said yes for you, because all of this is among your <a href="#wishes">Wishes</a>${side === "asker" && ", which you read before you sent the question"}. The other family's page did the same for them.</p></div></article>`;
 };
 
 /** What follows the newest letter: for the parent who asked a page to take along, and in both homes the end of the demo. @param {Home} home @param {any} letter */

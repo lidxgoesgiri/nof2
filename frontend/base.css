@@ -121,7 +121,10 @@ details[open] > summary > .icon { rotate: 180deg; }
 .ask[open] { display: flex; flex-direction: column; pointer-events: auto; }
 .ask::backdrop { background: rgb(18 53 43 / .5); }
 .ask .page { display: flex; flex-direction: column; min-height: 0; border: 2px solid var(--pine); border-radius: 3px; background: var(--paper); }
-.ask .roll { padding: 26px 32px 20px; overflow-y: auto; overscroll-behavior: contain; }
+.ask .roll { container-type: scroll-state; padding: 26px 32px 20px; overflow-y: auto; overscroll-behavior: contain; }
+/* Its last line fades as long as there is more to read below. */
+.ask .roll::after { content: ""; position: sticky; bottom: -20px; display: block; height: 48px; margin-top: -48px; pointer-events: none; }
+@container scroll-state(scrollable: bottom) { .ask .roll::after { background: linear-gradient(transparent, var(--paper)); } }
 .ask .roll > * + * { margin-top: 12px; }
 .ask h2:focus-visible { outline: none; }
 /* What goes, and beside it what stays. */
@@ -130,9 +133,12 @@ details[open] > summary > .icon { rotate: 180deg; }
 .ask .two > :first-child li { font-weight: 650; }
 .ask .two > :last-child { padding-left: 24px; border-left: 1px dashed var(--pine); }
 .ask h3 { margin-bottom: 6px; font: 650 17px/24px var(--ui); letter-spacing: 0; }
+.ask .roll > h3 { margin: 20px 0 0; }
+.ask .roll > h3 + p { margin-top: 6px; }
 .ask ul { list-style: none; }
 .ask li { padding-block: 3px; line-height: 24px; }
 .ask dl { display: grid; gap: 8px; }
+@media (width >= 600px) { .ask h3 ~ dl { grid-template-columns: 1.35fr 1fr; column-gap: 24px; } }
 .ask dt { color: var(--pine-soft); font-size: 15px; line-height: 21px; }
 .ask dd { font-weight: 650; }
 .ask pre { max-width: 100%; margin: 4px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 21px; }
@@ -146,9 +152,10 @@ details[open] > summary > .icon { rotate: 180deg; }
   .ask .feet .link { justify-content: center; }
 }
 @media (width < 600px) {
-  .ask .two { display: flex; flex-direction: column-reverse; }
+  /* The signs come first. The edge of a phone cuts through them, so nobody takes it for the end. */
+  .ask .two { grid-template-columns: minmax(0, 1fr); }
   .ask .two > div { padding-block: 12px; }
-  .ask .two > :last-child { padding-left: 0; border-left: 0; border-bottom: 1px dashed var(--pine); }
+  .ask .two > :last-child { padding-left: 0; border-left: 0; border-top: 1px dashed var(--pine); }
 }
 @media (height < 480px) {
   .ask { --flap: 28px; max-height: calc(100svh - 12px); }

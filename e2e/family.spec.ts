@@ -108,6 +108,35 @@ test("every room has an address, Back leaves one room, and a room begins at its 
   await expect(page.getByText("No question sent yet. Tick signs and registries under New question.")).toBeVisible();
 });
 
+test("before the signs go, the parent reads by which wishes the page answers later, and can change them first", async ({ page }) => {
+  await page.goto("/#question");
+  await tick(page, [...GIRL.slice(0, 4), "Aster"]);
+  await press(page, "Ask 1 registry about 4 signs");
+  const head = letter(page).getByText("If a registry proposes a first contact, this page answers for you by the wishes below, and does not ask you again."), told = letter(page).locator("dl > div"), tellsFirst = told.filter({ hasText: "What they tell first" });
+  // Whoever does not read to the end of the question has seen this.
+  await expect.poll(() => inSight(head)).toBe(true);
+  await expect(told).toHaveCount(6);
+  await expect(tellsFirst).toHaveText(/^What they tell first\s*Only the signs the children share; Parents' first names too$/);
+  await press(page, "Don't send");
+  await room(page, "Wishes");
+  await press(page, "Choice 2 Parents' first names too");
+  await press(page, "Keep these wishes");
+  await says(page, "Your wishes are kept.");
+  await room(page, "New question");
+  await press(page, "Ask 1 registry about 4 signs");
+  await expect(tellsFirst).toHaveText(/^What they tell first\s*Only the signs the children share$/);
+
+  // Nobody can write to a family behind a paper, so there is nothing to answer.
+  await press(page, "Don't send");
+  await child(page, "A child from a paper, PMID 24613577");
+  await press(page, "Tick all 9 signs");
+  await tick(page, ["Aster"]);
+  await press(page, "Ask 1 registry about 9 signs");
+  await expect(letter(page).getByRole("listitem")).toHaveCount(9 + 3);
+  await expect(head).toHaveCount(0);
+  await expect(told).toHaveCount(0);
+});
+
 test("without a yes nothing leaves the page, and the ticks stay", async ({ page }) => {
   const written: string[] = [];
   page.on("request", request => { if (request.method() === "PUT") written.push(request.url()); });

@@ -1,6 +1,6 @@
 import { failed, no } from "../page/api.js";
 import { home } from "../page/home.js";
-import { TERMS } from "../page/terms.js";
+import { inWords, TERMS } from "../page/terms.js";
 import { NOTHING, register, takes } from "./schema.js";
 
 const names = { type: "array", minItems: 1, maxItems: 6, items: { type: "string", minLength: 2, maxLength: 40 } };
@@ -14,6 +14,15 @@ const bare = text => text.toLowerCase().replace(/[‘’‚`´]/g, "'").replace(
 /** The registries of one question by name, each with what became of it. @param {Home} home @returns {(ask: import("../page/home.js").Ask) => { registry: string, state: string }[]} */
 const envelopesAt = home => ask => home.envelopesOf(ask).map(({ registry_id, state }) => ({ registry: home.get().registries.find(({ id }) => id === registry_id)?.name ?? registry_id, state }));
 
+/** This page answers a registry for the parent later, so the parent reads by what before the signs go. Behind a paper there is no family that somebody could write to. @param {Home} home @returns {Partial<import("../page/parts.js").Asking>} */
+const answersBy = home => {
+  const { terms, sample } = home.get(), wishes = terms[sample]?.kept;
+  return wishes ? {
+    about: ["If a registry proposes a first contact, this page answers for you by the wishes below, and does not ask you again.", "Your wishes for a first contact", "This demo has filled them in. The list stays here: a registry only hears yes or no, and what you would rather have. To change it first, press Don't send and open Wishes."],
+    details: Object.fromEntries(inWords(wishes)),
+  } : {};
+};
+
 /**
  * What the parent reads before an action that cannot be undone: the words the agent gave, as they are. When the page says something else,
  * the action would refuse, so the parent reads that here and cannot say yes. The page's own buttons ask with the same words.
@@ -21,6 +30,7 @@ const envelopesAt = home => ask => home.envelopesOf(ask).map(({ registry_id, sta
  */
 export const dialogsOf = home => ({
   ask_registries: (/** @type {{ registries: string[], signs: string[] }} */ { registries, signs }) => ({
+    ...answersBy(home),
     title: "Send this question?", sentence: "Only these signs go to these registries: no story and no name. You can take them back at any time.", decline: "Don't send",
     lists: /** @type {[string, string[]][]} */ ([[`These ${signs.length} signs go`, signs], ["These stay here", ["The story", "Every name", "Where the family lives"]]]),
     to: `To ${registries.join(", ")}, under the rules shown on this page. In this demo nobody can read them after 72 hours.`,
