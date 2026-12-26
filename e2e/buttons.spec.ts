@@ -34,22 +34,34 @@ test("a family asks six registries, one coordinator looks closer, and both famil
   await says(page, "The letter is on its way to both homes.");
   await expect(page.getByText("The letter is with both families.")).toBeVisible();
 
-  await press(page, "Open the other family's page");
-  // The second home opens with its letters, and the first one shows the same letter behind an ordinary link.
-  await expect(page).toHaveURL("http://localhost:4102/");
+  // The parent who asked reads it at home. The desk can lead to the other family too, who has the same letter.
+  await press(page, "Read the letter as the parent");
+  await expect(page).toHaveURL("http://localhost:4101/#letters");
   const opened = page.getByRole("article", { name: "A letter from the Dahlia registry" }), agreed = { Language: "Any, through an interpreter", How: "Letters", "Who is with them": "A coordinator joins", "What they tell first": "Only the signs the children share", Photos: "No photos", "When to answer": "Within a month" };
   const complete = async (label: string) => {
     await expect(opened).toContainText(`Child on this page: ${label}`);
     for (const [term, words] of Object.entries(agreed)) await expect(opened.locator("dl > div").filter({ hasText: term })).toHaveText(new RegExp(`^${term}\\s*${words}$`));
   };
-  await complete("Made-up child, six years old");
-  await page.getByRole("link", { name: "See the same letter in the first home" }).click();
-  await expect(page).toHaveURL("http://localhost:4101/#letters");
   await complete("Made-up girl, five years old");
   await expect(page.getByRole("link", { name: "Letters 1" })).toHaveAttribute("aria-current", "page");
   await expect(opened).not.toContainText("Lucía");
   await expect(opened).toContainText("The other family did not tell a name, as you both agreed.");
+  const doctor = page.getByRole("article", { name: "A page for the doctor" }), guide = page.getByRole("complementary", { name: "Demo guide" });
+  await expect(doctor.getByRole("row")).toHaveCount(1 + GIRL.length);
+  await expect(doctor).toContainText("The Dahlia registry found another child with close signs, and both families agreed to a first contact. What the other family tells is not on this page, because it is theirs to pass on.");
+  await expect(guide).toContainText("This demo ends here. In real life Dahlia would now set up the first contact on these terms.");
   await expect(page.getByRole("link", { name: "See the same letter in the first home" })).toHaveCount(0);
+
+  await guide.getByRole("link", { name: "Dahlia's desk" }).click();
+  await expect(page).toHaveURL("http://localhost:4106/desk/");
+  await press(page, "Open P1");
+  await press(page, "Open the other family's page");
+  await expect(page).toHaveURL("http://localhost:4102/");
+  await complete("Made-up child, six years old");
+  await expect(doctor).toHaveCount(0);
+  await page.getByRole("link", { name: "See the same letter in the first home" }).click();
+  await expect(page).toHaveURL("http://localhost:4101/#letters");
+  await complete("Made-up girl, five years old");
 });
 
 test("no press is lost on a slow connection: not while the last step ends, and not while the page draws itself again", async ({ page }) => {

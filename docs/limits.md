@@ -45,7 +45,7 @@ No page tells a family that a registry has opened a door to it. A family that ru
 
 ## Changing seats is part of the demo
 
-You can walk from the parent's page to a coordinator's desk and on to the other family, without an account. That is how one visitor can see all sides. In real use, coordinators would sign in to their own registry, and no link would lead there from a family's page.
+You can walk from the parent's page to a coordinator's desk, back, and on to the other family, without an account. That is how one visitor can see all sides. In real use, coordinators would sign in to their own registry, and no link would lead there from a family's page.
 
 The site you leave signs the link to the next one. A dishonest site could sign one for itself. Within a visit, the asking family's home could then sit down at the desk of a registry, and a registry at the page of the other family.
 

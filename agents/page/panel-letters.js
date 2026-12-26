@@ -2,6 +2,7 @@
 import { reading } from "./home-parts.js";
 import { html } from "./html.js";
 import { placeOf, wideFlap } from "./house.js";
+import { doctorSheet } from "./panel-doctor.js";
 import { place, stateBlock } from "./parts.js";
 import { inWords } from "./terms.js";
 import { when } from "./words.js";
@@ -18,11 +19,18 @@ const letter = (home, { id, registry_name, sample_id, terms, shared_signs, other
     <h4>What you both agreed on</h4><dl class="terms">${inWords(terms).map(([label, words]) => html`<div><dt>${label}</dt><dd>${words}</dd></div>`)}</dl></div></article>`;
 };
 
+/** What follows the newest letter: for the parent who asked a page to take along, and in both homes the end of the demo. @param {Home} home @param {any} letter */
+const after = (home, { registry_id, registry_name, sample_id }) => {
+  const { asks, registries } = home.get(), ask = asks.find(one => one.sample_id === sample_id), first = /** @type {HTMLAnchorElement | null} */ (document.querySelector(".brand"))?.href;
+  return html`${ask && doctorSheet(home, ask, registry_name)}<aside class="guide" aria-label="Demo guide"><p><b>Demo guide.</b> This demo ends here. In real life ${registry_name} would now set up the first contact on these terms.</p>
+    <p>${place() === "home-b" ? html`<a class="link" href="${new URL("#letters", first)}">See the same letter in the first home</a>` : html`The other family has the same letter. You can open their page from <a href="${registries.find(({ id }) => id === registry_id)?.origin}/desk/">${registry_name}'s desk</a>.`}</p></aside>`;
+};
+
 /** @param {Home} home */
 export const lettersRoom = home => {
-  const { letters, known, open } = home.get(), first = /** @type {HTMLAnchorElement | null} */ (document.querySelector(".brand"))?.href;
+  const { letters, known, open } = home.get();
   return html`<section class="room-of home last"><div class="mid"><h2>Letters</h2>${reading(home) ? html`<p>Looking for letters…</p>`
-    : letters.length ? letters.map((one, n) => [letter(home, one), n === 0 && html`<div class="after-letter"><p>This demo ends here. In real life ${one.registry_name} would now set up the first contact on these terms.</p>${place() === "home-b" && html`<p><a class="link" href="${new URL("#letters", first)}">See the same letter in the first home</a></p>`}</div>`])
+    : letters.length ? letters.map((one, n) => [letter(home, one), n === 0 && after(home, one)])
     : open && !known.letters ? stateBlock("This site did not answer.", "Check your connection, then load the page again.")
     : html`<p>No letter yet. A letter comes only after a coordinator has decided and both homes have agreed on the terms.</p>`}</div></section>`;
 };

@@ -8,7 +8,7 @@ export const BOY = ["Mouth sore", "Poor swallowing", "Extreme sensitivity of the
 
 /** The buttons of the whole demo, in the order in which its guide names them. */
 export const WAY = ["Find the signs in this story", "Tick the 7 marked signs", "Tick all 6 registries", "Ask 6 registries about 7 signs", "Send the signs", "Sit at Dahlia's desk", "Open P1", "Look closer", "Open a contact",
-  "Ask both homes about the first package", "Ask both homes about the next package", "Send the letter to both families", "Open the other family's page"];
+  "Ask both homes about the first package", "Ask both homes about the next package", "Send the letter to both families", "Read the letter as the parent"];
 
 export const press = (page: Page, name: string | RegExp) => page.getByRole("button", { name }).click();
 /** What the page says after a button, to the eye and to a screen reader. */
@@ -47,7 +47,7 @@ export const marigold = (page: Page) => page.evaluate(() => [...document.querySe
 export const fits = async (page: Page, where: string) => {
   const { width } = page.viewportSize()!, least = width < 900 ? 44 : 24;
   await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth), `${where}, ${width} px`).toBe(width);
-  expect(await page.evaluate(() => [...document.querySelectorAll("main .card, main .guide")].flatMap(card => { const { paddingRight, borderRightWidth } = getComputedStyle(card), edge = card.getBoundingClientRect().right - parseFloat(paddingRight) - parseFloat(borderRightWidth);
+  expect(await page.evaluate(() => [...document.querySelectorAll("main .card, main .guide, main .doctor")].flatMap(card => { const { paddingRight, borderRightWidth } = getComputedStyle(card), edge = card.getBoundingClientRect().right - parseFloat(paddingRight) - parseFloat(borderRightWidth);
     return [...card.querySelectorAll("*")].flatMap(one => !one.closest("svg, .lines, .vh") && one.checkVisibility() && one.getBoundingClientRect().right > edge + 1 ? [`${one.textContent!.trim().slice(0, 40)}: ${Math.round(one.getBoundingClientRect().right - edge)} px too far`] : []); })), `${where}, ${width} px`).toEqual([]);
   expect(await page.evaluate(least => [...document.querySelectorAll("main button, main select, main textarea, main summary, main label:has(input), .tabs a")].filter(one => one.checkVisibility({ visibilityProperty: true }))
     .flatMap(one => { const { width, height } = one.getBoundingClientRect(); return height < least - .5 || width < least - .5 ? [`${one.textContent!.trim().slice(0, 40)}: ${Math.round(width)} × ${Math.round(height)}`] : []; }), least), `${where}, ${width} px`).toEqual([]);

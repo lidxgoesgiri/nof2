@@ -47,6 +47,6 @@ test("no page says what this demo must not say", () => {
 });
 
 test("a family is not told that there might be somebody", () => {
-  const texts = [...["home-a/index.html", "home-a/door/index.html", "home-b/index.html", "home-b/door/index.html"].flatMap(file => said(readFileSync(path.join(out, file), "utf8"))), ...["page/home.js", "page/panel-home.js", "page/panel-question.js", "page/panel-sent.js", "page/panel-wishes.js", "page/guide.js", "landing.mjs"].flatMap(written)];
+  const texts = [...["home-a/index.html", "home-a/door/index.html", "home-b/index.html", "home-b/door/index.html"].flatMap(file => said(readFileSync(path.join(out, file), "utf8"))), ...["page/home.js", "page/panel-home.js", "page/panel-question.js", "page/panel-sent.js", "page/panel-doctor.js", "page/panel-wishes.js", "page/guide.js", "landing.mjs"].flatMap(written)];
   assert.deepEqual(texts.filter(words => HINT.test(words)), []);
 });

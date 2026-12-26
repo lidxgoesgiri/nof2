@@ -63,10 +63,10 @@ No account and no AI key is needed: without a key, a script answers in the chat.
 
 1. Open https://n-of-2.vercel.app and press "Open the demo". You now sit in the place of a made-up parent, with the story of a girl in front of you.
 2. Press "Find the signs in this story". Tick the seven marked signs and all six registries, and ask them. A dialog shows exactly what leaves the page.
-3. All six say "Received". "See what each registry holds of A1" reads it back from each of them.
+3. All six say "Received", and the page says what happens next. "See what each registry holds of A1" reads it back from each of them.
 4. Press "Sit at Dahlia's desk". You are a coordinator now. Open P1, look closer, and open a contact.
 5. Ask both homes about the proposed terms until they agree. Then send the letter.
-6. Press "Open the other family's page". The letter is there, and the first family has the same one.
+6. Press "Read the letter as the parent". You are back where you began: the letter is there, and below it one page to print for the child's doctor, with the medical name of each sign. From the desk, "Open the other family's page" shows the same letter in the second home.
 
 On your own computer you need Node 24, Docker, and Chrome for the browser tests:
 
@@ -103,7 +103,7 @@ npm run dev      # http://localhost:4101 to http://localhost:4108
 | The six registries, their rules, two stories and four families | Made up, and labelled on the pages |
 | The assistant without an AI key | A script. It uses the agents' real tools, knows the suggested questions, and says that it is a script |
 | The assistant with an AI key | The same agents, run by a real model. That has not been tried yet |
-| Walking from the parent to the coordinator and to the other family | [Part of the demo](docs/limits.md#changing-seats-is-part-of-the-demo), not of real use |
+| Walking from the parent to the coordinator, back, and to the other family | [Part of the demo](docs/limits.md#changing-seats-is-part-of-the-demo), not of real use |
 
 ## Others who work on this
 

@@ -124,7 +124,8 @@ const bar = home => {
   return actionBar(lacks || (failed ? failure.words : `${count(n, "sign")} to ${many}`), button("ask", lacks ? "Ask the registries" : `Ask ${many} about ${count(n, "sign")}`, async () => {
     const answer = await home.ask(question), ask = home.get().asks.find(({ id }) => id === answer.id);
     if (!ask) { failure = { of, words: why(answer) }; return answer; }
-    return ask.envelopes.every(({ state }) => state === "sealed") ? allHaveIt(home, ask) : "Your question is on its way. Its state is under Sent.";
+    // The envelopes close before the parent's eyes, so only a screen reader has to hear it.
+    return ask.envelopes.every(({ state }) => state === "sealed") ? { ok: true, beside: true, words: allHaveIt(home, ask) } : "Your question is on its way. Its state is under Sent.";
   }, { look: lacks ? "" : "main", off: Boolean(lacks), busy: "Sending…", no: "Nothing was sent. Your ticks are still here.", first: () => { failure = { of: "", words: "" }; return askFirst(dialogsOf(home).ask_registries(question)); } }), { bad: failed, shy: !n && !home.chosen().length });
 };
 
