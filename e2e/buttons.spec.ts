@@ -254,6 +254,8 @@ test("a family sees what is held, takes it back, and the pair leaves the desk", 
 
 test("wishes stay with the family, one set for each child", async ({ page }) => {
   await page.goto("/#wishes");
+  // Nobody has chosen these yet, so the page may not call them the parent's own without a word.
+  await expect(page.getByText("This child is made up, so this demo has filled in the list. Tick everything that suits you, the best first.")).toBeVisible();
   const keep = page.getByRole("button", { name: "Keep these wishes" }), bar = page.locator(".act");
   await expect(bar).toContainText("Your wishes are kept.");
   await expect(keep).toBeDisabled();

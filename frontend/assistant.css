@@ -91,7 +91,9 @@
   .ns-msgs { grid-area: 4 / 1 / 5 / 4; gap: 14px; min-height: 120px; padding: 16px 0; border-top: 1px solid var(--line); overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
   .ns-msg { max-width: min(68ch, 100%); padding: 0; background: none; line-height: 21px; overflow-wrap: break-word; }
   .ns-msg.user { max-width: 85%; padding: 9px 13px; border: 1px solid transparent; border-radius: 8px; background: var(--dusk-tint); color: var(--pine); }
-  .ns-turn-status-text { font-size: 15px; }
+  /* The runtime names every program that runs, for a moment each. One sentence says what matters. */
+  .ns-turn-status-text { display: none; }
+  .ns-turn-status::after { content: "Working on your request…"; font-size: 15px; }
   /* A real model writes lists and tables. The page takes the room of their marks away, and the runtime makes tables small. */
   .ns-rich :is(ul, ol) { padding-left: 22px; }
   .ns-rich table { font-size: 15px; }

@@ -77,11 +77,15 @@ const listTop = (home, off, look) => {
 /** @param {Home} home @param {ReturnType<Home["signs"]>} signs @param {boolean} off */
 const list = (home, signs, off) => html`<ul class="signs-of">${signs.map(({ id, plain, quote, ticked }) => html`<li class="sign${quote && " marked"}" data-key="${id}"><label>${tick(`sign-${id}`, ticked, off, on => home.tick(id, on))}<span><b>${plain}</b>${quote && html` <span class="from">from <q>${quote}</q></span>`}</span></label></li>`)}</ul>`;
 
+/** Enough signs are ticked, and no registry yet. @param {Home} home */
+const wantsRegistries = home => { const { signs: { length: n }, registries } = home.ready(); return n >= 4 && n <= 12 && !registries.length; };
+/** The child whose page led somebody down to the registries. From there on the table asks for a choice, and no longer the bar. */
+let led = "";
 /** Several registries with one press. @param {Home} home @param {Registry[]} near Those that answer. @param {boolean} off */
 const quick = (home, near, off) => {
   const inside = near.filter(({ policy }) => policy?.facts.shares_outside === "never");
   const only = (/** @type {Registry[]} */ which) => async () => { home.chooseOnly(which.map(({ id }) => id)); return are(which.length, "registry", "registries"); };
-  return html`${button("all-registries", html`Tick all ${near.length}<span class="vh"> registries</span>`, only(near), { free: true, off })}
+  return html`${button("all-registries", html`Tick all ${near.length}<span class="vh"> registries</span>`, only(near), { look: wantsRegistries(home) && led === home.get().sample ? "main" : "", free: true, off })}
     ${inside.length > 0 && inside.length < near.length && button("inside-registries", `Tick the ${inside.length} that share${inside.length === 1 ? "s" : ""} with nobody outside`, only(inside), { free: true, off })}
     ${button("no-registries", html`Untick all<span class="vh"> registries</span>`, only([]), { free: true, off: off || !home.chosen().length })}`;
 };
@@ -115,8 +119,9 @@ const missing = home => {
     : !n || !most ? "Tick at least 4 signs and one registry first."
     : most.needs > n ? `${most.name} needs ${most.needs} signs. You ticked ${n}.` : "";
 };
-/** The registries stand below the signs, out of sight for whoever has just ticked them. */
-const toRegistries = async () => {
+/** The registries stand below the signs, out of sight for whoever has just ticked them. @param {Home} home */
+const toRegistries = home => async () => {
+  led = home.get().sample;
   const heading = /** @type {HTMLElement} */ (document.getElementById("the-registries"));
   heading.tabIndex = -1;
   heading.focus({ preventScroll: true });
@@ -128,7 +133,7 @@ let failure = { of: "", words: "" };
 const bar = home => {
   const asked = home.locked(), question = home.question(), { signs: { length: n }, registries: { length: m } } = question, many = count(m, "registry", "registries"), of = JSON.stringify(question), lacks = missing(home), failed = !lacks && failure.of === of;
   if (asked) return actionBar(`${asked.name} is with ${count(asked.envelopes.length, "registry", "registries")}. Take it back before you ask again.`, html`<a class="link" href="#sent">See ${asked.name}</a>`);
-  if (n >= 4 && n <= 12 && !m && home.get().registries.some(({ policy }) => policy)) return actionBar(lacks, button("to-registries", "Choose the registries", toRegistries, { look: "main", free: true }));
+  if (wantsRegistries(home) && home.get().registries.some(({ policy }) => policy)) return actionBar(lacks, button("to-registries", "Choose the registries", toRegistries(home), { look: led === home.get().sample ? "" : "main", free: true }));
   return actionBar(lacks || (failed ? failure.words : `${count(n, "sign")} to ${many}`), button("ask", lacks ? "Ask the registries" : `Ask ${many} about ${count(n, "sign")}`, async () => {
     const answer = await home.ask(question), ask = home.get().asks.find(({ id }) => id === answer.id);
     if (!ask) { failure = { of, words: why(answer) }; return answer; }

@@ -48,7 +48,7 @@ const talking = (desk, { name }) => {
 export const contactCard = (desk, pair) => {
   const { name } = pair, { contact, seen } = desk.get(), now = contact ?? pair.contact, around = (/** @type {any} */ inside) => html`<section class="card contact" aria-labelledby="contact-${name}"><h3 id="contact-${name}">First contact</h3>${inside}</section>`;
   if (!hasFamilies(pair)) return around(html`<p>A child from a paper has no family to contact here.</p>`);
-  if (!now) return around(html`<p>Opening a contact asks both homes for a door. Neither family learns anything about the other yet.</p>${wentWrong(`open-contact-${name}`)}
+  if (!now) return around(html`<p>Opening a contact asks both homes to open a door for this registry, so that it can propose the terms of a first letter. Neither family learns anything about the other yet.</p>${wentWrong(`open-contact-${name}`)}
     <div class="do">${button(`open-contact-${name}`, "Open a contact", async () => besideIt(desk, await desk.openContact(), "Both homes were asked to open a door."), { look: "main", busy: "Asking both homes…" })}</div>`);
   const { state, close_reason } = now, fold = state === "opening" || state === "closed" ? 1 : 0, small = () => house("home-a", { size: "xs", fold: 1, cls: "mail" });
   return around(html`<div class="doors">${[["home-a", "The asking family"], ["home-b", "The listed family"]].map(([home, words]) => html`<span>${house(home, { size: "s", fold })}<b>${words}</b></span>`)}${state === "sent" && !seen.includes(now.id) && html`<i class="leaving" aria-hidden="true">${small()}${small()}</i>`}</div>
