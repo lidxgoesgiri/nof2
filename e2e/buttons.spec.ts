@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { ask, BOY, child, comment, GIRL, lookAgain, pair, press, question, review, room, says, takeBack, WAY } from "./story.ts";
+import { answer, ask, BOY, child, comment, GIRL, lookAgain, marigold, pair, press, question, ready, review, room, says, takeBack, WAY } from "./story.ts";
 
 /** What the first family's page says when its world has just begun. */
 const NEW_WORLD = "New demo world. It lasts 72 hours. After that nobody can read it.";
@@ -45,10 +45,14 @@ test("a family asks six registries, one coordinator looks closer, and both famil
   await complete("Made-up girl, five years old");
   await expect(page.getByRole("link", { name: "Letters 1" })).toHaveAttribute("aria-current", "page");
   await expect(opened).not.toContainText("Lucía");
-  await expect(opened).toContainText("The other family did not tell a name, as you both agreed.");
+  // Nobody asked the parent again: the page answered by the wishes, and the letter says so.
+  await expect(opened).toContainText("These terms share only the signs, so there is no name of the other family here.");
+  await expect(opened.getByRole("heading", { name: "Terms that suit both families" })).toBeVisible();
+  await expect(opened).toContainText("This page said yes for you, because all of this is among your Wishes. The other family's page did the same for them.");
+  await expect(opened).not.toContainText(/agreed/);
   const doctor = page.getByRole("article", { name: "A page for the doctor" }), guide = page.getByRole("complementary", { name: "Demo guide" });
   await expect(doctor.getByRole("row")).toHaveCount(1 + GIRL.length);
-  await expect(doctor).toContainText("The Dahlia registry found another child with close signs, and both families agreed to a first contact. What the other family tells is not on this page, because it is theirs to pass on.");
+  await expect(doctor).toContainText("The Dahlia registry found another child with close signs, and the wishes of both families allow a first contact. What the other family tells is not on this page, because it is theirs to pass on.");
   await expect(guide).toContainText("This story ends here. In real life Dahlia would now set up the first contact on these terms.");
   await expect(page.getByRole("link", { name: "See the same letter in the first home" })).toHaveCount(0);
 
@@ -62,6 +66,47 @@ test("a family asks six registries, one coordinator looks closer, and both famil
   await page.getByRole("link", { name: "See the same letter in the first home" }).click();
   await expect(page).toHaveURL("http://localhost:4101/#letters");
   await complete("Made-up girl, five years old");
+  await expect(opened.getByRole("link", { name: "Wishes" })).toHaveAttribute("href", "#wishes");
+});
+
+test("after the letter the sent question shows who wrote, and leads to the letter and no longer to a desk", async ({ page }) => {
+  await page.goto("/#question");
+  await ask(page, GIRL);
+  const sent = question(page, "A1"), next = sent.getByRole("region", { name: "What happens next" }), envelopes = sent.getByRole("list").first().getByRole("listitem");
+  await expect(next.getByRole("listitem")).toHaveCount(3);
+  await expect(page.locator(".env[data-state=letter_came]")).toHaveCount(0);
+  await press(page, "Sit at Dahlia's desk");
+  for (const step of ["Open P1", "Look closer", "Open a contact"]) await press(page, step);
+  await settle(page);
+  await press(page, "Send the letter to both families");
+  await expect(page.getByText("The letter is with both families.")).toBeVisible();
+
+  await page.goto("/#sent");
+  await expect(envelopes).toHaveText([/Received.*Aster has it, sealed\.$/, /Received.*Birch has it, sealed\.$/, /Received.*Cedar has it, sealed\.$/, /Wrote to you.*Dahlia wrote to you\. The letter is under Letters\.$/, /Received.*Elm has it, sealed\.$/, /Received.*Fern has it, sealed\.$/]);
+  await expect(next).toContainText("Dahlia wrote to you. A coordinator there read your signs beside those of another child, and the wishes of both families allow a first contact.");
+  await expect(next).toContainText("The other registries keep your question sealed, and compare it whenever a child joins.");
+  await expect(next.getByRole("listitem")).toHaveCount(0);
+  const guide = page.getByRole("complementary", { name: "Demo guide" });
+  await expect(guide).toContainText("This story came to its end with the letter from Dahlia. At that desk you can still see both children side by side, and open the other family's page.");
+  await expect(page.getByRole("button", { name: "Sit at Dahlia's desk" })).toHaveCount(0);
+  await guide.getByText("All desks").click();
+  await expect(guide.getByRole("button")).toHaveText(["Aster's desk", "Birch's desk", "Cedar's desk", "Dahlia's desk", "Elm's desk", "Fern's desk"]);
+  // The assistant tells the same.
+  await ready(page);
+  await press(page, "What happened to my question?");
+  await expect(answer(page)).toContainText("A1 is sealed at Aster, Birch, Cedar, Elm and Fern, and led to a letter from Dahlia.");
+  await expect(answer(page)).toContainText("The letter is on this page, under Letters.");
+  await expect.poll(() => marigold(page)).toEqual(["Read the letter"]);
+  await press(page, "Read the letter");
+  await expect(page).toHaveURL("http://localhost:4101/#letters");
+  await expect(page.getByRole("heading", { name: "A letter from the Dahlia registry" })).toBeVisible();
+
+  // Taken back, Dahlia holds nothing any more. The letter stays.
+  await room(page, "Sent");
+  await takeBack(page, "A1");
+  await expect(sent.getByText("Dahlia deleted it.")).toBeVisible();
+  await expect(page.locator(".env[data-state=letter_came]")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Letters 1" })).toBeVisible();
 });
 
 test("no press is lost on a slow connection: not while the last step ends, and not while the page draws itself again", async ({ page }) => {

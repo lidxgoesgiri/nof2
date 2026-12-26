@@ -58,11 +58,12 @@ test("it says what became of a question in words, not in the names of states", (
   assert.match(shown("sealed", "sealed", "sealed"), /^A1 is sealed at Aster, Birch and Cedar\.\n\nSealed means that a registry has it .* coordinator .* close.* joins.* letter/s);
   assert.equal(shown("taken_back", "taken_back", "taking_back"), "A1 was deleted by Aster and Birch, and is being deleted by Cedar.");
   assert.equal(shown("waiting", "waiting", "refused"), "A1 is on its way to Aster and Birch, and was turned down by Cedar.");
+  assert.match(shown("sealed", "letter_came", "sealed"), /^A1 is sealed at Aster and Cedar, and led to a letter from Birch\.\n\nThe letter is on this page, under Letters\.\n\nSealed means /);
 });
 
 test("the clerk names the terms, and what is in the way, in the words of the page", () => {
   const asked = (result: object) => hears(CLERK, "Settle the contact terms for this pair.", [["website_draft_package", result]]), more = { ok: true, round: 2, package: { channel: "letters" }, waiting_for: [] };
-  assert.equal(asked({ ...more, settled: true, none_left: null, in_words: ["Language: Any, through an interpreter", "How: Letters"] }), 'Both families accept these terms:\n- Language: Any, through an interpreter\n- How: Letters\n\nThe button "Send the letter to both families" sends it.');
+  assert.equal(asked({ ...more, settled: true, none_left: null, in_words: ["Language: Any, through an interpreter", "How: Letters"] }), 'These terms suit both families:\n- Language: Any, through an interpreter\n- How: Letters\n\nThe button "Send the letter to both families" sends it.');
   assert.equal(asked({ ...more, settled: false, none_left: "Language", in_words: [] }), 'The two families have nothing in common under "Language", so no letter can go out.');
   const late = { ...more, settled: false, none_left: null, waiting_for: ["listed"] };
   assert.equal(hears(CLERK, "Settle the contact terms for this pair.", [["website_draft_package", late], ["courier_listed", "The home did not answer."], ["website_draft_package", late]]), "The listed family's home did not answer. Ask me again in a moment.");

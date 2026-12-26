@@ -216,7 +216,7 @@ test("the desk clerk settles the terms with both homes, and the coordinator send
   await say(page, "Settle the contact terms for this pair.");
   await expect(together(page, 2).getByRole("listitem")).toHaveText(["The asking family's home localhost:4101", "The listed family's home localhost:4102"]);
   await together(page, 2).getByRole("button", { name: "Allow all" }).click();
-  await expect(answer(page)).toContainText("Both families accept these terms:");
+  await expect(answer(page)).toContainText("These terms suit both families:");
   // It took two rounds with both homes, and one yes.
   await expect(cards(page)).toHaveCount(1);
   await expect(answer(page).getByRole("listitem")).toHaveText(["Language: Any, through an interpreter", "How: Letters", "Who is with them: A coordinator joins", "What they tell first: Only the signs the children share", "Photos: No photos", "When to answer: Within a month"]);

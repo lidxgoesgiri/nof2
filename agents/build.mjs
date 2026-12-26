@@ -58,8 +58,8 @@ const manifestOf = ({ name, front_man, brand, description, sample_queries, partn
   actions: { version: 1, module: "./site-actions.js", bridge: "./bridge/action-bridge.html", agentTools },
 });
 
-/** The same program without the lines that only speak to whoever reads the source. They are a quarter of what a visitor would load. */
-const withoutNotes = text => text.replace(/^[ \t]*(?:\/\/.*|\/\*\*(?:(?!\*\/)[^])*\*\/[ \t]*)\r?\n/gm, "");
+/** The same program without what only speaks to whoever reads the source: whole lines, and a type inside a line. That is a quarter of what a visitor would load. */
+const withoutNotes = text => text.replace(/^[ \t]*(?:\/\/.*|\/\*\*(?:(?!\*\/)[^])*\*\/[ \t]*)\r?\n/gm, "").replace(/\/\*\* @(?:(?!\*\/)[^])*\*\/ ?/g, "");
 /** Copies modules and whatever they load. They keep their paths, so the same files run here and in the tests. */
 const copyModules = async (dir, names, done = new Set()) => {
   for (const name of names) {

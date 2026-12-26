@@ -12,7 +12,7 @@ const bare = text => text.toLowerCase().replace(/[‘’‚`´]/g, "'").replace(
 
 /** @typedef {ReturnType<typeof import("../page/home.js").createHome>} Home */
 /** The registries of one question by name, each with what became of it. @param {Home} home @returns {(ask: import("../page/home.js").Ask) => { registry: string, state: string }[]} */
-const envelopesAt = home => ({ envelopes }) => envelopes.map(({ registry_id, state }) => ({ registry: home.get().registries.find(({ id }) => id === registry_id)?.name ?? registry_id, state }));
+const envelopesAt = home => ask => home.envelopesOf(ask).map(({ registry_id, state }) => ({ registry: home.get().registries.find(({ id }) => id === registry_id)?.name ?? registry_id, state }));
 
 /**
  * What the parent reads before an action that cannot be undone: the words the agent gave, as they are. When the page says something else,
