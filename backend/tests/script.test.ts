@@ -53,12 +53,19 @@ test("it says which registries fit, which do not, and whom it could not ask", ()
   assert.equal(asked(["aster_front", "The user declined to contact localhost:4103."]), "You did not let me ask Aster.\n\nThe table under The registries shows the rules of each one too.");
 });
 
-test("it says what became of a question in words, not in the names of states", () => {
-  const at = (states: string[]) => ["Aster", "Birch", "Cedar"].map((registry, n) => ({ registry, state: states[n] })), shown = (...states: string[]) => String(hears(HELPER, "What happened to my question?", [["website_show_asks", { ok: true, ready: { signs: [], registries: [] }, asks: [{ ask: "A1", envelopes: at(states) }] }]]));
-  assert.match(shown("sealed", "sealed", "sealed"), /^A1 is sealed at Aster, Birch and Cedar\.\n\nSealed means that a registry has it .* coordinator .* close.* joins.* letter/s);
-  assert.equal(shown("taken_back", "taken_back", "taking_back"), "A1 was deleted by Aster and Birch, and is being deleted by Cedar.");
-  assert.equal(shown("waiting", "waiting", "refused"), "A1 is on its way to Aster and Birch, and was turned down by Cedar.");
-  assert.match(shown("sealed", "letter_came", "sealed"), /^A1 is sealed at Aster and Cedar, and led to a letter from Birch\.\n\nThe letter is on this page, under Letters\.\n\nSealed means /);
+test("it says what became of a question in words, not in the names of states, and then what the page expects next", () => {
+  const at = (...states: string[]) => ["Aster", "Birch", "Cedar"].map((registry, n) => ({ registry, state: states[n] })), nothing = { signs: [], registries: [] }, next = "What comes next.";
+  const shown = (envelopes: object[], more = {}) => hears(HELPER, "What happened to my question?", [["website_show_asks", { ok: true, ready: nothing, asks: [{ ask: "A1", envelopes, ...more }] }]]);
+  assert.equal(shown(at("sealed", "sealed", "sealed"), { next }), "A1 is sealed at Aster, Birch and Cedar.\n\nWhat comes next.");
+  assert.equal(shown(at("taken_back", "taken_back", "taking_back")), "A1 was deleted by Aster and Birch, and is being deleted by Cedar.");
+  assert.equal(shown(at("waiting", "waiting", "refused")), "A1 is on its way to Aster and Birch, and was turned down by Cedar.");
+  assert.equal(shown(at("sealed", "letter_came", "sealed"), { next }), "A1 is sealed at Aster and Cedar, and led to a letter from Birch.\n\nThe letter is on this page, under Letters.\n\nWhat comes next.");
+  // Six names in a row push what matters out of the sight of a phone.
+  assert.equal(shown(["Aster", "Birch", "Cedar", "Dahlia"].map(registry => ({ registry, state: "sealed" }))), "A1 is sealed at all 4 registries.");
+  // The same after a yes, so that "Done" is not the last word of somebody who has just sent a question.
+  const done = (words: string, tool: string, result: object) => hears(HELPER, words, [["website_show_asks", { ok: true, ready: nothing, asks: [] }], [tool, { ok: true, ask: "A1", ...result }]]);
+  assert.equal(done("Ask the registries I ticked.", "website_ask_registries", { envelopes: at("sealed", "sealed", "sealed"), next }), "Done. A1 is sealed at Aster, Birch and Cedar.\n\nWhat comes next.");
+  assert.equal(done("Take my question back.", "website_take_back", { envelopes: at("taken_back", "taken_back", "taken_back") }), "Done. A1 was deleted by Aster, Birch and Cedar.");
 });
 
 test("the clerk names the terms, and what is in the way, in the words of the page", () => {
