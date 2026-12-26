@@ -16,6 +16,21 @@ export const says = (page: Page, words: string | RegExp) => expect(page.locator(
 /** What a browser tells a page that somebody turns to again, from another window beside it. */
 export const lookAgain = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event("focus")));
 
+/** The chat is there, and somebody can type. */
+export const ready = (page: Page) => expect(page.getByPlaceholder("Type a request…")).toBeVisible();
+export const say = async (page: Page, words: string) => {
+  await page.getByPlaceholder("Type a request…").fill(words);
+  await page.getByRole("button", { name: "Send", exact: true }).click();
+};
+/** The newest thing the assistant said. */
+export const answer = (page: Page) => page.locator("#ns-msgs .ns-msg.bot").last();
+/** The secret half of the keys to both doors, as the desk hands them to its page while a talk is open. */
+export const doorKeys = (page: Page): Promise<string[]> => page.evaluate(async () => {
+  const read = async (path: string) => (await fetch(`/api/v1/desk${path}`)).json(), { pairs } = await read("");
+  const { asker, listed } = await read(`/contacts/${pairs.find((pair: { contact: object | null }) => pair.contact).contact.id}`);
+  return [asker, listed].map(({ door }) => door.split(".")[1]);
+});
+
 /** Goes to another room of a home, by its tab. */
 export const room = (page: Page, name: RegExp | string) => page.getByRole("navigation", { name: "This home" }).getByRole("link", { name }).click();
 export const child = (page: Page, label: string) => page.getByRole("combobox", { name: "Whose page is this?" }).selectOption({ label });

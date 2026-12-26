@@ -44,7 +44,7 @@ Every family and every registry is a site of its own, with its own agents, addre
 | Consent | The page asks before another site's agent is called, and shows the exact words before a question is sent or taken back | [`agents.spec.ts`](e2e/agents.spec.ts) |
 | Private data between agents | The key to a family's door never reaches a model | [`agents.spec.ts`](e2e/agents.spec.ts) reads every request to the model |
 | The contest's runtime and builder | Used as published | [Fingerprints are compared](agents/official.test.ts) |
-| The visitor's own AI key | It goes straight from the browser to the provider, by default [Otari](https://otari.ai). Without a key, a script on the site plays the same agents and says so | [`agents.spec.ts`](e2e/agents.spec.ts), [`model-proxy.test.ts`](backend/tests/model-proxy.test.ts). No real model has been called yet |
+| The visitor's own AI key | It goes straight from the browser to the provider, by default [Otari](https://otari.ai). Without a key, a script on the site plays the same agents and says so | [`model.ts`](e2e/model.ts), [`agents.spec.ts`](e2e/agents.spec.ts), [`model-proxy.test.ts`](backend/tests/model-proxy.test.ts). No real model has been called yet |
 
 [More about the agents](agents/README.md).
 
@@ -86,6 +86,7 @@ npm run dev      # http://localhost:4101 to http://localhost:4108
 | `npm run e2e` | Whole stories in Chrome, with buttons, with agents, and with the keyboard alone |
 | `npm run conformance` | The contest's own checker, fetched at the commit in [`agents/official.json`](agents/official.json) |
 | `npm run leak` | Whether an answer gives away that there is a match. [How it works](tools/leak-check/README.md), last run [on one computer](evidence/leak.json) and [online](evidence/leak-online.json) |
+| `npm run model` | The agents with a real language model: seven talks, each checked by a program, with your own `MODEL_KEY` in `.env`. **Not run yet.** `npm run model -- --script` tries the talks themselves, with our script in the model's place |
 | `npm run speed` | How fast and how smooth the front page is on a middling phone, as far as one computer can play that. The sites have to run. [Last run](evidence/speed.json) |
 | `npm run measure` | How often the matching rule is right. [The numbers](evidence/matching.md) |
 
