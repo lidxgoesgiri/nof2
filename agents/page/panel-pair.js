@@ -1,6 +1,6 @@
 // One pair of a coordinator's list: the two children sign by sign, the verdict, and after it where the two cases come from.
 import { html } from "./html.js";
-import { button, paper, wentWrong } from "./parts.js";
+import { button, paper, toNumbers, wentWrong } from "./parts.js";
 import { VERDICTS } from "./words.js";
 
 /** @typedef {import("./panel-desk.js").Desk} Desk */
@@ -54,15 +54,16 @@ const decision = (desk, { name, verdict, contact }, blind) => {
 
 /** @param {string} who @param {{ pmid: string, title: string, diagnosis: string } | null} from */
 const caseOf = (who, from) => html`<div><b>${who}</b><p>${from ? html`${paper(from.pmid)}: “${from.title.replace(/\.$/, "")}”. Diagnosis: ${from.diagnosis}.` : "This child is made up."}</p></div>`;
-/** Two slips of paper. Those that name different diseases do not hold together. @param {OpenPair["papers"]} papers */
-const cases = ({ question, child, same_diagnosis: same }) => html`<div class="source"><h4>Where the two cases come from</h4><div class="cases${same === false && " apart"}">${caseOf("The asking child", question)}${caseOf("The listed child", child)}</div>
+/** Two slips of paper. Those that name different diseases do not hold together. @param {OpenPair["papers"]} papers @param {boolean} last Whether nothing else waits on this desk. */
+const cases = ({ question, child, same_diagnosis: same }, last) => html`<div class="source"><h4>Where the two cases come from</h4><div class="cases${same === false && " apart"}">${caseOf("The asking child", question)}${caseOf("The listed child", child)}</div>
   ${same !== null && html`<p>${same ? "The two papers name the same disease." : "The two papers name different diseases, so this pair was a false alarm."}</p>`}
-  ${same && html`<aside class="guide" aria-label="Demo guide"><p><b>Demo guide.</b> This pair is real: two papers, two people, one disease. The program put them side by side by comparing their signs.</p></aside>`}</div>`;
+  ${same !== null && html`<aside class="guide" aria-label="Demo guide"><p><b>Demo guide.</b> ${same ? "This pair is real: two papers, two people, one disease. The program put them side by side by comparing their signs." : "Most pairs that reach a desk are like this one. That is why a person decides before any family hears of it."}
+    ${last && "This demo ends here. The front page tells how often the program is right, and how often it is wrong."}</p><div class="do">${toNumbers(last ? "main" : "")}</div></aside>`}</div>`;
 
-/** @param {Desk} desk @param {OpenPair} pair @param {boolean} blind Whoever reviews blindly decides alone, once, and reads nothing that could sway the next verdict. */
-export const pairCard = (desk, pair, blind) => {
+/** @param {Desk} desk @param {OpenPair} pair @param {{ blind: boolean, last: boolean }} as Whoever reviews blindly decides alone, once, and reads nothing that could sway the next verdict. */
+export const pairCard = (desk, pair, { blind, last }) => {
   const { name, only_listed, papers, verdict } = pair, { choosing, seen } = desk.get(), deciding = !verdict || choosing === "again";
   return html`<section class="card pair-of" aria-labelledby="pair-${name}"><h3 id="pair-${name}">Pair ${name}</h3><p>A program put these two side by side because of their signs. What that means is your decision.</p>
     ${sides(pair, { blind, fresh: !seen.includes(name) })}${only_listed.length > 0 && html`<p class="only">Only the listed child has: ${only_listed.map(inWords).join("; ")}.</p>`}
-    ${note(desk, pair, deciding)}${decision(desk, pair, blind)}${papers && !blind && !deciding && cases(papers)}</section>`;
+    ${note(desk, pair, deciding)}${decision(desk, pair, blind)}${papers && !blind && !deciding && cases(papers, last)}</section>`;
 };

@@ -2,7 +2,7 @@
 import { html } from "./html.js";
 import { house, icon } from "./house.js";
 import { besideIt } from "./panel-pair.js";
-import { askFirst, button, seat, wentWrong } from "./parts.js";
+import { askFirst, atHome, button, seat, wentWrong } from "./parts.js";
 import { inWords, TERMS } from "./terms.js";
 
 /** @typedef {import("./panel-desk.js").Desk} Desk */
@@ -15,8 +15,6 @@ const CLOSED = { coordinator: "You ended it.", no_common_terms: "The two familie
 /** @param {string} term @param {string} value */
 const optionOf = (term, value) => /** @type {Record<string, string>} */ (TERMS[/** @type {Term} */ (term)].options)[value] ?? value;
 const labelOf = (/** @type {string} */ term) => TERMS[/** @type {Term} */ (term)].label;
-/** A room of the asking family, whose home this browser came from. It has a seat there already, so its address is enough. @param {string} room */
-const atHome = room => new URL(room, /** @type {HTMLAnchorElement} */ (document.querySelector(".brand")).href).href;
 
 /** A child from a paper has no family that anybody could write to. @param {OpenPair} pair */
 export const hasFamilies = ({ question, child }) => question.source === "fictional" && child.source === "fictional";

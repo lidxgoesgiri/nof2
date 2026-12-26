@@ -254,18 +254,13 @@ h2 + .question { margin-top: 16px; }
   .question > .do :is(.btn, .link) { width: auto; }
 }
 
-/* The guide belongs to this demo and not to the family's page, so it lies beside the question in dashes, and so does the bar with its next step. */
-.guide { margin-top: 24px; padding: 20px 26px 22px; border: 2px dashed var(--pine); border-radius: 3px; }
+/* What the guide holds beside its words. The bar with its next step is dashed like the guide. */
 main:has(.guide) .act { border-top-style: dashed; }
-.guide p { max-width: 74ch; }
-.guide p + p { margin-top: 8px; }
-.guide .do { align-items: flex-start; margin-top: 8px; }
 .guide details { flex: 1; min-width: 220px; }
 .desks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .desks .btn { min-height: 44px; padding: 0 14px 0 10px; border-width: 1px; }
 @media (width < 900px) {
-  .guide { padding: 16px; }
-  .guide .do > .btn, .guide details { width: 100%; }
+  .guide details { width: 100%; }
   .guide summary { display: flex; justify-content: center; }
   .desks .btn { flex: 1 1 40%; }
 }

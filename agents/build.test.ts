@@ -29,9 +29,10 @@ test("every site publishes two folders, each with one network that has a name of
   for (const [id, folder] of FOLDERS) for (const file of ["index.html", "links.json", "agent-mcp.json", ".well-known/nsdeploy.json", "bridge/action-bridge.html", "runtime/index.js", "site-actions.js"]) assert.ok(existsSync(at(id, folder, file)), `${id}/${folder}/${file}`);
 });
 
-test("what is published is the same program as its source, without the notes to its readers", () => {
+test("what is published is the same program as its source, without the notes to its readers and the indents", () => {
   const ts = createRequire(new URL("../backend/package.json", import.meta.url))("typescript"), plain = ts.createPrinter({ removeComments: true });
-  const program = (text: string) => plain.printFile(ts.createSourceFile("one.js", text, ts.ScriptTarget.Latest, false, ts.ScriptKind.JS));
+  // A page's words run over several lines, so an indent there is part of the program. A browser shows it as one space either way.
+  const program = (text: string) => plain.printFile(ts.createSourceFile("one.js", text.replace(/^[ \t]+/gm, ""), ts.ScriptTarget.Latest, false, ts.ScriptKind.JS));
   for (const [id, folder] of FOLDERS) {
     const published = files(at(id, folder)).map(file => path.relative(at(id, folder), file).replaceAll("\\", "/")).filter(file => /^(page|actions)\/[\w-]+\.js$/.test(file));
     assert.ok(published.length > 10, `${id}/${folder}`);

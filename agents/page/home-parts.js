@@ -27,5 +27,5 @@ export const nameOf = (home, id) => home.get().registries.find(one => one.id ===
 /** @param {Home} home @param {import("./home.js").Ask} ask Every registry has it. */
 export const allHaveIt = (home, { envelopes }) => envelopes.length === 1 ? `${nameOf(home, envelopes[0].registry_id)} has it, sealed.` : `All ${envelopes.length} registries have it, sealed.`;
 
-/** The way to a registry's desk. @param {Home} home @param {string} to @param {string} words @param {Parameters<typeof parts.seat>[4]} [as] */
-export const seat = (home, to, words, as) => parts.seat(home.passTo, to, placeOf(nameOf(home, to)), words, as);
+/** The way to a registry's desk. @param {Home} home @param {string} to @param {string} words @param {Parameters<typeof parts.seat>[4]} [as] @param {() => void} [then] What to do once the way is open. */
+export const seat = (home, to, words, as, then) => parts.seat(async to => { const answer = await home.passTo(to); if (answer.ok) then?.(); return answer; }, to, placeOf(nameOf(home, to)), words, as);
