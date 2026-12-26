@@ -48,7 +48,7 @@ test("a family asks six registries, one coordinator looks closer, and both famil
   // Nobody asked the parent again: the page answered by the wishes. The letter says who filled them in at first, and where they were shown. That stays true for a parent who changed them, before or after sending.
   await expect(opened).toContainText("These terms share only the signs, so there is no name of the other family here.");
   await expect(opened.getByRole("heading", { name: "Terms that suit both families" })).toBeVisible();
-  await expect(opened).toContainText("This page said yes for you, and the other family's page for them, because all of this is among the wishes of both. This demo filled in your Wishes to begin with, and the question showed them when you sent it.");
+  await expect(opened).toContainText("This page said yes for you, and the other family's page for them, because all of this is among the wishes of both. This demo filled in your Wishes at first, and the question showed them when you sent it.");
   await expect(opened).not.toContainText(/agreed/);
   const doctor = page.getByRole("article", { name: "A page for the doctor" }), guide = page.getByRole("complementary", { name: "Demo guide" });
   await expect(doctor.getByRole("row")).toHaveCount(1 + GIRL.length);
@@ -62,7 +62,7 @@ test("a family asks six registries, one coordinator looks closer, and both famil
   await press(page, "Open the other family's page");
   await expect(page).toHaveURL("http://localhost:4102/");
   await complete("Made-up child, six years old");
-  await expect(opened).toContainText("because all of this is among the wishes of both. This demo filled in your Wishes to begin with.");
+  await expect(opened).toContainText("because all of this is among the wishes of both. This demo filled in your Wishes at first.");
   await expect(doctor).toHaveCount(0);
   await page.getByRole("link", { name: "See the same letter in the first home" }).click();
   await expect(page).toHaveURL("http://localhost:4101/#letters");

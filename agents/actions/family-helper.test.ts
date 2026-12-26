@@ -152,7 +152,7 @@ test("the parent reads exactly what the agent wrote before anything is sent, and
 test("before the signs go, the question shows by which wishes this page answers a registry later", async () => {
   const { home } = await ticked(), asked = (more = {}) => dialogsOf(home).ask_registries({ ...READY, ...more }), [head, words, lead] = asked().about!;
   assert.deepEqual([head, lead], ["Your wishes for a first contact", "Next: your wishes"]);
-  assert.match(words, /this page answers for you by this list, and does not ask you again\. This demo filled it in to begin with\./);
+  assert.match(words, /this page answers for you by this list, and does not ask you again\. This demo filled it in at first\. Change it any time under Wishes\.$/);
   assert.deepEqual(asked().lists![1], ["These stay here", ["The story", "Every name", "Where the family lives", "Your list of wishes"]]);
   assert.equal(asked({ registries: ["Aster"] }).about, undefined, "there is nothing to answer later when nothing will be sent");
   assert.deepEqual(asked().details, { Language: "English; Any, through an interpreter", How: "Letters; Voice call", "Who is with them": "A coordinator can be called; A coordinator joins", "What they tell first": "Only the signs the children share; Parents' first names too", Photos: "No photos", "When to answer": "No deadline; Within a month" });

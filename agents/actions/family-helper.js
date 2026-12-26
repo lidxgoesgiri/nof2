@@ -30,7 +30,7 @@ const answersBy = home => {
   const { samples, terms, sample } = home.get(), wishes = terms[sample]?.kept;
   if (samples[sample]?.source === "published") return {};
   return wishes ? {
-    about: ["Your wishes for a first contact", "If a registry proposes one, this page answers for you by this list, and does not ask you again. This demo filled it in to begin with. To change it, press Don't send and open Wishes.", "Next: your wishes"],
+    about: ["Your wishes for a first contact", "If a registry proposes one, this page answers for you by this list, and does not ask you again. This demo filled it in at first. Change it any time under Wishes.", "Next: your wishes"],
     details: Object.fromEntries(inWords(wishes)),
   } : { confirm: undefined, warning: "This page could not read your wishes for a first contact yet, so nothing will be sent. Try again in a moment." };
 };

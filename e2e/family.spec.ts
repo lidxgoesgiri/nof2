@@ -113,7 +113,7 @@ test("before the signs go, the question shows by which wishes the page answers l
   await tick(page, [...GIRL.slice(0, 4), "Aster"]);
   await press(page, "Ask 1 registry about 4 signs");
   const words = letter(page).getByText("this page answers for you by this list, and does not ask you again."), told = letter(page).locator("dl > div"), tellsFirst = told.filter({ hasText: "What they tell first" });
-  await expect(words).toContainText("This demo filled it in to begin with. To change it, press Don't send and open Wishes.");
+  await expect(words).toContainText("This demo filled it in at first. Change it any time under Wishes.");
   await expect(told).toHaveCount(6);
   await expect(tellsFirst).toHaveText(/^What they tell first\s*Only the signs the children share; Parents' first names too$/);
   await press(page, "Don't send");
@@ -145,7 +145,7 @@ for (const [width, height] of [[1440, 900], [1366, 641], [1280, 720], [1024, 768
   for (const one of [...await letter(page).getByRole("listitem").all(), ...await letter(page).locator("dl > div").all(), letter(page).getByRole("button", { name: "Send the signs" })]) await expect.poll(() => inSight(one), (await one.textContent())!).toBe(true);
 });
 
-for (const [width, height] of [[393, 659], [360, 640], [320, 568]] as const) test(`where the wishes have no room beside the signs, the yes comes after them, at ${width} × ${height}`, async ({ page }) => {
+for (const [width, height] of [[393, 659], [375, 667], [360, 640], [320, 568]] as const) test(`where the wishes have no room beside the signs, the yes comes after them, at ${width} × ${height}`, async ({ page }) => {
   const written: string[] = [];
   page.on("request", request => { if (request.method() === "PUT") written.push(request.url()); });
   await page.setViewportSize({ width, height });

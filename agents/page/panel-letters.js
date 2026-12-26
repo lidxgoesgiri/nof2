@@ -17,7 +17,7 @@ const letter = (home, { id, registry_name, side, sample_id, terms, shared_signs,
     <h4>Another family's child has these signs too:</h4><ul>${shared_signs.map((/** @type {any} */ { plain, name }) => html`<li>${plain ?? name}</li>`)}</ul>
     <p>${other.first_name ? `The other parent's first name is ${other.first_name}${other.country ? `, and the family lives in ${other.country}` : ""}.` : "These terms share only the signs, so there is no name of the other family here."}</p>
     <h4>Terms that suit both families</h4><dl class="terms">${inWords(terms).map(([label, words]) => html`<div><dt>${label}</dt><dd>${words}</dd></div>`)}</dl>
-    <p>This page said yes for you, and the other family's page for them, because all of this is among the wishes of both. This demo filled in your <a href="#wishes">Wishes</a> to begin with${side === "asker" && ", and the question showed them when you sent it"}.</p></div></article>`;
+    <p>This page said yes for you, and the other family's page for them, because all of this is among the wishes of both. This demo filled in your <a href="#wishes">Wishes</a> at first${side === "asker" && ", and the question showed them when you sent it"}.</p></div></article>`;
 };
 
 /** What follows the newest letter: for the parent who asked a page to take along, and in both homes the end of the demo. @param {Home} home @param {any} letter */
