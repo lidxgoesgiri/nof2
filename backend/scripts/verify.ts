@@ -34,6 +34,7 @@ try {
   while (!await answers()) { if (sites.exitCode !== null) throw new Error(`The sites did not start.\n${printed()}`); await new Promise(done => setTimeout(done, 200)); }
   await all(check("one visit over plain HTTP", "npm run smoke"));
   await all(check("whole stories in Chrome", "npm run e2e"));
+  await all(check("the talks for a real model, with a script in its place", "npm run model -- --script"));
   await all(check("the contest's own checker", "npm run conformance"));
 } finally { sites?.kill(); }
 // Alone, because it measures time.
