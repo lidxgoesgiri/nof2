@@ -15,6 +15,8 @@ const CLOSED = { coordinator: "You ended it.", no_common_terms: "The two familie
 /** @param {string} term @param {string} value */
 const optionOf = (term, value) => /** @type {Record<string, string>} */ (TERMS[/** @type {Term} */ (term)].options)[value] ?? value;
 const labelOf = (/** @type {string} */ term) => TERMS[/** @type {Term} */ (term)].label;
+/** A room of the asking family, whose home this browser came from. It has a seat there already, so its address is enough. @param {string} room */
+const atHome = room => new URL(room, /** @type {HTMLAnchorElement} */ (document.querySelector(".brand")).href).href;
 
 /** A child from a paper has no family that anybody could write to. @param {OpenPair} pair */
 export const hasFamilies = ({ question, child }) => question.source === "fictional" && child.source === "fictional";
@@ -54,8 +56,8 @@ export const contactCard = (desk, pair) => {
   return around(html`<div class="doors">${[["home-a", "The asking family"], ["home-b", "The listed family"]].map(([home, words]) => html`<span>${house(home, { size: "s", fold })}<b>${words}</b></span>`)}${state === "sent" && !seen.includes(now.id) && html`<i class="leaving" aria-hidden="true">${small()}${small()}</i>`}</div>
     <p class="status">${STATUS[state]}${state === "closed" && ` ${CLOSED[close_reason ?? ""] ?? ""}`}</p>
     ${state === "closed" && close_reason !== "taken_back" && html`<p>This pair gets no second contact. If the asking family takes its question back and asks again, a new pair comes to this desk.</p>
-      <div class="do"><a class="link" href="${new URL("#sent", /** @type {HTMLAnchorElement} */ (document.querySelector(".brand")).href)}">Go to the asking family's page</a></div>`}
+      <div class="do"><a class="link" href="${atHome("#sent")}">Go to the asking family's page</a></div>`}
     ${state === "talking" && contact && talking(desk, pair)}
-    ${state === "sent" && html`<div class="do">${seat(desk.passTo, "home-b", "home-b", "Open the other family's page", { look: "main" })}</div>`}
+    ${state === "sent" && html`<div class="do">${seat(async () => ({ ok: true, url: atHome("#letters") }), "home-a", "home-a", "Read the letter as the parent", { look: "main" })}${seat(desk.passTo, "home-b", "home-b", "Open the other family's page")}</div>`}
     ${contact?.terms && html`<h4>What both families agreed on</h4><dl class="terms">${inWords(contact.terms).map(([label, words]) => html`<div><dt>${label}</dt><dd>${words}</dd></div>`)}</dl>`}`);
 };

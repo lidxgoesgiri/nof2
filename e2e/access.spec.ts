@@ -177,7 +177,7 @@ for (const [width, height] of [[1440, 900], [375, 812]] as const) test.describe(
       const { origin } = new URL(page.url());
       await press(page, step);
       // These lead to another site. Until it is there, the old page still looks ready.
-      if (/^Sit at |'s page$/.test(step)) await page.waitForURL(url => url.origin !== origin);
+      if (/^Sit at |^Read the letter/.test(step)) await page.waitForURL(url => url.origin !== origin);
       await page.waitForLoadState();
       await ready(page);
       await open(page, `after "${step}"`);

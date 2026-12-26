@@ -1,5 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-import { ask, changed, child, fits, GIRL, letter, lookAgain, marigold, press, question, room, says, takeBack, tick, WAY } from "./story.ts";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { ask, BOY, changed, child, fits, GIRL, letter, lookAgain, marigold, press, question, room, says, takeBack, tick, WAY } from "./story.ts";
 
 // The rooms of a family's home: what a parent finds there, and what the page does when something goes another way.
 const bar = (page: Page) => page.locator(".act"), ticked = (page: Page) => page.getByRole("checkbox", { checked: true }), marked = (page: Page) => page.getByRole("checkbox", { name: / from / });
@@ -8,11 +8,15 @@ const talks = (page: Page) => expect(page.getByPlaceholder("Type a request…"))
 /** Says yes in the dialog that stands open. */
 const sendIt = (page: Page) => letter(page).getByRole("button", { name: "Send the signs" }).click();
 
-test("from the front page to the letter in fourteen presses", async ({ page }) => {
+/** The page that a parent can take along to the doctor. */
+const sheet = (page: Page) => page.getByRole("article", { name: "A page for the doctor" });
+
+test("from the front page to the parent's own letter in fourteen presses", async ({ page }) => {
   await page.goto("/");
   await page.getByRole("main").getByRole("link", { name: "Open the demo" }).first().click();
   for (const step of WAY) await press(page, step);
   await expect(page.getByRole("heading", { name: "A letter from the Dahlia registry" })).toBeVisible();
+  await expect(page).toHaveURL("http://localhost:4101/#letters");
   expect(1 + WAY.length).toBe(14);
 });
 
@@ -106,6 +110,86 @@ test("without a yes nothing leaves the page, and the ticks stay", async ({ page 
   await says(page, "Nothing was sent. Your ticks are still here.");
   await expect(ticked(page)).toHaveCount(5);
   expect(written).toEqual([]);
+});
+
+for (const [width, height] of [[1440, 900], [1366, 641], [375, 812], [360, 640]] as const) test(`once the question is sent, the next step of the demo is in sight at ${width} × ${height}`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
+  await page.goto("/#question");
+  await ask(page, GIRL);
+  const sit = page.getByRole("button", { name: "Sit at Dahlia's desk" });
+  await expect(sit).toBeInViewport({ ratio: 1 });
+  expect(await sit.evaluate(one => { const { x, y, width, height } = one.getBoundingClientRect(); return [scrollY, one.contains(document.elementFromPoint(x + width / 2, y + height / 2))]; }), "nobody scrolled, and nothing lies on it").toEqual([0, true]);
+});
+
+test("what happens next stands under the envelopes, and is the same whether a child is close or not", async ({ page }) => {
+  await page.goto("/#question");
+  const next = (name: string) => question(page, name).getByRole("region", { name: "What happens next" });
+  // Dahlia has a child with these signs.
+  await ask(page, GIRL);
+  await expect(next("A1").getByRole("listitem")).toHaveText([
+    "Each registry compares your signs with the children on its list, now and whenever a child joins.",
+    "A coordinator there reads them only when a child is close, and decides. You are not told, because that would say something about another child.",
+    "A letter comes here, under Letters, if it leads to a first contact.",
+  ]);
+  await expect(next("A1")).toContainText("Until then your question stays sealed, and “Received” is all that a registry says, whether a child is close or not.");
+  const close = await next("A1").innerText();
+  // Nobody has a child with these.
+  await room(page, "New question");
+  await child(page, "Made-up boy, nine years old");
+  await ask(page, BOY);
+  expect(await next("A2").innerText()).toBe(close);
+});
+
+test("while a family waits, one page can go along to the doctor, and nothing else is printed with it", async ({ page }) => {
+  await page.addInitScript(() => { window.print = () => { document.title = "printing"; }; });
+  await page.goto("/#question");
+  // As many signs as a question can hold.
+  const signs = page.locator(".signs-of").getByRole("checkbox");
+  await expect(signs).toHaveCount(13);
+  for (const sign of (await signs.all()).slice(0, 12)) await sign.check();
+  await press(page, "Tick all 6 registries");
+  await press(page, "Ask 6 registries about 12 signs");
+  await sendIt(page);
+  await expect(sheet(page)).toHaveCount(0);
+  await press(page, "Show a page for the doctor");
+  await expect(sheet(page).getByRole("row")).toHaveCount(1 + 12);
+  await expect(sheet(page).getByRole("row", { name: /^Decreased ability to sweat/ })).toHaveText(/^Decreased ability to sweat\s*Hypohidrosis\s*HP:0000966$/);
+  await expect(sheet(page)).toContainText("Made-up girl, five years old");
+  await expect(sheet(page)).toContainText("It is a list and not a diagnosis.");
+  await expect(sheet(page).getByRole("listitem")).toHaveText([/^Aster\s*localhost:4103$/, /^Birch\s*localhost:4104$/, /^Cedar\s*localhost:4105$/, /^Dahlia\s*localhost:4106$/, /^Elm\s*localhost:4107$/, /^Fern\s*localhost:4108$/]);
+  // No letter has come, and the page keeps quiet about that.
+  await expect(sheet(page)).not.toContainText(/another child|other family|letter/i);
+
+  await press(page, "Print this page");
+  await expect(page).toHaveTitle("printing");
+  await page.emulateMedia({ media: "print" });
+  const lines = async (one: Locator) => (await one.innerText()).split("\n").map(words => words.trim()).filter(Boolean), printed = await lines(page.locator("body")), own = await lines(sheet(page));
+  expect(printed.slice(0, own.length)).toEqual(own);
+  expect(printed.slice(own.length)).toEqual([expect.stringMatching(/^This service uses the Human Phenotype Ontology \(release /)]);
+  expect(own).toContain("Notes");
+  expect(own.join(" ")).not.toContain("Print this page");
+  await page.emulateMedia({ media: null });
+  for (const format of ["A4", "Letter"]) {
+    await press(page, "Print this page");
+    const pdf = (await page.pdf({ format })).toString("latin1");
+    expect(pdf.match(/\/Type\s*\/Page\b(?!s)/g), format).toHaveLength(1);
+  }
+
+  // The browser says that it is done, and the page is a page again.
+  await expect(page.locator("body")).not.toHaveClass(/doctor-only/);
+  await press(page, "Hide the page for the doctor");
+  await expect(sheet(page)).toHaveCount(0);
+});
+
+test("a child from a paper has no doctor to visit", async ({ page }) => {
+  await page.goto("/#question");
+  await child(page, "A child from a paper, PMID 24613577");
+  await press(page, "Tick all 9 signs");
+  await press(page, "Tick all 6 registries");
+  await press(page, "Ask 6 registries about 9 signs");
+  await sendIt(page);
+  await expect(question(page, "A1").getByRole("region", { name: "What happens next" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Show a page for the doctor" })).toHaveCount(0);
 });
 
 test("a question goes to the registries its dialog named, and to no other one that comes back meanwhile", async ({ page }) => {
@@ -206,7 +290,7 @@ test("the guide knows the script of the demo, and leaves a question alone that d
   await ask(page, GIRL.slice(0, 5));
   await expect(guide(page)).toContainText("This story is made to go on at Dahlia's desk, with exactly the 7 marked signs.");
   await expect(guide(page)).toContainText("Only this guide knows that. A real family's page never does.");
-  await expect(guide(page).getByRole("button", { name: /^Sit at/ })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^Sit at/ })).toHaveCount(0);
   await guide(page).getByText("Other desks").click();
   await expect(guide(page).getByRole("button", { name: /'s desk$/ })).toHaveCount(6);
   await guide(page).getByRole("button", { name: "Take A1 back" }).click();
@@ -228,7 +312,7 @@ test("the guide's desk opens when the question has arrived there, and the page s
   await expect(question(page, "A1").getByText("Dahlia did not get it yet. This page keeps trying.")).toHaveCount(1);
   const sit = page.getByRole("button", { name: "Sit at Dahlia's desk" });
   await expect(sit).toBeDisabled();
-  await expect(guide(page)).toContainText("Dahlia does not have the question yet. This page keeps trying.");
+  await expect(bar(page)).toContainText("Dahlia does not have the question yet. This page keeps trying.");
   await lookAgain(page);
   await says(page, "All 6 registries have it, sealed.");
   await expect(sit).toBeEnabled();
@@ -416,6 +500,7 @@ for (const width of [1440, 1200, 1024, 900, 640, 375, 320]) test(`every room fit
   await sendIt(page);
   await press(page, "See what each registry holds of A1");
   await expect(page.getByRole("table", { name: /^What each registry holds/ })).toBeVisible();
+  await press(page, "Show a page for the doctor");
   await page.getByText("Other desks").click();
   await fits(page, "Sent");
   await room(page, "New question");

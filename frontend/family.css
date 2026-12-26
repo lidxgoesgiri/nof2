@@ -173,11 +173,15 @@ h2 + .question { margin-top: 16px; }
 .question header { display: flex; align-items: baseline; gap: 14px; }
 .question header h3 { font-size: 26px; line-height: 32px; }
 .question .when { margin-left: auto; color: var(--pine-soft); font-size: 15px; }
-/* The line above these runs through the whole card, though the words do not. */
-.question :is(.means, .envs + .of) { max-width: none; padding: 18px max(0px, 100% - 74ch) 0 0; border-top: 1px solid var(--line); }
+/* The line above it runs through the whole card, though the words do not. */
+.question > .envs + .of { max-width: none; padding: 18px max(0px, 100% - 74ch) 0 0; border-top: 1px solid var(--line); }
 .of { max-width: 78ch; }
 .question > .of { margin: 12px 0 16px; }
 .question > .do .btn { min-width: 304px; }
+.next { padding: 18px 0; border-block: 1px solid var(--line); }
+.next ol { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; margin: 8px 0 14px; padding-left: 20px; }
+.next li { padding-left: 4px; }
+.next li::marker { font: 620 17px/27px var(--human); }
 .question.gone { border: 1px solid var(--line); }
 .envs { display: grid; grid-template-columns: repeat(6, minmax(0, 128px)); justify-content: space-between; margin: -14px 0 22px; list-style: none; }
 .env { position: relative; container-type: inline-size; }
@@ -213,8 +217,9 @@ h2 + .question { margin-top: 16px; }
 .refusal .link .icon { width: 16px; height: 16px; }
 
 /* What each registry holds, read back from it. */
-.held { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); transition: opacity var(--t-quick) var(--e-out); }
-@starting-style { .held { opacity: 0; } }
+.held { margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+.question :is(.held, .doctor) { transition: opacity var(--t-quick) var(--e-out); }
+@starting-style { .question :is(.held, .doctor) { opacity: 0; } }
 .held-title { margin-bottom: 8px; font-weight: 650; }
 .held .of { margin-top: 14px; }
 .holds :is(th, td) { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 22px; overflow-wrap: anywhere; }
@@ -224,9 +229,10 @@ h2 + .question { margin-top: 16px; }
   .question { padding: 16px; }
   .question header { flex-wrap: wrap; gap: 0 10px; }
   .question .when { width: 100%; margin: 0; }
-  .question > .do { gap: 4px; }
+  .question > .do { gap: 8px; }
   .question > .do .btn { width: 100%; min-width: 0; padding-block: 8px; white-space: normal; }
   .question > .do .link { justify-content: center; width: 100%; }
+  .next ol { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .envs { grid-template-columns: repeat(3, minmax(0, 96px)); row-gap: 10px; margin: -8px 0 16px; }
   .env .house { margin: -16px 0 -3px; }
   .env .name { margin-top: 4px; padding-left: 2px; }
@@ -247,11 +253,12 @@ h2 + .question { margin-top: 16px; }
   .question > .do :is(.btn, .link) { width: auto; }
 }
 
-/* The guide belongs to this demo and not to the family's page, so it lies beside the question in dashes. */
+/* The guide belongs to this demo and not to the family's page, so it lies beside the question in dashes, and so does the bar with its next step. */
 .guide { margin-top: 24px; padding: 20px 26px 22px; border: 2px dashed var(--pine); border-radius: 3px; }
+main:has(.guide) .act { border-top-style: dashed; }
 .guide p { max-width: 74ch; }
-.guide .do { align-items: flex-start; margin-top: 16px; }
-.guide .why { margin-top: 10px; }
+.guide p + p { margin-top: 8px; }
+.guide .do { align-items: flex-start; margin-top: 8px; }
 .guide details { flex: 1; min-width: 220px; }
 .desks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .desks .btn { min-height: 44px; padding: 0 14px 0 10px; border-width: 1px; }
@@ -287,7 +294,7 @@ h2 + .question { margin-top: 16px; }
 .letter h4 { margin: 24px 0 8px; }
 .letter .when { color: var(--pine-soft); font: 400 16px/24px var(--ui); }
 .letter ul { columns: 2; column-gap: 32px; margin-bottom: 18px; padding-left: 20px; }
-.after-letter { display: grid; gap: 8px; max-width: 720px; margin: 24px auto 0; }
+.letter ~ :is(.doctor, .guide) { max-width: 720px; margin-inline: auto; }
 @starting-style {
   .letter.opens .wide > * { transform: rotateX(-180deg); }
   .letter.opens .wide .outside { transform: rotateX(0deg); }
@@ -300,6 +307,50 @@ h2 + .question { margin-top: 16px; }
 }
 @media (width < 600px) {
   .letter ul { columns: 1; }
+}
+
+/* The page for the doctor looks like the paper it is printed on. */
+.doctor { margin-top: 24px; padding: 26px 32px 28px; border: 1px solid var(--pine); border-radius: 3px; background: var(--paper); }
+.doctor > * + * { margin-top: 10px; }
+.doctor h3 { font-size: 26px; line-height: 32px; }
+.doctor h4 { margin-top: 22px; }
+.doctor .when { color: var(--pine-soft); }
+.doctor :is(th, td) { padding: 8px 16px 8px 0; border-bottom: 1px solid var(--line); line-height: 23px; vertical-align: top; overflow-wrap: anywhere; }
+.doctor thead th { border-bottom: 2px solid var(--pine); }
+.doctor thead th:first-child { width: 46%; }
+.doctor :is(th, td):last-child { padding-right: 0; white-space: nowrap; }
+.doctor td:last-child { color: var(--pine-soft); }
+.doctor time { white-space: nowrap; }
+.doctor ul { columns: 2; column-gap: 32px; padding: 0; list-style: none; }
+.doctor li { break-inside: avoid; overflow-wrap: anywhere; }
+.doctor .do { margin-top: 18px; }
+.notes { display: none; }
+@media (width < 600px) {
+  .doctor { padding: 18px 16px 20px; }
+  .doctor h3 { font-size: 23px; line-height: 29px; }
+  .doctor ul { columns: 1; }
+  /* The code stands under the medical name. */
+  .doctor table, .doctor :is(thead, tbody) { display: block; }
+  .doctor tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+  .doctor thead tr { border-bottom: 2px solid var(--pine); }
+  .doctor tr > * { width: auto !important; padding: 0; border: 0 !important; }
+  .doctor tr > :first-child { grid-row: 1 / 3; }
+  .doctor tr > :last-child { grid-column: 2; }
+}
+@page { margin: 12mm; }
+@media print {
+  :is(.skip, .head, .place, .news-line, .talk, .act, .guide, .end .do, main button), .doctor-only :is(.mid > h2, .letter, .question:not(:has(.doctor)), .question > :not(.doctor)) { display: none !important; }
+  :root[data-view="rooms"] .grid { display: block; padding: 0; }
+  main { display: block; min-height: 0; }
+  .room-of { padding: 0; background: none; }
+  .mid { width: auto; }
+  .doctor-only :is(.question, .doctor) { margin: 0; padding: 0; border: 0; max-width: none; }
+  .doctor { font-size: 15px; line-height: 22px; }
+  .doctor h4 { margin-top: 14px; }
+  .doctor :is(th, td) { padding-block: 5px; line-height: 21px; }
+  .end { padding: 10px 0 0; border: 0; }
+  .notes { display: block; }
+  .notes i { display: block; height: 28px; border-bottom: 1px solid var(--line); }
 }
 
 /* High contrast takes every background away, so what is drawn with one is drawn again in the colour of the text. */

@@ -164,7 +164,7 @@ test("the last round stands open and the ones before it fold, and the terms stay
   await page.reload();
   await press(page, "Open P1");
   await expect(contact(page).getByRole("definition")).toHaveText(agreed);
-  await expect(page.getByRole("button", { name: "Open the other family's page" })).toBeVisible();
+  for (const home of ["Read the letter as the parent", "Open the other family's page"]) await expect(page.getByRole("button", { name: home })).toBeVisible();
 });
 
 test("a contact ends only after a yes, and the page says how the two children could come back", async ({ page }) => {
@@ -207,9 +207,9 @@ test("on a phone each column still says whose child it is", async ({ page }) => 
 
 test("one thing at a time asks for the coordinator", async ({ page }) => {
   await atDahlia(page);
-  for (const step of ["Open P1", "Look closer", "Open a contact", "Ask both homes about the first package", "Ask both homes about the next package", "Send the letter to both families", "Open the other family's page"]) {
+  for (const step of ["Open P1", "Look closer", "Open a contact", "Ask both homes about the first package", "Ask both homes about the next package", "Send the letter to both families", "Read the letter as the parent"]) {
     await expect.poll(() => marigold(page)).toEqual([step]);
-    if (step.startsWith("Open the")) break;
+    if (step.startsWith("Read the")) break;
     await press(page, step);
   }
   await press(page, "Hide P1");
