@@ -25,13 +25,14 @@ const nextOf = home => ask => {
     ? `**Demo guide:** press “Sit at ${registries.find(one => one.id === desk)?.name}'s desk” under Sent to see the other side.` : "The demo guide under Sent says how to go on."}` };
 };
 
-/** This page answers a registry for the parent later, so the question shows by what before the signs go. Behind a paper there is no family that somebody could write to. @param {Home} home @returns {Partial<import("../page/parts.js").Asking>} */
+/** This page answers a registry for the parent later, so the question shows by what before the signs go, and nobody can say yes to wishes that it could not read. Behind a paper there is no family that somebody could write to. @param {Home} home @returns {Partial<import("../page/parts.js").Asking>} */
 const answersBy = home => {
-  const { terms, sample } = home.get(), wishes = terms[sample]?.kept;
+  const { samples, terms, sample } = home.get(), wishes = terms[sample]?.kept;
+  if (samples[sample]?.source === "published") return {};
   return wishes ? {
-    about: ["Your wishes for a first contact", "If a registry proposes one, this page answers for you by this list, and does not ask you again. This demo has filled it in. To change it, press Don't send and open Wishes.", "Next: your wishes"],
+    about: ["Your wishes for a first contact", "If a registry proposes one, this page answers for you by this list, and does not ask you again. This demo filled it in to begin with. To change it, press Don't send and open Wishes.", "Next: your wishes"],
     details: Object.fromEntries(inWords(wishes)),
-  } : {};
+  } : { confirm: undefined, warning: "This page could not read your wishes for a first contact yet, so nothing will be sent. Try again in a moment." };
 };
 
 /**
@@ -41,12 +42,13 @@ const answersBy = home => {
  */
 export const dialogsOf = home => ({
   ask_registries: (/** @type {{ registries: string[], signs: string[] }} */ { registries, signs }) => {
-    const { ready } = home, right = same(registries, ready().registries) && same(signs, ready().signs), answers = right ? answersBy(home) : {};
+    const { ready } = home, right = same(registries, ready().registries) && same(signs, ready().signs);
+    const answers = right ? { confirm: "Send the signs", ...answersBy(home) } : { warning: "This is not what is ticked on the page, so nothing will be sent." };
     return {
       title: "Send this question?", sentence: "Only these signs go to these registries: no story and no name. You can take them back at any time.", decline: "Don't send",
-      lists: [[`These ${signs.length} signs go`, signs], ["These stay here", ["The story", "Every name", "Where the family lives", ...(answers.about ? ["Your list of wishes"] : [])]]],
+      lists: [[`These ${signs.length} signs go`, signs], ["These stay here", ["The story", "Every name", "Where the family lives", ...("about" in answers ? ["Your list of wishes"] : [])]]],
       to: `To ${registries.join(", ")}, under the rules shown on this page. In this demo nobody can read them after 72 hours.`,
-      ...answers, ...(right ? { confirm: "Send the signs" } : { warning: "This is not what is ticked on the page, so nothing will be sent." }),
+      ...answers,
     };
   },
   take_back: (/** @type {{ ask: string, registries: string[] }} */ { ask, registries }) => {

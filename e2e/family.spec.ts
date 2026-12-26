@@ -113,7 +113,7 @@ test("before the signs go, the question shows by which wishes the page answers l
   await tick(page, [...GIRL.slice(0, 4), "Aster"]);
   await press(page, "Ask 1 registry about 4 signs");
   const words = letter(page).getByText("this page answers for you by this list, and does not ask you again."), told = letter(page).locator("dl > div"), tellsFirst = told.filter({ hasText: "What they tell first" });
-  await expect(words).toContainText("This demo has filled it in. To change it, press Don't send and open Wishes.");
+  await expect(words).toContainText("This demo filled it in to begin with. To change it, press Don't send and open Wishes.");
   await expect(told).toHaveCount(6);
   await expect(tellsFirst).toHaveText(/^What they tell first\s*Only the signs the children share; Parents' first names too$/);
   await press(page, "Don't send");
