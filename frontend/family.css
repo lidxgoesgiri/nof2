@@ -324,7 +324,8 @@ main:has(.guide) .act { border-top-style: dashed; }
 .doctor ul { columns: 2; column-gap: 32px; padding: 0; list-style: none; }
 .doctor li { break-inside: avoid; overflow-wrap: anywhere; }
 .doctor .do { margin-top: 18px; }
-.notes { display: none; }
+.doctor .do p { flex: 1 1 300px; }
+.room-to-write { display: none; }
 @media (width < 600px) {
   .doctor { padding: 18px 16px 20px; }
   .doctor h3 { font-size: 23px; line-height: 29px; }
@@ -339,18 +340,21 @@ main:has(.guide) .act { border-top-style: dashed; }
 }
 @page { margin: 12mm; }
 @media print {
-  :is(.skip, .head, .place, .news-line, .talk, .act, .guide, .end .do, main button), .doctor-only :is(.mid > h2, .letter, .question:not(:has(.doctor)), .question > :not(.doctor)) { display: none !important; }
+  :is(.skip, .head, .place, .news-line, .talk, .act, .guide, .end .do, .doctor .do, main button), .doctor-only :is(.mid > h2, .letter, .question:not(:has(.doctor)), .question > :not(.doctor)) { display: none !important; }
   :root[data-view="rooms"] .grid { display: block; padding: 0; }
   main { display: block; min-height: 0; }
   .room-of { padding: 0; background: none; }
   .mid { width: auto; }
   .doctor-only :is(.question, .doctor) { margin: 0; padding: 0; border: 0; max-width: none; }
-  .doctor { font-size: 15px; line-height: 22px; }
-  .doctor h4 { margin-top: 14px; }
-  .doctor :is(th, td) { padding-block: 5px; line-height: 21px; }
-  .end { padding: 10px 0 0; border: 0; }
-  .notes { display: block; }
-  .notes i { display: block; height: 28px; border-bottom: 1px solid var(--line); }
+  /* Twelve signs and a letter still leave some room on one sheet of US Letter, the shorter of the two. */
+  .doctor { font-size: 15px; line-height: 21px; }
+  .doctor > * + * { margin-top: 7px; }
+  .doctor h4 { margin-top: 12px; }
+  .doctor p { max-width: none; }
+  .doctor :is(th, td) { padding-block: 4px; line-height: 20px; }
+  .end { padding: 8px 0 0; border: 0; }
+  .room-to-write { display: block; }
+  .room-to-write i { display: block; height: 27px; border-bottom: 1px solid var(--line); }
 }
 
 /* High contrast takes every background away, so what is drawn with one is drawn again in the colour of the text. */

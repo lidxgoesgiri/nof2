@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { after, before, test } from "node:test";
 import { SITE_IDS } from "../backend/src/platform/directory.ts";
+import measure from "../backend/data/measure.json" with { type: "json" };
 import { build, networksOf } from "./build.mjs";
 
 // What no page may say, whoever changes a sentence later.
@@ -44,6 +45,11 @@ test("no page says what this demo must not say", () => {
   const all = [...pages, ...programs, ...asked, ...actions];
   assert.ok(pages.length === 16 && all.reduce((sum, [, texts]) => sum + texts.length, 0) > 500, "the sentences are read");
   assert.deepEqual(all.flatMap(([where, texts]) => texts.flatMap(words => NEVER.filter(([, rule]) => rule.test(words)).map(([why]) => `${where}: "${words.slice(0, 140)}" (${why})`))), []);
+});
+
+test("the page for the doctor names the numbers that were measured", () => {
+  const least = (says: string) => Math.round(100 * Math.min(...measure.in_other_words.find(row => row.says === says)!.true_pairs_flagged)), sheet = written("page/panel-doctor.js").join(" ");
+  assert.match(sheet, new RegExp(`found ${least("at most 8 medical names")} of 100 children with the same disease .* and ${least("at most 8 everyday names")} by everyday names`));
 });
 
 test("a family is not told that there might be somebody", () => {
