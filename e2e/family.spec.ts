@@ -1,12 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { ask, BOY, changed, child, fits, GIRL, inSight, letter, lookAgain, marigold, press, question, room, says, takeBack, tick, WAY } from "./story.ts";
+import { ask, BOY, changed, child, fits, GIRL, inSight, letter, lookAgain, marigold, press, question, room, says, send, takeBack, tick, WAY } from "./story.ts";
 
 // The rooms of a family's home: what a parent finds there, and what the page does when something goes another way.
 const bar = (page: Page) => page.locator(".act"), ticked = (page: Page) => page.getByRole("checkbox", { checked: true }), marked = (page: Page) => page.getByRole("checkbox", { name: / from / });
 const guide = (page: Page) => page.getByRole("complementary", { name: "Demo guide" });
 const talks = (page: Page) => expect(page.getByPlaceholder("Type a request…")).toBeVisible();
-/** Says yes in the dialog that stands open. */
-const sendIt = (page: Page) => letter(page).getByRole("button", { name: "Send the signs" }).click();
 
 /** The page that a parent can take along to the doctor. */
 const sheet = (page: Page) => page.getByRole("article", { name: "A page for the doctor" });
@@ -110,13 +108,12 @@ test("every room has an address, Back leaves one room, and a room begins at its 
   await expect(page.getByText("No question sent yet. Tick signs and registries under New question.")).toBeVisible();
 });
 
-test("before the signs go, the parent reads by which wishes the page answers later, and can change them first", async ({ page }) => {
+test("before the signs go, the question shows by which wishes the page answers later, and the parent can change them first", async ({ page }) => {
   await page.goto("/#question");
   await tick(page, [...GIRL.slice(0, 4), "Aster"]);
   await press(page, "Ask 1 registry about 4 signs");
-  const head = letter(page).getByText("If a registry proposes a first contact, this page answers for you by the wishes below, and does not ask you again."), told = letter(page).locator("dl > div"), tellsFirst = told.filter({ hasText: "What they tell first" });
-  // Whoever does not read to the end of the question has seen this.
-  await expect.poll(() => inSight(head)).toBe(true);
+  const words = letter(page).getByText("this page answers for you by this list, and does not ask you again."), told = letter(page).locator("dl > div"), tellsFirst = told.filter({ hasText: "What they tell first" });
+  await expect(words).toContainText("This demo filled it in at first. Change it any time under Wishes.");
   await expect(told).toHaveCount(6);
   await expect(tellsFirst).toHaveText(/^What they tell first\s*Only the signs the children share; Parents' first names too$/);
   await press(page, "Don't send");
@@ -135,8 +132,51 @@ test("before the signs go, the parent reads by which wishes the page answers lat
   await tick(page, ["Aster"]);
   await press(page, "Ask 1 registry about 9 signs");
   await expect(letter(page).getByRole("listitem")).toHaveCount(9 + 3);
-  await expect(head).toHaveCount(0);
+  await expect(words).toHaveCount(0);
   await expect(told).toHaveCount(0);
+});
+
+for (const [width, height] of [[1440, 900], [1366, 641], [1280, 720], [1024, 768], [768, 1024]] as const) test(`the signs, the wishes and the yes are in sight at once at ${width} × ${height}`, async ({ page }) => {
+  await page.setViewportSize({ width, height });
+  await page.goto("/#question");
+  await tick(page, GIRL);
+  await press(page, "Tick all 6 registries");
+  await press(page, "Ask 6 registries about 7 signs");
+  for (const one of [...await letter(page).getByRole("listitem").all(), ...await letter(page).locator("dl > div").all(), letter(page).getByRole("button", { name: "Send the signs" })]) await expect.poll(() => inSight(one), (await one.textContent())!).toBe(true);
+});
+
+for (const [width, height] of [[393, 659], [375, 667], [360, 640], [320, 568]] as const) test(`where the wishes have no room beside the signs, the yes comes after them, at ${width} × ${height}`, async ({ page }) => {
+  const written: string[] = [];
+  page.on("request", request => { if (request.method() === "PUT") written.push(request.url()); });
+  await page.setViewportSize({ width, height });
+  await page.goto("/#question");
+  await tick(page, GIRL);
+  await press(page, "Tick all 6 registries");
+  await press(page, "Ask 6 registries about 7 signs");
+  const yes = letter(page).locator(".main"), wishes = letter(page).getByRole("heading", { name: "Your wishes for a first contact" });
+  await expect(yes).toHaveText("Next: your wishes");
+  // A finger that taps twice sends nothing.
+  await yes.dblclick();
+  await expect(wishes).toBeFocused();
+  await expect.poll(() => inSight(wishes)).toBe(true);
+  await expect(yes).toHaveText("Send the signs");
+  if (width > 360) expect(await inSight(letter(page).locator("dl > div").last()), "the whole list is in sight").toBe(true);
+  expect(written).toEqual([]);
+  await yes.click();
+  await says(page, "All 6 registries have it, sealed.");
+  expect(written).toHaveLength(1);
+
+  // Whoever reads to the end by themselves is not sent there again. A window that is turned has the yes at the end of everything.
+  await takeBack(page, "A1");
+  for (const read of [() => letter(page).locator("dl > div").last().scrollIntoViewIfNeeded(), () => page.setViewportSize({ width: 740, height: width })]) {
+    await room(page, "New question");
+    await press(page, "Ask 6 registries about 7 signs");
+    await expect(yes).toHaveText("Next: your wishes");
+    await read();
+    await expect(yes).toHaveText("Send the signs");
+    await press(page, "Don't send");
+    await page.setViewportSize({ width, height });
+  }
 });
 
 test("without a yes nothing leaves the page, and the ticks stay", async ({ page }) => {
@@ -147,7 +187,7 @@ test("without a yes nothing leaves the page, and the ticks stay", async ({ page 
   await press(page, "Ask 1 registry about 4 signs");
   // It opens on its heading, so a stray Enter presses nothing.
   await page.keyboard.press("Enter");
-  await expect(letter(page).getByRole("listitem")).toHaveText([...GIRL.slice(0, 4), "The story", "Every name", "Where the family lives"]);
+  await expect(letter(page).getByRole("listitem")).toHaveText([...GIRL.slice(0, 4), "The story", "Every name", "Where the family lives", "Your list of wishes"]);
   await expect(letter(page).getByText("To Aster, under the rules shown on this page. In this demo nobody can read them after 72 hours.")).toBeVisible();
   await letter(page).getByRole("button", { name: "Don't send" }).click();
   await says(page, "Nothing was sent. Your ticks are still here.");
@@ -196,7 +236,7 @@ test("while a family waits, one page can go along to the doctor, and nothing els
   for (const sign of (await signs.all()).slice(0, 12)) await sign.check();
   await press(page, "Tick all 6 registries");
   await press(page, "Ask 6 registries about 12 signs");
-  await sendIt(page);
+  await send(page);
   await expect(sheet(page)).toHaveCount(0);
   await press(page, "Show a page for the doctor");
   await expect(sheet(page).getByRole("row")).toHaveCount(1 + 12);
@@ -248,7 +288,7 @@ test("a child from a paper has no doctor to visit", async ({ page }) => {
   await press(page, "Tick all 9 signs");
   await press(page, "Tick all 6 registries");
   await press(page, "Ask 6 registries about 9 signs");
-  await sendIt(page);
+  await send(page);
   await expect(question(page, "A1").getByRole("region", { name: "What happens next" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Show a page for the doctor" })).toHaveCount(0);
 });
@@ -269,7 +309,7 @@ test("a question goes to the registries its dialog named, and to no other one th
   await lookAgain(page);
   await expect(page.locator("#registry-reg-1")).toBeChecked();
   const sent = page.waitForRequest(request => request.method() === "PUT");
-  await sendIt(page);
+  await send(page);
   expect((await sent).postDataJSON().registries.map(({ id }: { id: string }) => id)).toEqual(["reg-2", "reg-3", "reg-4", "reg-5", "reg-6"]);
 });
 
@@ -280,7 +320,7 @@ for (const [width, height] of [[1366, 641], [390, 664], [375, 667], [360, 640]] 
   await press(page, "Tick all 6 registries");
   await press(page, "Ask 6 registries about 7 signs");
   await expect(letter(page).getByText("To Aster, Birch, Cedar, Dahlia, Elm, Fern, under the rules shown on this page.")).toBeInViewport({ ratio: 1 });
-  await expect(letter(page).getByRole("button", { name: "Send the signs" })).toBeInViewport({ ratio: 1 });
+  await expect(letter(page).getByRole("button", { name: width > 900 ? "Send the signs" : "Next: your wishes" })).toBeInViewport({ ratio: 1 });
 });
 
 test("the skip link leaves the address of the room, so loading the page again opens the same one", async ({ page }) => {
@@ -333,7 +373,7 @@ test("a question that could not be sent stays on the page, and sending it again 
   // The question gets through. Its answer does not.
   await page.route("**/api/v1/asks/*", async route => { await route.fetch(); await route.abort(); });
   await press(page, "Ask 6 registries about 7 signs");
-  await sendIt(page);
+  await send(page);
   const failed = "Nothing changed on this page. This site did not answer. Check your connection and press the button again.";
   await expect(bar(page)).toContainText(failed);
   await says(page, failed);
@@ -341,7 +381,7 @@ test("a question that could not be sent stays on the page, and sending it again 
   await expect(ticked(page)).toHaveCount(13);
   await page.unroute("**/api/v1/asks/*");
   await press(page, "Ask 6 registries about 7 signs");
-  await sendIt(page);
+  await send(page);
   await says(page, "All 6 registries have it, sealed.");
   await expect(page.locator("main").getByRole("article")).toHaveCount(1);
 });
@@ -367,7 +407,7 @@ test("the guide's desk opens when the question has arrived there, and the page s
   await tick(page, GIRL);
   await press(page, "Tick all 6 registries");
   await press(page, "Ask 6 registries about 7 signs");
-  await sendIt(page);
+  await send(page);
   await says(page, "Your question is on its way. Its state is under Sent.");
   await expect(question(page, "A1").getByText(/ has it, sealed\.$/)).toHaveCount(5);
   await expect(question(page, "A1").getByText("Dahlia did not get it yet. This page keeps trying.")).toHaveCount(1);
@@ -467,7 +507,7 @@ test("a registry that changed its rules turns the question down until the parent
   await tick(page, GIRL);
   await press(page, "Tick all 6 registries");
   await press(page, "Ask 6 registries about 7 signs");
-  await sendIt(page);
+  await send(page);
   const asked = question(page, "A1");
   await expect(asked.getByText("Dahlia changed its rules after you read them. Read the new rules, then agree or leave it.")).toBeVisible();
   await expect(asked.getByRole("link", { name: /^Read all rules of Dahlia/ })).toHaveAttribute("href", "http://localhost:4106");
@@ -487,7 +527,7 @@ test("what a registry calls itself is shown as it is written, also when it is lo
   await tick(page, [...GIRL.slice(0, 4), name]);
   await press(page, "Ask 1 registry about 4 signs");
   await expect(letter(page).getByText(`To ${name}, under the rules shown on this page.`)).toBeVisible();
-  await sendIt(page);
+  await send(page);
   await expect(question(page, "A1").getByText(`${name} has it, sealed.`)).toHaveCount(1);
   await expect(page.locator("main b b")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
@@ -543,7 +583,7 @@ test("one thing at a time asks for the parent", async ({ page }) => {
   await tick(page, []);
   await page.getByRole("checkbox", { name: /^Tremor/ }).check();
   await press(page, "Ask 6 registries about 7 signs");
-  await sendIt(page);
+  await send(page);
   await expect.poll(() => marigold(page)).toEqual(["Sit at Dahlia's desk"]);
   await room(page, "Wishes");
   await expect.poll(() => marigold(page)).toEqual([]);
@@ -558,7 +598,7 @@ for (const width of [1440, 1200, 1024, 900, 640, 375, 320]) test(`every room fit
   await says(page, "The assistant marked 7 signs. Tick the ones that are right.");
   await fits(page, "New question");
   for (const step of ["Tick the 7 marked signs", "Tick all 6 registries", "Ask 6 registries about 7 signs"]) await press(page, step);
-  await sendIt(page);
+  await send(page);
   await press(page, "See what each registry holds of A1");
   await expect(page.getByRole("table", { name: /^What each registry holds/ })).toBeVisible();
   await press(page, "Show a page for the doctor");

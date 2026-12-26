@@ -39,12 +39,19 @@ export const question = (page: Page, name: string) => page.getByRole("article", 
 /** The question that is about to leave, as the parent reads it. */
 export const letter = (page: Page) => page.getByRole("dialog", { name: "Send this question?" });
 
+/** Says yes to the question that is about to leave. Where a window has no room for the wishes, the button leads to them first. */
+export const send = async (page: Page) => {
+  const yes = letter(page).locator(".main");
+  if (await yes.textContent() === "Next: your wishes") await yes.click();
+  await letter(page).getByRole("button", { name: "Send the signs" }).click();
+};
+
 /** Ticks signs, asks every registry, and says yes to exactly that. */
 export const ask = async (page: Page, signs: string[]) => {
   await tick(page, signs);
   await press(page, "Tick all 6 registries");
   await press(page, `Ask 6 registries about ${signs.length} signs`);
-  await letter(page).getByRole("button", { name: "Send the signs" }).click();
+  await send(page);
   await says(page, "All 6 registries have it, sealed.");
   await expect(page).toHaveURL(/#sent$/);
 };
