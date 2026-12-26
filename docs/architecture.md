@@ -78,6 +78,8 @@ A room is drawn by functions that return HTML. Whatever comes from a server, a v
 
 Buttons and agents go through the same steps ([`home.js`](../agents/page/home.js), [`desk.js`](../agents/page/desk.js)). What an agent does stands on the page at once, and a button that is pressed twice counts once.
 
+The contest's runtime asks about every other site on a card of its own, one after the other. Our page reads what its agents want before the runtime acts on it, waits for those that still think, and puts all of it on one card ([`consent.js`](../agents/page/consent.js)). A yes covers the sites and the words on that card until the assistant has answered. Whoever wants to choose gets the runtime's own card for each site.
+
 On the front page the stylesheet does the moving, and a small script only measures and starts it ([`landing.js`](../agents/page/landing.js)). Its scenes follow the scrolling in browsers that can do that, and stand still and complete in the others.
 
 ## When something breaks

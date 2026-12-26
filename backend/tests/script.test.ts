@@ -68,6 +68,14 @@ test("the clerk names the terms, and what is in the way, in the words of the pag
   assert.equal(hears(CLERK, "Settle the contact terms for this pair.", [["website_draft_package", late], ["courier_listed", "The home did not answer."], ["website_draft_package", late]]), "The listed family's home did not answer. Ask me again in a moment.");
 });
 
+test("a no is answered in one sentence, and what a program says about itself never reaches a person", () => {
+  const no = JSON.stringify({ action: "http://localhost:4101/family_helper#take_back", status: "cancelled", message: "Customer declined; nothing was submitted." }), asked = { ok: true, ready: { signs: ["a", "b", "c", "d"], registries: ["Aster"] }, asks: [{ ask: "A1", envelopes: [{ registry: "Aster", state: "sealed" }] }] };
+  for (const [words, tool] of [["Ask the registries I ticked.", "website_ask_registries"], ["Take my question back.", "website_take_back"]] as const) {
+    assert.equal(hears(HELPER, words, [["website_show_asks", asked], [tool, no]]), "You said no, so nothing changed.");
+    for (const text of ['Error from tool: TypeError: cannot read "x"', JSON.stringify({ action: "http://localhost:4101/family_helper#take_back", status: "unknown" }), ""]) assert.equal(hears(HELPER, words, [["website_show_asks", asked], [tool, text]]), "That did not work as it should. Look at the page to see where things stand, then ask me again.");
+  }
+});
+
 test("no reason reaches a person as a code", () => {
   const codes = ["no_open_contact", "no_such_pair", "no_family", "offline", "rate-limited", "unavailable", "no-seat", "door-closed", "too-many-proposals", "something_new"];
   const said = codes.flatMap(reason => [

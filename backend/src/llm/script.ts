@@ -22,7 +22,7 @@ const STORIES: [quote: string, phrase: string][] = [
 const RULES: [about: RegExp, number: string][] = [[/compan|share/i, "4"], [/research/i, "3"], [/take.*back/i, "6"], [/\bcontact/i, "5"], [/who.*read/i, "2"], [/how long|keep/i, "1"]];
 const LETTERS = /letters only/i, REFUSED = "The coordinator did not allow this call.";
 /** Longer than the piece of a request that the runtime puts on a consent card by itself. */
-const COMPANIES = "Do you share questions with companies? A parent wants to know this before asking about a child, and does not want a company to read the signs. Please name the section of your rules that says so.";
+const COMPANIES = "Do you share questions with companies? A parent does not want a company to read a child's signs. Please name the section of your rules that says so.";
 /** What is in the way, by the reason an action gives. */
 const WHY: Record<string, string> = {
   no_open_contact: "There is no open contact yet. Open the pair, choose Look closer, and open a contact. Then ask me again.",
@@ -33,8 +33,10 @@ const WHY: Record<string, string> = {
   "too-many-proposals": "One of the homes has answered as many packages as it takes for one contact.",
   "rate-limited": "Too many requests came from here. Wait a few minutes, then ask me again.",
 };
-/** Why nothing happened, when nothing did. */
-const trouble = ({ text, result }: Turn["answers"][number]) => result?.ok === true ? undefined : result?.reason ? `Nothing changed. ${WHY[result.reason] ?? "This site did not answer as it should. Load the page again, then ask me once more."}` : `Nothing happened. ${text.slice(0, 200)}`;
+/** Why nothing happened, when nothing did. What else a program says about itself is not for a person to read. */
+const trouble = ({ text, result }: Turn["answers"][number]) => result?.ok === true ? undefined
+  : result?.reason ? `Nothing changed. ${WHY[result.reason] ?? "This site did not answer as it should. Load the page again, then ask me once more."}`
+  : text.includes('"status":"cancelled"') ? "You said no, so nothing changed." : "That did not work as it should. Look at the page to see where things stand, then ask me again.";
 
 const names = (all: string[]) => new Intl.ListFormat("en-GB").format(all);
 /** Who fits a parent who wants no companies, who does not, and whom the helper could not ask. */
