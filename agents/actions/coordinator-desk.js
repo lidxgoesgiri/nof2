@@ -1,6 +1,6 @@
 import { failed } from "../page/api.js";
 import { desk } from "../page/desk.js";
-import { TERMS } from "../page/terms.js";
+import { inWords as termsInWords, TERMS } from "../page/terms.js";
 import { NOTHING, register, takes } from "./schema.js";
 
 const PAIR = { type: "string", minLength: 2, maxLength: 4, description: "The short name of the pair, such as P1." };
@@ -42,11 +42,13 @@ export const actionsOf = desk => [
     },
   }, {
     name: "draft_package", effect: "read", slyData: { reads: ["asker_answer", "listed_answer"], writes: ["asker_door", "listed_door", "package"] },
-    description: "Work out the next package of contact terms from what the two homes answered, and hand it to the couriers privately. Fixed rules decide, not a model. Sends no letter.",
+    description: "Work out the next package of contact terms from what the two homes answered, and hand it to the couriers privately. in_words is the package as a person reads it. Fixed rules decide, not a model. Sends no letter.",
     inputSchema: takes({ prefer: { ...takes(Object.fromEntries(Object.entries(TERMS).map(([term, { options }]) => [term, { type: "string", enum: Object.keys(options) }])), []), description: "Only what the coordinator asked for in their own words." } }, []),
     execute: async ({ prefer }, { slyData: { asker_answer: asker, listed_answer: listed } }) => {
       const { contact, result } = await desk.propose({ asker, listed }, prefer);
-      return result.ok ? { ...result, sly_data: { asker_door: contact.asker.door, listed_door: contact.listed.door, package: result.package } } : failed(result);
+      if (!result.ok) return failed(result);
+      const { package: terms, none_left } = result;
+      return { ...result, none_left: none_left && TERMS[none_left].label, in_words: termsInWords(terms).map(line => line.join(": ")), sly_data: { asker_door: contact.asker.door, listed_door: contact.listed.door, package: terms } };
     },
   },
 ];

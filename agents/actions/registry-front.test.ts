@@ -14,7 +14,8 @@ test("every registry's agent reads the same rules as its page, without a seat", 
     const { call, visitor } = browserAt(sites, id), { ok, ...policy } = await use(frontActions(call), "read_policy"), page = (await visitor.get("/policy")).body;
     assert.deepEqual([ok, Object.keys(policy)], [true, ["registry", "version", "language", "facts", "sections", "demo_note"]]);
     assert.deepEqual([policy.registry, policy.version, policy.facts], [page.name, page.version, page.facts], id);
-    assert.deepEqual(policy.sections, page.sections.map(({ id, title, text }: Record<string, string>) => ({ id, title, text })), id);
+    // Rules in another language come with the English the registry wrote itself, so no agent has to translate them on its own.
+    assert.deepEqual(policy.sections, page.sections.map(({ id, title, text, title_en, text_en }: Record<string, string>) => ({ id, title, text, ...(page.language !== "en" && { title_en, text_en }) })), id);
   }
 });
 

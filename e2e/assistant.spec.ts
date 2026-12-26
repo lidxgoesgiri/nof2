@@ -50,7 +50,7 @@ test("the page stays where it is while somebody talks to the assistant beside it
     expect(await place(), `after typing, ${width} px`).toBe(400);
     await page.keyboard.press("Enter");
     for (const name of ["Aster", "Birch", "Cedar", "Dahlia", "Elm", "Fern"]) await click(card(page, name).getByRole("button", { name: "Allow", exact: true }));
-    await expect(talk(page)).toContainText("Fern, section F4: ");
+    await expect(talk(page)).toContainText("Fern (section F4). They share questions with nobody outside.");
     await expect(message(page)).toBeFocused();
     expect(await place(), `after six permissions, ${width} px`).toBe(400);
   }
@@ -121,6 +121,27 @@ test("in the column, all three answers to a question about another site are in s
       await expect(button, `${name}, ${width} × ${height}, ${opened ? "questions open" : "questions folded"}`).toBeInViewport({ ratio: 1 });
       await expect(button, "it can be pressed, but can it be seen?").toHaveCSS("opacity", "1");
     }
+  }
+});
+
+test("an answer with lists, a table and a word that never ends fits into the conversation", async ({ page }) => {
+  // The script writes little more than sentences. A real model formats what it says, so here one is played.
+  const content = ["1. **Birch** keeps a question for 90 days.", "2. **Cedar** never uses a question in research, and that line is longer than the column is wide.", "", "| Registry | Fits | Section | Keeps it |", "|---|---|---|---|", "| Aster | No, it shares questions with companies | A4 | five years |", "", `See https://example.org/${"rules".repeat(20)}`].join("\n");
+  await page.route("**/chat/completions", route => {
+    const model = "played", choice = (rest: object) => `data: ${JSON.stringify({ model, choices: [{ index: 0, ...rest }] })}\n\n`;
+    return route.request().postDataJSON().stream ? route.fulfill({ contentType: "text/event-stream", body: `${choice({ delta: { role: "assistant", content } })}${choice({ delta: {}, finish_reason: "stop" })}data: [DONE]\n\n` })
+      : route.fulfill({ json: { model, choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }] } });
+  });
+  for (const [width, height] of [[1440, 900], [1024, 768], [375, 812]] as const) {
+    await visit(page, width, height);
+    await askFromPage(page, COMPANIES);
+    if (width < 1200) await show(page).click();
+    const table = talk(page).getByRole("table");
+    await expect(table).toBeVisible();
+    // Only the table may be wider than the conversation, because it has a scroll bar of its own.
+    expect(await talk(page).evaluate(log => { const edge = log.getBoundingClientRect().right; return [...log.querySelectorAll(".ns-msg.bot, .ns-msg.bot :is(p, li)")].filter(one => one.getBoundingClientRect().right > edge + 1).length; }), `cut off at ${width}`).toBe(0);
+    expect(await talk(page).getByRole("list").evaluate(list => [getComputedStyle(list).listStyleType, parseFloat(getComputedStyle(list).paddingLeft) >= 20]), "its numbers can be read").toEqual(["decimal", true]);
+    await expect(table).toHaveCSS("font-size", "15px");
   }
 });
 

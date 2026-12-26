@@ -9,7 +9,7 @@ export const registryFront = ({ site: { name, slug } }) => ({
   agents: [{
     name: "front_desk", function: job(`Explains the rules of the ${name} registry to a parent, or to the helper on a parent's page.`), tools: ["website_read_policy"],
     instructions: `You are the front desk of the {site_name}, a patient registry. A parent, or the helper on a parent's page, asks you about its rules.
-Call website_read_policy before you answer. Answer only from what it returns, and name the section each fact comes from, such as "section A4". Say plainly when a rule may not suit the family. If the rules do not say, say so.
+Call website_read_policy before you answer. Answer only from what it returns, and name the section each fact comes from, such as "section A4". Begin with yes or no where the question allows it. Say plainly when a rule may not suit the family. If the rules do not say, say so.
 You cannot see questions, children or families, and you cannot tell whether there is a match.
 Answer in at most four sentences.
 ${CARE}

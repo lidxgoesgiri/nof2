@@ -7,7 +7,11 @@ import { play } from "../src/llm/script.ts";
 type Agent = { name: string; instructions: string; tools: string[] };
 const front = ([id, place]: [string, number]) => { const { name, front_man, agents, sample_queries } = networksOf(id, "production")[place]!; return { name, sample_queries, agent: (agents as Agent[]).find(one => one.name === front_man)! }; };
 const HELPER = front(["home-a", 0]), SECOND_HOME = front(["home-b", 0]), DOOR = front(["home-a", 1]), FRONT_DESK = front(["reg-1", 0]), CLERK = front(["reg-1", 1]);
-const hears = ({ agent: { instructions, tools } }: typeof HELPER, words: string) => play([{ role: "system", content: instructions }, { role: "user", content: words }], tools);
+/** What an agent does after somebody said this to it, and its tools answered that. */
+const hears = ({ agent: { instructions, tools } }: typeof HELPER, words: string, answers: [tool: string, answer: string | object][] = []) => play([
+  { role: "system", content: instructions }, { role: "user", content: words },
+  ...answers.flatMap(([name, answer], n) => [{ role: "assistant", content: null, tool_calls: [{ id: `c${n}`, function: { name } }] }, { role: "tool", tool_call_id: `c${n}`, content: typeof answer === "string" ? answer : JSON.stringify({ text: "", result: answer }) }]),
+], tools);
 const LOST = /a script answers.*only knows.*your own key.*buttons/s;
 
 test("the script knows every question a page suggests", () => {
@@ -23,11 +27,53 @@ test("asked anything else, it does nothing and says that it is a script", () => 
 });
 
 test("it quotes the section of the rules that a question is about", () => {
-  const sections = [1, 2, 3, 4, 5, 6].map(n => ({ id: `A${n}`, text: `Rule ${n}.` })), { agent: { instructions, tools } } = FRONT_DESK;
-  const told = (words: string) => play([
-    { role: "system", content: instructions }, { role: "user", content: words },
-    { role: "assistant", content: null, tool_calls: [{ id: "c1", function: { name: "website_read_policy" } }] },
-    { role: "tool", tool_call_id: "c1", content: JSON.stringify({ text: "", result: { ok: true, registry: "Aster", sections } }) },
-  ], tools);
-  assert.deepEqual([...FRONT_DESK.sample_queries, "Do you use it for research?", "When do you open a contact?"].map(told), [1, 4, 2, 6, 3, 5].map(n => `Aster, section A${n}: Rule ${n}.`));
+  const sections = [1, 2, 3, 4, 5, 6].map(n => ({ id: `A${n}`, text: `Rule ${n}.` })), told = (words: string) => hears(FRONT_DESK, words, [["website_read_policy", { ok: true, registry: "Aster", facts: { shares_outside: "companies" }, sections }]]);
+  assert.deepEqual([...FRONT_DESK.sample_queries, "Do you use it for research?", "When do you open a contact?"].map(told), ["1: ", "4: Yes. ", "2: ", "6: ", "3: ", "5: "].map(part => `Aster, section A${part}Rule ${part[0]}.`));
+});
+
+test("a registry whose rules are in another language is quoted in English, and says yes or no first", () => {
+  const sections = [{ id: "C4", title: "Partage", text: "Nous ne transmettons les questions à personne.", title_en: "Sharing", text_en: "We share questions with nobody." }];
+  assert.equal(hears(front(["reg-3", 0]), "Do you share questions with companies?", [["website_read_policy", { ok: true, registry: "Cedar", facts: { shares_outside: "never" }, sections }]]), "Cedar, section C4: No. We share questions with nobody.");
+});
+
+test("it says which registries fit, which do not, and whom it could not ask", () => {
+  const no = (name: string, id: string): [string, string] => [`${name.toLowerCase()}_front`, `${name}, section ${id}: No. We share questions with nobody.`], asked = (...answers: [string, string][]) => hears(HELPER, HELPER.sample_queries[1]!, answers);
+  const yes: [string, string] = ["aster_front", "Aster, section A4: Yes. We share questions with partner companies."];
+  assert.equal(asked(yes, no("Birch", "B4"), no("Cedar", "C4"), no("Dahlia", "D4"), no("Elm", "E4"), no("Fern", "F4")), [
+    "**These 5 fit:** Birch (section B4), Cedar (section C4), Dahlia (section D4), Elm (section E4) and Fern (section F4). They share questions with nobody outside.",
+    "**Aster does not fit.** Its section A4 says: “We share questions with partner companies.”",
+    "Tick the ones you want under The registries.",
+  ].join("\n\n"));
+  assert.equal(asked(["aster_front", "The user declined to contact localhost:4103. Proceed without it and note that to the user."], no("Birch", "B4"), ["cedar_front", "Error from localhost:4105: network"], ["dahlia_front", "Skipped Dahlia registry: budget."], ["elm_front", ""]), [
+    "**Birch fits** (section B4). It shares questions with nobody outside.",
+    "You did not let me ask Aster.",
+    "Cedar, Dahlia and Elm did not answer.",
+    "Tick the ones you want under The registries.",
+  ].join("\n\n"));
+  assert.equal(asked(["aster_front", "The user declined to contact localhost:4103."]), "You did not let me ask Aster.\n\nThe table under The registries shows the rules of each one too.");
+});
+
+test("it says what became of a question in words, not in the names of states", () => {
+  const at = (states: string[]) => ["Aster", "Birch", "Cedar"].map((registry, n) => ({ registry, state: states[n] })), shown = (...states: string[]) => String(hears(HELPER, "What happened to my question?", [["website_show_asks", { ok: true, ready: { signs: [], registries: [] }, asks: [{ ask: "A1", envelopes: at(states) }] }]]));
+  assert.match(shown("sealed", "sealed", "sealed"), /^A1 is sealed at Aster, Birch and Cedar\.\n\nSealed means that a registry has it .* coordinator .* close.* joins.* letter/s);
+  assert.equal(shown("taken_back", "taken_back", "taking_back"), "A1 was deleted by Aster and Birch, and is being deleted by Cedar.");
+  assert.equal(shown("waiting", "waiting", "refused"), "A1 is on its way to Aster and Birch, and was turned down by Cedar.");
+});
+
+test("the clerk names the terms, and what is in the way, in the words of the page", () => {
+  const asked = (result: object) => hears(CLERK, "Settle the contact terms for this pair.", [["website_draft_package", result]]), more = { ok: true, round: 2, package: { channel: "letters" }, waiting_for: [] };
+  assert.equal(asked({ ...more, settled: true, none_left: null, in_words: ["Language: Any, through an interpreter", "How: Letters"] }), 'Both families accept these terms:\n- Language: Any, through an interpreter\n- How: Letters\n\nThe button "Send the letter to both families" sends it.');
+  assert.equal(asked({ ...more, settled: false, none_left: "Language", in_words: [] }), 'The two families have nothing in common under "Language", so no letter can go out.');
+  const late = { ...more, settled: false, none_left: null, waiting_for: ["listed"] };
+  assert.equal(hears(CLERK, "Settle the contact terms for this pair.", [["website_draft_package", late], ["courier_listed", "The home did not answer."], ["website_draft_package", late]]), "The listed family's home did not answer. Ask me again in a moment.");
+});
+
+test("no reason reaches a person as a code", () => {
+  const codes = ["no_open_contact", "no_such_pair", "no_family", "offline", "rate-limited", "unavailable", "no-seat", "door-closed", "too-many-proposals", "something_new"];
+  const said = codes.flatMap(reason => [
+    hears(CLERK, "Settle the contact terms for this pair.", [["website_draft_package", { ok: false, reason }]]), hears(CLERK, "What needs my eyes today?", [["website_read_desk", { ok: false, reason }]]),
+    hears(HELPER, "Letters only, please.", [["website_draft_contact_terms", { ok: false, reason }]]), hears(HELPER, "What happened to my question?", [["website_show_asks", { ok: false, reason }]]), hears(FRONT_DESK, "Who can read a question?", [["website_read_policy", { ok: false, reason }]]),
+  ].map(words => [reason, String(words)] as const));
+  assert.deepEqual(said.filter(([reason, words]) => words.includes(reason) || /[a-z]_[a-z]/.test(words) || !/^Nothing changed\. [A-Z].*\.$/.test(words)), []);
+  assert.match(said[0]![1], /open the pair.*Look closer.*open a contact/i);
 });

@@ -23,25 +23,56 @@ const RULES: [about: RegExp, number: string][] = [[/compan|share/i, "4"], [/rese
 const LETTERS = /letters only/i, REFUSED = "The coordinator did not allow this call.";
 /** Longer than the piece of a request that the runtime puts on a consent card by itself. */
 const COMPANIES = "Do you share questions with companies? A parent wants to know this before asking about a child, and does not want a company to read the signs. Please name the section of your rules that says so.";
+/** What is in the way, by the reason an action gives. */
+const WHY: Record<string, string> = {
+  no_open_contact: "There is no open contact yet. Open the pair, choose Look closer, and open a contact. Then ask me again.",
+  no_such_pair: "This pair is not on the desk. Its family may have taken the question back.",
+  no_family: "This child comes from a paper, so there is no family whose wishes could be kept.",
+  "no-seat": "This visit is over. Load the page again to open a new one.",
+  "door-closed": "One of the homes has closed its door for this pair.",
+  "too-many-proposals": "One of the homes has answered as many packages as it takes for one contact.",
+  "rate-limited": "Too many requests came from here. Wait a few minutes, then ask me again.",
+};
 /** Why nothing happened, when nothing did. */
-const trouble = ({ text, result }: Turn["answers"][number]) => result?.ok === true ? undefined : result?.reason ? `Nothing changed: ${result.reason}.` : `Nothing happened. ${text.slice(0, 200)}`;
+const trouble = ({ text, result }: Turn["answers"][number]) => result?.ok === true ? undefined : result?.reason ? `Nothing changed. ${WHY[result.reason] ?? "This site did not answer as it should. Load the page again, then ask me once more."}` : `Nothing happened. ${text.slice(0, 200)}`;
+
+const names = (all: string[]) => new Intl.ListFormat("en-GB").format(all);
+/** Who fits a parent who wants no companies, who does not, and whom the helper could not ask. */
+const compared = (answers: Turn["answers"]): string => {
+  const told = answers.map(({ tool, text }) => ({ name: tool[0]!.toUpperCase() + tool.slice(1, -"_front".length), text, rule: /section (\w+): (Yes|No)\. (.+)$/s.exec(text) ?? [] }));
+  const saying = (word: string) => told.filter(({ rule }) => rule[2] === word), fit = saying("No"), refused = told.filter(({ text }) => text.startsWith("The user declined")), silent = told.filter(one => !one.rule[2] && !refused.includes(one));
+  return [
+    ...fit.length > 1 ? [`**These ${fit.length} fit:** ${names(fit.map(({ name, rule }) => `${name} (section ${rule[1]})`))}. They share questions with nobody outside.`] : fit.map(({ name, rule }) => `**${name} fits** (section ${rule[1]}). It shares questions with nobody outside.`),
+    ...saying("Yes").map(({ name, rule }) => `**${name} does not fit.** Its section ${rule[1]} says: “${rule[3]}”`),
+    ...refused.length ? [`You did not let me ask ${names(refused.map(({ name }) => name))}.`] : [],
+    ...silent.length ? [`${names(silent.map(({ name }) => name))} did not answer.`] : [],
+    fit.length ? "Tick the ones you want under The registries." : "The table under The registries shows the rules of each one too.",
+  ].join("\n\n");
+};
+
+type Envelope = { registry: string, state: string };
+const STATES: Record<string, string> = { waiting: "is on its way to", sealed: "is sealed at", refused: "was turned down by", taking_back: "is being deleted by", taken_back: "was deleted by" };
+/** What became of one question. */
+const became = (ask: string, envelopes: Envelope[]) => `${ask} ${[...Map.groupBy(envelopes, ({ state }) => state)].map(([state, at]) => `${STATES[state]} ${names(at.map(({ registry }) => registry))}`).join(", and ")}.`;
+const SEALED = "Sealed means that a registry has it and keeps it to itself. A coordinator only gets to read it when a child on the list is close, and it is compared again whenever a child joins. This page never learns which of the two it is. If it leads to a first contact, a letter comes to this page, under Letters.";
 
 /** One script for each agent, found by the first words of its instructions. */
 const AGENTS: Record<string, (turn: Turn) => Reply> = {
   "You are the helper": ({ said, tools, answers }) => {
     const last = answers.at(-1);
     if (/story/i.test(said)) return last ? `${last.text} Please tick the ones that are right.` : [["story_listener", { request: said }]];
-    if (/registries fit|companies/i.test(said)) return last ? answers.map(({ text }) => text).join("\n\n") : tools.filter(tool => tool.endsWith("_front")).map(tool => [tool, { request: COMPANIES }]);
+    if (/registries fit|companies/i.test(said)) return last ? compared(answers) : tools.filter(tool => tool.endsWith("_front")).map(tool => [tool, { request: COMPANIES }]);
     if (LETTERS.test(said)) return last ? trouble(last) ?? "Your wish is on the page. Keep it with the button there." : [["website_draft_contact_terms", { channel: ["letters"] }]];
     const back = /take.*back/i.test(said), ask_now = /ticked/i.test(said);
     if (!back && !ask_now && !/happened/i.test(said)) return UNKNOWN;
     if (!last) return [["website_show_asks"]];
     if (trouble(last)) return trouble(last)!;
-    const { ready, asks, ask, envelopes } = last.result, states = (list: { registry: string, state: string }[]) => list.map(({ registry, state }) => `${registry}: ${state}`).join(", ");
-    if (last.tool !== "website_show_asks") return `Done. ${ask}: ${states(envelopes)}.`;
-    if (back && asks.length) return [["website_take_back", { ask: asks[0].ask, registries: asks[0].envelopes.map(({ registry }: { registry: string }) => registry) }]];
+    const { ready, asks, ask, envelopes } = last.result as { ready: { signs: string[], registries: string[] }, asks: { ask: string, envelopes: Envelope[] }[], ask: string, envelopes: Envelope[] };
+    if (last.tool !== "website_show_asks") return `Done. ${became(ask, envelopes)}`;
+    if (back && asks[0]) return [["website_take_back", { ask: asks[0].ask, registries: asks[0].envelopes.map(({ registry }) => registry) }]];
     if (ask_now) return ready.signs.length < 4 || !ready.registries.length ? "Tick at least four signs and one registry first." : [["website_ask_registries", { registries: ready.registries, signs: ready.signs }]];
-    return asks.length ? asks.map((one: { ask: string, envelopes: { registry: string, state: string }[] }) => `${one.ask}: ${states(one.envelopes)}.`).join("\n") : "You have not asked anything yet.";
+    if (!asks.length) return "You have not asked anything yet.";
+    return [...asks.map(one => became(one.ask, one.envelopes)), ...asks.some(one => one.envelopes.some(({ state }) => state === "sealed")) ? [SEALED] : []].join("\n\n");
   },
   "You read a parent's story": ({ answers }) => {
     const [read, found, marked] = answers;
@@ -57,7 +88,8 @@ const AGENTS: Record<string, (turn: Turn) => Reply> = {
     if (!number) return UNKNOWN;
     if (!rules) return [["website_read_policy"]];
     const section = rules.result?.sections?.find(({ id }: { id: string }) => id.slice(1) === number);
-    return section ? `${rules.result.registry}, section ${section.id}: ${section.text}` : trouble(rules) ?? "The rules do not say.";
+    const plainly = number !== "4" ? "" : rules.result?.facts?.shares_outside === "never" ? "No. " : "Yes. ";
+    return section ? `${rules.result.registry}, section ${section.id}: ${plainly}${section.text_en ?? section.text}` : trouble(rules) ?? "The rules do not say.";
   },
   "You are the desk clerk": ({ said, answers }) => {
     const last = answers.at(-1), pair = said.match(/\bP\d+\b/)?.[0];
@@ -67,11 +99,11 @@ const AGENTS: Record<string, (turn: Turn) => Reply> = {
     if (!/terms/i.test(said)) return !last ? [["website_read_desk"]] : trouble(last) ?? `${last.result.pairs.map((one: { pair: string, same: number, close: number }) => `${one.pair}: ${one.same} the same, ${one.close} close.`).join(" ") || "No pair waits."} Sealed questions: ${last.result.sealed}.`;
     if (answers.some(({ text }) => text === REFUSED)) return "You did not allow a call, so nothing was settled.";
     if (last?.tool !== "website_draft_package") return [["website_draft_package", !last && LETTERS.test(said) ? { prefer: { channel: "letters" } } : {}]];
-    const { settled, none_left, waiting_for = [], package: terms } = last.result ?? {}, tries = answers.filter(({ result }) => result?.waiting_for?.length).length;
+    const { settled, none_left, waiting_for = [], in_words = [] } = last.result ?? {}, tries = answers.filter(({ result }) => result?.waiting_for?.length).length;
     if (trouble(last)) return trouble(last)!;
-    if (settled) return `Both families accept these terms: ${Object.values(terms).join(", ")}. The button "Send the letter to both families" sends it.`;
-    if (none_left) return `The two families have nothing in common under ${none_left}.`;
-    if (tries > 1) return `This home did not answer: ${waiting_for.join(", ")}.`;
+    if (settled) return `Both families accept these terms:\n${in_words.map((line: string) => `- ${line}`).join("\n")}\n\nThe button "Send the letter to both families" sends it.`;
+    if (none_left) return `The two families have nothing in common under "${none_left}", so no letter can go out.`;
+    if (tries > 1) return `${waiting_for.length > 1 ? "Neither home answered" : `The ${waiting_for[0] === "asker" ? "asking" : "listed"} family's home did not answer`}. Ask me again in a moment.`;
     return (waiting_for.length ? waiting_for : ["asker", "listed"]).map((side: string): [string, object] => [`courier_${side}`, { request: "Take the current package." }]);
   },
   "You read one pair": ({ said, answers: [read, note] }) => {

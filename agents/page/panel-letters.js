@@ -3,7 +3,7 @@ import { reading } from "./home-parts.js";
 import { html } from "./html.js";
 import { placeOf, wideFlap } from "./house.js";
 import { place, stateBlock } from "./parts.js";
-import { TERMS } from "./terms.js";
+import { inWords } from "./terms.js";
 import { when } from "./words.js";
 
 /** @typedef {import("./home-parts.js").Home} Home */
@@ -15,7 +15,7 @@ const letter = (home, { id, registry_name, sample_id, terms, shared_signs, other
     <p class="when">Opened ${when(opened_at)}</p><p class="when">Child on this page: ${samples[sample_id]?.label ?? sample_id}</p>
     <h4>Another family's child has these signs too:</h4><ul>${shared_signs.map((/** @type {any} */ { plain, name }) => html`<li>${plain ?? name}</li>`)}</ul>
     <p>${other.first_name ? `The other parent's first name is ${other.first_name}${other.country ? `, and the family lives in ${other.country}` : ""}.` : "The other family did not tell a name, as you both agreed."}</p>
-    <h4>What you both agreed on</h4><dl class="terms">${Object.entries(TERMS).map(([term, { label, options }]) => html`<div><dt>${label}</dt><dd>${/** @type {Record<string, string>} */ (options)[terms[term]]}</dd></div>`)}</dl></div></article>`;
+    <h4>What you both agreed on</h4><dl class="terms">${inWords(terms).map(([label, words]) => html`<div><dt>${label}</dt><dd>${words}</dd></div>`)}</dl></div></article>`;
 };
 
 /** @param {Home} home */
