@@ -54,7 +54,7 @@ Every family and every registry is a site of its own, with its own agents, addre
 
 A family's home is drawn as a paper house, and its roof is the flap of an envelope. Open, it is a home. Closed, it is a question that nobody has read.
 
-- **Six answers look the same on purpose.** Every registry that keeps a question says "received", so every envelope closes in the same way, in the order of the list. [Why that tells nothing](docs/privacy.md#why-received-tells-nothing).
+- **Six answers look the same on purpose.** Every registry that keeps a question says "received", so every envelope closes in the same way, in the order of the list. Only a letter opens one of them again. [Why that tells nothing](docs/privacy.md#why-received-tells-nothing).
 - **Motion explains a step, then it stops.** The front page shows the way from a story to a letter while somebody scrolls. "Pause motion" is on every page. Without motion, or without JavaScript, every scene stands there complete.
 - **A keyboard is enough.** [The whole demo runs with Tab and Enter alone](e2e/access.spec.ts), also in a window of 320 by 256 pixels, and axe finds nothing serious at any step. [Where nobody has tried it yet](docs/limits.md#only-chrome-has-shown-these-pages).
 - **Plain HTML, CSS and JavaScript.** There is no framework to load: with a processor made four times slower and a slow connection, the front page shows its title [after 1.5 seconds](evidence/speed.json). [How the pages are made](docs/architecture.md#how-a-page-is-made).
@@ -90,7 +90,7 @@ npm run dev      # http://localhost:4101 to http://localhost:4108
 | `npm run leak` | Whether an answer gives away that there is a match. [How it works](tools/leak-check/README.md), last run [on one computer](evidence/leak.json) and [online](evidence/leak-online.json) |
 | `npm run model` | The agents with a real language model: seven talks, each checked by a program, with your own `MODEL_KEY` in `.env`. **Not run yet.** `npm run model -- --script` tries the talks themselves, with our script in the model's place |
 | `npm run speed` | How fast and how smooth the front page is on a middling phone, as far as one computer can play that. The sites have to run. [Last run](evidence/speed.json) |
-| `npm run measure` | How often the matching rule is right. [The numbers](evidence/matching.md) |
+| `npm run measure` | How often the matching rule is right, beside other rules and with growing lists. [The numbers](evidence/matching.md) |
 
 ## Two tools to take along
 

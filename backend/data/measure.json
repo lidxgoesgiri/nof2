@@ -76,6 +76,180 @@
    "wrong_per_right": 27
   }
  ],
+ "other_rules": [
+  {
+   "says": "Lin's measure, the best match for each sign in both directions",
+   "true_pairs_flagged": [
+    0.35,
+    0.37
+   ],
+   "third_papers": [
+    0.31,
+    0.34
+   ],
+   "wrong_per_question": 1.1,
+   "wrong_per_right": 21
+  },
+  {
+   "says": "all shared groups, the rare ones counting more (simGIC)",
+   "true_pairs_flagged": [
+    0.35,
+    0.35
+   ],
+   "third_papers": [
+    0.3,
+    0.33
+   ],
+   "wrong_per_question": 1.2,
+   "wrong_per_right": 23
+  },
+  {
+   "says": "the same groups, as a cosine",
+   "true_pairs_flagged": [
+    0.34,
+    0.37
+   ],
+   "third_papers": [
+    0.31,
+    0.34
+   ],
+   "wrong_per_question": 1.2,
+   "wrong_per_right": 25
+  },
+  {
+   "says": "only signs with exactly the same name (Jaccard)",
+   "true_pairs_flagged": [
+    0.23,
+    0.24
+   ],
+   "third_papers": [
+    0.18,
+    0.23
+   ],
+   "wrong_per_question": 0.8,
+   "wrong_per_right": 24
+  },
+  {
+   "says": "this product's, and a sign that both children have counts one and a half times",
+   "true_pairs_flagged": [
+    0.38,
+    0.41
+   ],
+   "third_papers": [
+    0.39,
+    0.4
+   ],
+   "wrong_per_question": 1.2,
+   "wrong_per_right": 22
+  },
+  {
+   "says": "this product's, and an absent sign counts against the pair",
+   "true_pairs_flagged": [
+    0.29,
+    0.31
+   ],
+   "third_papers": [
+    0.26,
+    0.31
+   ],
+   "wrong_per_question": 1.1,
+   "wrong_per_right": 26
+  },
+  {
+   "says": "this product's, and an absent sign counts for the pair",
+   "true_pairs_flagged": [
+    0.38,
+    0.39
+   ],
+   "third_papers": [
+    0.34,
+    0.39
+   ],
+   "wrong_per_question": 1.1,
+   "wrong_per_right": 20
+  },
+  {
+   "says": "this product's, but no other question may come as close",
+   "true_pairs_flagged": [
+    0.26,
+    0.28
+   ],
+   "third_papers": [
+    0.23,
+    0.28
+   ],
+   "wrong_per_question": 0.6,
+   "wrong_per_right": 16
+  },
+  {
+   "says": "this product's, but two may",
+   "true_pairs_flagged": [
+    0.39,
+    0.41
+   ],
+   "third_papers": [
+    0.38,
+    0.42
+   ],
+   "wrong_per_question": 1.5,
+   "wrong_per_right": 28
+  },
+  {
+   "says": "this product's, but three may",
+   "true_pairs_flagged": [
+    0.4,
+    0.44
+   ],
+   "third_papers": [
+    0.38,
+    0.43
+   ],
+   "wrong_per_question": 1.9,
+   "wrong_per_right": 33
+  }
+ ],
+ "growing_lists": [
+  {
+   "reports_listed": 1,
+   "children": 350,
+   "questions": 149,
+   "true_pairs_flagged": 0.34,
+   "wrong_per_question": 1.1,
+   "wrong_per_right": 22
+  },
+  {
+   "reports_listed": 2,
+   "children": 499,
+   "questions": 149,
+   "true_pairs_flagged": 0.44,
+   "wrong_per_question": 1.3,
+   "wrong_per_right": 21
+  },
+  {
+   "reports_listed": 1,
+   "children": 350,
+   "questions": 66,
+   "true_pairs_flagged": 0.33,
+   "wrong_per_question": 1.1,
+   "wrong_per_right": 23
+  },
+  {
+   "reports_listed": 2,
+   "children": 416,
+   "questions": 66,
+   "true_pairs_flagged": 0.42,
+   "wrong_per_question": 1.2,
+   "wrong_per_right": 20
+  },
+  {
+   "reports_listed": 3,
+   "children": 482,
+   "questions": 66,
+   "true_pairs_flagged": 0.46,
+   "wrong_per_question": 1.2,
+   "wrong_per_right": 20
+  }
+ ],
  "runs": [
   {
    "seed": 11,

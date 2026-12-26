@@ -8,7 +8,7 @@ Two children with the same signs can have different diseases, and children with 
 
 ## The matching misses more than it finds
 
-- **About two of three true pairs are missed** on the first question. The page therefore never says that nobody matches. A sealed question is compared again whenever a child joins a list.
+- **About two of three true pairs are missed** on the first question. The page therefore never says that nobody matches. A sealed question is compared again whenever a child joins a list. With a second child with the same disease on the lists, the same questions found 44 of 100 pairs instead of 34.
 - **Most pairs that a coordinator sees are wrong.** If 15% of askers have a match in one of the lists, that is about 22 wrong pairs for each right one. The 15% is an assumption. The desk tells the coordinator both numbers.
 
 - **Everyday names find less than a doctor's.** With the names that the reports themselves use, 46 to 47 of 100 true pairs are found instead of 34 to 37, and more wrong ones with them. More than a third of the signs in the reports have no everyday name in the ontology at all. A parent can print a page on which the doctor writes more exact names. This demo cannot take them in, because the signs of each child are fixed.
