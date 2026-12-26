@@ -40,12 +40,13 @@ test("the helper reads the story, asks the ticked registries, and takes the ques
 
   await say(page, "Ask the registries I ticked.");
   await send.getByRole("button", { name: "Send the signs" }).click();
-  await expect(answer(page)).toContainText("Done. A1: ");
+  await expect(answer(page)).toHaveText("Done. A1 is sealed at Aster, Birch, Cedar, Dahlia, Elm and Fern.");
   // The page turns to where the question is now.
   await expect(page).toHaveURL(/#sent$/);
   await expect(question(page, "A1").getByText(/ has it, sealed\.$/)).toHaveCount(6);
   await say(page, "What happened to my question?");
-  await expect(answer(page)).toContainText("A1: Aster: sealed");
+  await expect(answer(page)).toContainText("A1 is sealed at Aster, Birch, Cedar, Dahlia, Elm and Fern.");
+  await expect(answer(page)).toContainText("a letter comes to this page, under Letters");
 
   await say(page, "Take my question back.");
   const back = page.getByRole("dialog", { name: "Take this question back?" });
@@ -122,7 +123,12 @@ test("the helper compares the rules of six registries, each asked at its own sit
   await say(page, "I don't want companies to read this. Which registries fit?");
   await expect(page.getByRole("group", { name: "Contact Aster registry on your behalf?" })).toContainText(/“Do you share questions with companies\? .* Please name the section of your rules that says so\.”/);
   await answerCards(page, Object.fromEntries(NAMES.map(name => [`${name} registry`, "Allow"])));
-  for (const name of NAMES) await expect(answer(page)).toContainText(`${name}, section ${name[0]}4: `);
+  // Three of them wrote their rules in another language. The parent gets one answer, in their own, that says what to do with it.
+  await expect(answer(page).getByRole("paragraph")).toHaveText([
+    "These 5 fit: Birch (section B4), Cedar (section C4), Dahlia (section D4), Elm (section E4) and Fern (section F4). They share questions with nobody outside.",
+    "Aster does not fit. Its section A4 says: “We share questions with partner companies that develop medicines. A question never holds a name.”",
+    "Tick the ones you want under The registries.",
+  ]);
   expect([...read].sort()).toEqual(["4103", "4104", "4105", "4106", "4107", "4108"]);
 });
 
@@ -188,11 +194,14 @@ test("the desk clerk settles the terms with both homes, and the coordinator send
   await page.getByRole("button", { name: "Use it as my comment" }).click();
   await expect(page.getByRole("textbox", { name: "A comment, if you like" })).toHaveValue(/^Both children have this sign:/);
   await say(page, "Settle the contact terms for this pair.");
-  await expect(answer(page)).toContainText("Nothing changed: no_open_contact.");
+  await expect(answer(page)).toContainText("There is no open contact yet. Open the pair, choose Look closer, and open a contact.");
   await openContact(page);
   await say(page, "Settle the contact terms for this pair.");
   await answerCards(page, { "The asking family's home": "Always allow", "The listed family's home": "Always allow" });
-  await expect(answer(page)).toContainText("Both families accept these terms: interpreter, letters, coordinator_present, shared_signs, never, within_a_month.");
+  await expect(answer(page)).toContainText("Both families accept these terms:");
+  await expect(answer(page).getByRole("listitem")).toHaveText(["Language: Any, through an interpreter", "How: Letters", "Who is with them: A coordinator joins", "What they tell first: Only the signs the children share", "Photos: No photos", "When to answer: Within a month"]);
+  // Nothing the assistant said reads like a name in a program.
+  expect((await page.locator("#ns-msgs .ns-msg.bot").allTextContents()).filter(words => /[a-z]_[a-z]/.test(words))).toEqual([]);
   await expect(page.getByRole("table", { name: "Round 2" })).toBeVisible();
   // The keys went to both doors twice, but no model was ever told one.
   const keys = await doorKeys(page);

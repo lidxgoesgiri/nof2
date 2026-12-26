@@ -3,7 +3,7 @@ import { html } from "./html.js";
 import { house, icon } from "./house.js";
 import { besideIt } from "./panel-pair.js";
 import { askFirst, button, seat, wentWrong } from "./parts.js";
-import { TERMS } from "./terms.js";
+import { inWords, TERMS } from "./terms.js";
 
 /** @typedef {import("./panel-desk.js").Desk} Desk */
 /** @typedef {import("./desk.js").OpenPair} OpenPair */
@@ -13,18 +13,18 @@ const STATUS = { opening: "The two homes are being asked to open a door.", talki
 /** @type {Record<string, string>} */
 const CLOSED = { coordinator: "You ended it.", no_common_terms: "The two families had no terms in common.", taken_back: "The asking family took its question back." };
 /** @param {string} term @param {string} value */
-const inWords = (term, value) => /** @type {Record<string, string>} */ (TERMS[/** @type {Term} */ (term)].options)[value] ?? value;
+const optionOf = (term, value) => /** @type {Record<string, string>} */ (TERMS[/** @type {Term} */ (term)].options)[value] ?? value;
 const labelOf = (/** @type {string} */ term) => TERMS[/** @type {Term} */ (term)].label;
 
 /** A child from a paper has no family that anybody could write to. @param {OpenPair} pair */
 export const hasFamilies = ({ question, child }) => question.source === "fictional" && child.source === "fictional";
 
 /** @param {string} term @param {{ ok: boolean, rather: string | null }} answer */
-const answerOf = (term, { ok, rather }) => ok ? html`<span class="yes">${icon("check")}<span>yes</span></span>` : html`<span class="no">${icon("x")}<span>no${rather && `, rather: ${inWords(term, rather)}`}</span></span>`;
+const answerOf = (term, { ok, rather }) => ok ? html`<span class="yes">${icon("check")}<span>yes</span></span>` : html`<span class="no">${icon("x")}<span>no${rather && `, rather: ${optionOf(term, rather)}`}</span></span>`;
 /** What was proposed, and what each home said to it. The last round stands open. @param {import("./package.js").Round} round @param {number} n @param {boolean} last */
 const roundOf = ({ package: proposed, asker, listed }, n, last) => {
   const table = html`<table class="round" role="table" aria-label="Round ${n}"><thead role="rowgroup"><tr role="row">${["Term", "Proposed", "The asking family", "The listed family"].map(head => html`<th scope="col" role="columnheader">${head}</th>`)}</tr></thead>
-    <tbody role="rowgroup">${Object.entries(proposed).map(([term, value]) => html`<tr role="row" class="${!(asker[term].ok && listed[term].ok) && "refused"}"><th scope="row" role="rowheader">${labelOf(term)}</th><td role="cell" class="proposed"><span>${inWords(term, value)}</span></td><td role="cell" data-label="Asking family">${answerOf(term, asker[term])}</td><td role="cell" data-label="Listed family">${answerOf(term, listed[term])}</td></tr>`)}</tbody></table>`;
+    <tbody role="rowgroup">${Object.entries(proposed).map(([term, value]) => html`<tr role="row" class="${!(asker[term].ok && listed[term].ok) && "refused"}"><th scope="row" role="rowheader">${labelOf(term)}</th><td role="cell" class="proposed"><span>${optionOf(term, value)}</span></td><td role="cell" data-label="Asking family">${answerOf(term, asker[term])}</td><td role="cell" data-label="Listed family">${answerOf(term, listed[term])}</td></tr>`)}</tbody></table>`;
   return last ? html`<div class="round-of" data-key="last-${n}"><h4>Round ${n}</h4>${table}</div>` : html`<details class="round-of" data-key="round-${n}"><summary class="link">Round ${n}${icon("down")}</summary>${table}</details>`;
 };
 
@@ -57,5 +57,5 @@ export const contactCard = (desk, pair) => {
       <div class="do"><a class="link" href="${new URL("#sent", /** @type {HTMLAnchorElement} */ (document.querySelector(".brand")).href)}">Go to the asking family's page</a></div>`}
     ${state === "talking" && contact && talking(desk, pair)}
     ${state === "sent" && html`<div class="do">${seat(desk.passTo, "home-b", "home-b", "Open the other family's page", { look: "main" })}</div>`}
-    ${contact?.terms && html`<h4>What both families agreed on</h4><dl class="terms">${Object.entries(contact.terms).map(([term, value]) => html`<div><dt>${labelOf(term)}</dt><dd>${inWords(term, value)}</dd></div>`)}</dl>`}`);
+    ${contact?.terms && html`<h4>What both families agreed on</h4><dl class="terms">${inWords(contact.terms).map(([label, words]) => html`<div><dt>${label}</dt><dd>${words}</dd></div>`)}</dl>`}`);
 };

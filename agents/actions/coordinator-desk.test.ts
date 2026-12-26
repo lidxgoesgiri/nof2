@@ -6,6 +6,7 @@ import { askedBy, HOMES, STORIES } from "../../backend/tests/story.ts";
 import rules from "../../sites/reg-4/policy.json" with { type: "json" };
 import samples from "../../sites/samples.json" with { type: "json" };
 import { createDesk } from "../page/desk.js";
+import { TERMS } from "../page/terms.js";
 import { browserAt, use } from "../tests/browser.ts";
 import { actionsOf } from "./coordinator-desk.js";
 import { doorActions } from "./family-door.js";
@@ -119,6 +120,8 @@ test("a step on a pair whose family took the question back says that the pair is
 for (const sample of ["f1", "f2"] as const) test(`the agents and the button settle ${sample} with the same packages, and both families get the same letter`, async () => {
   const page = await talking(sample), { desk, browser } = page, { first, settled } = STORIES[sample], agents = await settledByAgents(page);
   assert.deepEqual([agents.ok, agents.settled, agents.round, agents.package, agents.packages], [true, true, 2, settled, [first, settled]]);
+  // The agent reads the terms as the page words them, so that nobody has to read "coordinator_present".
+  assert.deepEqual(agents.in_words, Object.entries(TERMS).map(([term, { label, options }]) => `${label}: ${(options as Record<string, string>)[settled[term as keyof typeof settled]]}`));
   assert.deepEqual([desk.talk()!.rounds.map(round => round.package), desk.talk()!.settled], [[first, settled], true]);
   assert.ok(!browser.sent.some(({ path }) => path.endsWith("/ask-homes")), "the couriers go to the homes, not through the registry's server");
 
@@ -229,7 +232,7 @@ test("two families with nothing in common under one term stop there, and no lett
   const page = await talking(), { desk } = page;
   assert.equal((await page.story.family.put("/contact-terms/f1", { terms: { ...samples.f1.contact_terms, language: ["id"] } })).status, 200);
   const { none_left, packages } = await settledByAgents(page);
-  assert.deepEqual([none_left, packages.length, desk.talk()!.settled, desk.talk()!.none_left], ["language", LANGUAGES.length, false, "language"]);
+  assert.deepEqual([none_left, packages.length, desk.talk()!.settled, desk.talk()!.none_left], ["Language", LANGUAGES.length, false, "language"], "the agent reads the word, the page keeps the term");
   assert.deepEqual([await desk.send(), await desk.askHomes()].map(({ reason, none_left }: any) => reason ?? none_left), ["not_settled", "language"]);
   assert.equal((await desk.close("no_common_terms")).ok, true);
   assert.deepEqual([desk.get().contact!.state, desk.get().contact!.close_reason], ["closed", "no_common_terms"]);

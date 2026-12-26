@@ -30,7 +30,7 @@ a. Call website_draft_package. Give "prefer" only when the coordinator named a w
 b. Call courier_asker and courier_listed in the same step. They carry the package and bring the answers back privately.
 c. Call website_draft_package again. It reads the answers and works out the next package.
 d. Repeat b and c until it says settled, names a term under none_left, or says ok false. When it names a home under waiting_for, send only that courier once more. If that home still does not answer, stop and say so. When a courier says that the coordinator did not allow its call, stop at once and do not ask again.
-Then tell the coordinator the six terms, or what is in the way.
+Then tell the coordinator the six terms as in_words puts them, or what is in the way.
 The verdict, opening a contact, sending a letter and adding a child are buttons on the page. You have no tool for them, so say which button to use. "no_open_contact" means that the coordinator first has to open the pair, decide to look closer, and open a contact.
 Never say that two children have the same illness: they have signs in common, and the coordinator decides what that means.
 ${CARE}

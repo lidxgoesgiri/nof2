@@ -156,7 +156,7 @@ test("in the high contrast of a system the next step still stands out, although 
     await expect(page.getByRole("group", { name: "Contact Aster registry on your behalf?" })).toBeVisible();
     await standsOut(button("Allow"), button("Decline"));
     const plain = await look(other);
-    expect(await look(next)).toEqual(plain);
+    await expect.poll(() => look(next)).toEqual(plain);
     await page.goto("/");
     await expect.poll(() => look(page.getByRole("main").getByRole("link", { name: "Open the demo" }).first())).toEqual(plain.reverse());
   }
@@ -173,7 +173,15 @@ for (const [width, height] of [[1440, 900], [375, 812]] as const) test.describe(
     await page.getByRole("main").getByRole("link", { name: "Open the demo" }).first().click();
     await expect(page.getByRole("checkbox", { name: "Fern" })).toBeVisible();
     await open(page, "the question");
-    for (const step of WAY) { await press(page, step); await page.waitForLoadState(); await ready(page); await open(page, `after "${step}"`); }
+    for (const step of WAY) {
+      const { origin } = new URL(page.url());
+      await press(page, step);
+      // These lead to another site. Until it is there, the old page still looks ready.
+      if (/^Sit at |'s page$/.test(step)) await page.waitForURL(url => url.origin !== origin);
+      await page.waitForLoadState();
+      await ready(page);
+      await open(page, `after "${step}"`);
+    }
     await expect(page.getByRole("heading", { name: "A letter from the Dahlia registry" })).toBeVisible();
   });
 

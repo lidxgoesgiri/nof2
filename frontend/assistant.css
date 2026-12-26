@@ -88,9 +88,13 @@
   .ns-devtoggle { grid-area: 1 / 5; align-self: center; justify-self: end; min-height: 44px; padding: 0; border: 0; color: var(--pine); font: 650 15px/21px var(--ui); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
   .ns-devtoggle.on { padding: 0 12px; background: var(--pine); color: var(--paper); text-decoration: none; }
   .ns-msgs { grid-area: 4 / 1 / 5 / 4; gap: 14px; min-height: 120px; padding: 16px 0; border-top: 1px solid var(--line); overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
-  .ns-msg { max-width: 68ch; padding: 0; background: none; line-height: 21px; overflow-wrap: break-word; }
+  .ns-msg { max-width: min(68ch, 100%); padding: 0; background: none; line-height: 21px; overflow-wrap: break-word; }
   .ns-msg.user { max-width: 85%; padding: 9px 13px; border: 1px solid transparent; border-radius: 8px; background: var(--dusk-tint); color: var(--pine); }
   .ns-turn-status-text { font-size: 15px; }
+  /* A real model writes lists and tables. The page takes the room of their marks away, and the runtime makes tables small. */
+  .ns-rich :is(ul, ol) { padding-left: 22px; }
+  .ns-rich table { font-size: 15px; }
+  .ns-rich th { background: none; }
 
   [data-ns-slot="agents"] { grid-area: 2 / 4 / 5 / 6; min-width: 0; padding-block: 4px 16px; }
   .ns-agents { gap: 8px; height: 100%; padding: 0; border: 0; border-radius: 0; background: none; }
