@@ -59,6 +59,10 @@ Whoever gets your link within five minutes sits down in your visit, and a link f
 
 An agent can mark signs in the story, fill in wishes for a first contact, or draft a note. Those stay on the page until the person presses a button. No sign goes to a registry without a yes. The same question shows the wishes for a first contact, because the page later answers a registry by them, and does not ask again. The page can show them, but it cannot know whether somebody reads them.
 
+## A model can retell the story
+
+The page stops a request that holds words of the story. It cannot recognise a story that a model has retold or translated. Such a request is shown on a card with all of its words, and somebody has to notice what it says before they press "Allow". [What else is not stopped](security.md#what-this-does-not-stop).
+
 ## Small differences in time can hide in the network
 
 The [leak check](../tools/leak-check/README.md) compares how long the registries take to answer with and without a close child in their lists. It found no difference on one computer, and none over the internet from one place far away, where it does find one of 10 ms ([the numbers](../evidence/leak-online.json)). Smaller ones could stay hidden there. Somebody with a server next to a registry could measure more finely than we did.
