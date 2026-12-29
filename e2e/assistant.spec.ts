@@ -192,7 +192,8 @@ test("while agents work, one sentence says so, and not the name of every program
   const line = talk(page).locator(".ns-turn-status"), seen = new Set<string>();
   await expect(line).toBeVisible();
   expect(await line.evaluate(one => getComputedStyle(one, "::after").content)).toBe('"Working on your request…"');
-  while (await line.count()) { for (const words of await line.evaluateAll(all => all.map(one => (one as HTMLElement).innerText.trim()))) seen.add(words); await page.waitForTimeout(60); }
+  // A line that the page has just taken away would give its hidden words too.
+  while (await line.count()) { for (const words of await line.evaluateAll(all => all.filter(one => one.isConnected).map(one => (one as HTMLElement).innerText.trim()))) seen.add(words); await page.waitForTimeout(60); }
   expect([...seen].filter(Boolean)).toEqual([]);
   await expect(talk(page)).toContainText("I marked 7 signs.");
 });
