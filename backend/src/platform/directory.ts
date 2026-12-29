@@ -12,8 +12,8 @@ export type Environment = "local" | "production";
 type Entry = { origin: string; public_key: string };
 export type Directory = {
   sites: Record<SiteId, { kind: "home" | "registry"; slug: string; name: string }>;
-  /** whether each site pays for the model calls of visitors without a key online. If not, a script answers them */
-  site_pays: boolean;
+  /** who runs the model that every site pays for online, for visitors without a key of their own. False: a script answers them */
+  site_pays: string | false;
   /** the address of the repository, or null as long as nobody else can open it */
   source: string | null;
 } & Record<Environment, Record<SiteId, Entry>>;

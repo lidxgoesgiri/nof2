@@ -25,7 +25,7 @@ const LATE = html`<section class="state-block" id="late" role="alert" hidden><di
 const tabsOf = (start, place) => start === "home" ? html`<nav class="tabs" aria-label="This home">${tabLinks(place)}</nav>` : start === "front" || start === "desk" ? html`<nav class="tabs" aria-label="This registry">${[["front", "/", "The rules"], ["desk", "/desk/", "The desk"]].map(([page, href, words]) => html`<a href="${href}"${page === start && html` aria-current="page"`}>${words}</a>`)}</nav>` : "";
 
 /** @param {import("./build.mjs").Published} network */
-export const frame = ({ site, first_home, page: { start, heading, line, front = false }, router: { mock } }) => {
+export const frame = ({ site, first_home, page: { start, heading, line, front = false }, pays }) => {
   const place = placeOf(site.name), title = `${heading}, N of 2`, kind = start === "home" || start === "door" ? "home" : start === "desk" ? "desk" : "reg";
   return String(html`${new Markup("<!doctype html>")}
 <html lang="en" data-view="${front ? "landing" : "rooms"}"${front && html` data-rooms="${ROOMS[place].map(([room]) => room).join(" ")}"`}>
@@ -69,7 +69,7 @@ export const frame = ({ site, first_home, page: { start, heading, line, front = 
           <div data-ns-slot="chat"></div>
           <div data-ns-slot="settings"></div>
         </div>
-        <p class="assistant-note" hidden>Without an AI key of your own, ${mock ? "a script on this site answers" : "your messages go to a language model that this site pays for"}. With your own key, your messages and what the assistant reads on this page go straight to the provider you choose below, and that provider may charge you. You confirm anything that cannot be undone before it happens.</p>
+        <p class="assistant-note" hidden>Without an AI key of your own, ${pays ? `your messages go to a language model at ${pays} that this site pays for, and a script on this site answers when that one does not` : "a script on this site answers"}. With your own key, your messages and what the assistant reads on this page go straight to the provider you choose below, and that provider may charge you. You confirm anything that cannot be undone before it happens.</p>
       </aside>
     </div>
   </body>

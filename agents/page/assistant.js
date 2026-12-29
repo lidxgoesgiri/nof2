@@ -108,7 +108,7 @@ export const startAssistant = async (greeting, dialogs = {}, rest = true) => {
         const badge = find(".ns-llmbadge"), name = respModel?.split("/").at(-1);
         badge.className = `ns-llmbadge ${mock ? "mock" : "real"}`;
         badge.title = mock ? "The script of this site gave the last answer." : "This model gave the last answer.";
-        badge.textContent = mock ? "⚠ MOCK LLM — no real model" : `● real LLM${name ? ` (${name})` : ""}`;
+        badge.textContent = mock ? "⚠ A script, no real model" : `● A real model${name ? ` (${name})` : ""}`;
         say(...whoAnswers(engine, mock));
         startWith(queries, mock);
       });

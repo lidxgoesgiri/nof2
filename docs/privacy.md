@@ -43,7 +43,7 @@ No agent can give a verdict, open a contact or send a letter. Sending a question
 
 With a key of their own, visitors talk to the provider they chose. The browser sends the key and the chat straight there, never to one of these eight sites. On `localhost` only, the contest's runtime also keeps the key in a cookie, so that the local sites share it.
 
-Without a key, the chat goes to the site that the page belongs to, and a script there answers ([`script.ts`](../backend/src/llm/script.ts)). A site can also pay for a model. Its server then adds its own key and passes the text of the chat on ([`proxy.ts`](../backend/src/llm/proxy.ts)). In both cases the site keeps nothing of the chat, and it refuses pictures and files.
+Without a key, the chat goes to the site that the page belongs to, and a script there answers ([`script.ts`](../backend/src/llm/script.ts)). A site can also pay for a model, which none of these eight does yet. Its server then adds its own key and passes the text of the chat on ([`proxy.ts`](../backend/src/llm/proxy.ts)), and "AI model settings" on the page names the company that runs the model. In both cases the site keeps nothing of the chat, and it refuses pictures and files.
 
 ## What the logs hold
 

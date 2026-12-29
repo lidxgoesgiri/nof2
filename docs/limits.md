@@ -21,6 +21,8 @@ The list of signs is in English. An agent may be able to read a story in another
 
 It plays the same agents and uses their real tools, but it only knows the questions that a page suggests and the two made-up stories. It says so when it is asked anything else. A visitor who adds an AI key gets a real model with the same instructions. Nobody has tried one yet, so we do not know how well it follows them.
 
+A site can also pay for a model itself. The script then only stands in when that model does not answer, and the page says so. None of these eight sites pays for one yet.
+
 A free key may reach its limit. To compare the rules of six registries, the helper asks six other sites, and that takes at least 14 calls to the model, some of them at the same time. When a provider refuses one, the chat says so, and the buttons still work.
 
 ## Only Chrome has shown these pages

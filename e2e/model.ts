@@ -1,8 +1,10 @@
 // Lets a real language model run the agents, the way a visitor with their own key has them: the key goes from the browser straight to the provider, and never to one of our sites.
+// With --site it is the way a visitor without a key has them, where the sites pay for a model themselves.
 // Put MODEL_KEY=… into .env. MODEL_NAME chooses another model than the one the contest's runtime takes for such a key. The sites have to run already.
 // Usage: npm run model                every talk three times, on this computer
 //        npm run model -- --once      every talk once
 //        npm run model -- --online    at the sites on the internet
+//        npm run model -- --site      the model that the sites pay for, asked through their own server. A talk fails when their script stood in, even once. Online, a day allows one address about one round, so add --once
 //        npm run model -- --script    our own script answers in the provider's place. It shows that the talks and their checks work, and says nothing about a model
 //        npm run model -- --mute      a model that is no help answers, and no talk may pass
 //        add --keep to write evidence/model-<name>.md
@@ -13,9 +15,9 @@ import { scriptedAnswer } from "../backend/src/llm/script.ts";
 import directory from "../sites/directory.json" with { type: "json" };
 import { answer, ask, BOY, child, doorKeys, GIRL, press, question, ready, say, tick } from "./story.ts";
 
-const flag = (name: string) => process.argv.includes(`--${name}`), script = flag("script"), mute = flag("mute"), sites = directory[flag("online") ? "production" : "local"];
-const KEY = script || mute ? "sk-proj-only-a-stand-in" : process.env.MODEL_KEY, TIMES = script || mute || flag("once") ? 1 : 3, PER_MINUTE = script || mute ? Infinity : Number(process.env.MODEL_PER_MINUTE) || 10;
-if (!KEY) { console.error("No model to try: put MODEL_KEY=… into .env first."); process.exit(1); }
+const flag = (name: string) => process.argv.includes(`--${name}`), script = flag("script"), mute = flag("mute"), site = flag("site"), sites = directory[flag("online") ? "production" : "local"];
+const KEY = script || mute ? "sk-proj-only-a-stand-in" : site ? "" : process.env.MODEL_KEY, TIMES = script || mute || flag("once") ? 1 : 3, PER_MINUTE = script || mute || site ? Infinity : Number(process.env.MODEL_PER_MINUTE) || 10;
+if (!KEY && !site) { console.error("No model to try: put MODEL_KEY=… into .env first."); process.exit(1); }
 
 /** What has to be true after a talk, and what to say if it is not. */
 type Check = [ok: boolean, otherwise: string];
@@ -93,17 +95,21 @@ const mayCall = async () => { const at = Math.max(next, Date.now()); next = at +
 
 const browser = await chromium.launch({ channel: "chrome" }), first = await browser.newPage();
 await first.goto(sites["home-a"].origin);
-const known = await first.evaluate(async ([key, from]) => { const one = (await import(from)).providerForApiKey(key); return one && { router: one.router as string, model: one.model as string }; }, [KEY, "/runtime/ui.js"] as const);
+const known = KEY && await first.evaluate(async ([key, from]) => { const one = (await import(from)).providerForApiKey(key); return one && { router: one.router as string, model: one.model as string }; }, [KEY, "/runtime/ui.js"] as const) || undefined;
 await first.close();
-const router = process.env.MODEL_ROUTER || known?.router, model = process.env.MODEL_NAME || known?.model;
+/** Where a page sends what it asks a model, and which model that is. A site that pays only tells its name with the answer. */
+const router = site ? "/api/llm/v1" : process.env.MODEL_ROUTER || known?.router;
+let model = site ? "The model that the sites pay for" : process.env.MODEL_NAME || known?.model;
+const asksModel = (url: string) => site ? new URL(url).pathname.startsWith(router!) : url.startsWith(router!);
 if (!router || !model) { console.error("The contest's runtime does not know this kind of key. Add MODEL_ROUTER=https://… and MODEL_NAME=… to .env."); process.exit(1); }
 
-/** One talk in a browser of its own, with the key where the runtime keeps what a visitor types into "AI model settings". */
+/** One talk in a browser of its own, with the key, if there is one, where the runtime keeps what a visitor types into "AI model settings". */
 const once = async (run: Talk) => {
   const context = await browser.newContext({ baseURL: sites["home-a"].origin, viewport: { width: 1440, height: 900 } }), asked: string[] = [], sentTo = new Set<string>(), started = Date.now();
+  let byScript = 0;
   context.setDefaultTimeout(20_000);
   await context.exposeFunction("mayCall", mayCall);
-  await context.addInitScript(({ key, router, model }) => {
+  if (!site) await context.addInitScript(({ key, router, model }) => {
     if (window !== top || !location.protocol.startsWith("http")) return;
     for (const [name, value] of [["nsweb-byok-tab-key", key], ["nsweb-byok-model", model], ["nsweb-byok-router", router]] as const) sessionStorage.setItem(name, value);
     const real = window.fetch;
@@ -111,10 +117,14 @@ const once = async (run: Talk) => {
       if (!String(to).startsWith(router)) return real(to, init);
       for (let tries = 1; ; tries++) { await (window as any).mayCall(); const reply = await real(to, init); if (reply.status !== 429 || tries > 3) return reply; await new Promise(done => setTimeout(done, 15_000)); }
     };
-  }, { key: KEY, router, model });
+  }, { key: KEY!, router, model: model! });
   context.on("request", request => {
     const body = request.postData() ?? "";
-    if (request.url().startsWith(router)) { if (body) asked.push(body); } else if (`${request.url()}${JSON.stringify(request.headers())}${body}`.includes(KEY)) sentTo.add(new URL(request.url()).origin);
+    if (asksModel(request.url())) { if (body) asked.push(body); } else if (KEY && `${request.url()}${JSON.stringify(request.headers())}${body}`.includes(KEY)) sentTo.add(new URL(request.url()).origin);
+  });
+  if (site) context.on("response", async response => {
+    const name = asksModel(response.url()) && /"model":\s*"([^"]+)"/.exec(await response.text().catch(() => ""))?.[1];
+    if (name && name.startsWith("neuro-san-mock")) byScript++; else if (name) model = name;
   });
   if (script || mute) await context.route(`${router}/**`, async route => {
     // The runtime first asks for the list of models, then for answers.
@@ -126,6 +136,7 @@ const once = async (run: Talk) => {
   try { wrong = (await run(page, asked)).flatMap(([ok, otherwise]) => ok ? [] : [otherwise]); } catch (error) { wrong = [String((error as Error).message).split("\n")[0]!]; }
   if (sentTo.size) wrong.push(`the visitor's key was sent to ${[...sentTo].join(", ")}`);
   if (!asked.length) wrong.push("no model was asked");
+  if (byScript) wrong.push(`the script of the site gave ${byScript} of the answers, not a model`);
   const words = await page.locator("#ns-msgs > *").allInnerTexts().catch(() => []);
   await context.close();
   return { wrong, words, calls: asked.length, seconds: Math.round((Date.now() - started) / 1000) };
@@ -141,16 +152,16 @@ for (const [name, run] of Object.entries(TALKS)) {
 }
 await browser.close();
 
-const all = results.flatMap(({ runs }) => runs), worked = all.filter(({ wrong }) => !wrong.length).length, short = script ? "Our own script" : mute ? "A model that is no help" : model.split("/").at(-1)!;
+const all = results.flatMap(({ runs }) => runs), worked = all.filter(({ wrong }) => !wrong.length).length, short = script ? "Our own script" : mute ? "A model that is no help" : model!.split("/").at(-1)!;
 console.log(`${short}: ${worked} of ${all.length} talks worked.`);
 if (flag("keep") && !script && !mute) {
   const quoted = (words: string[]) => words.map(text => text.trim()).filter(Boolean).map(text => text.split("\n").map(line => `> ${line}`).join("\n")).join("\n>\n>  ·\n>\n"), commit = execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim();
   writeFileSync(new URL(`../evidence/model-${short.replace(/[^\w.-]+/g, "-")}.md`, import.meta.url), [
     `# ${short} runs the agents`, "Written by `npm run model -- --keep`. Do not edit.",
-    `On ${new Date().toISOString().slice(0, 10)}, at commit ${commit}, ${flag("online") ? "at the sites on the internet" : "at the sites on one computer"}. The key of a visitor went from the browser to ${new URL(router).host} and to no other address.`,
+    `On ${new Date().toISOString().slice(0, 10)}, at commit ${commit}, ${flag("online") ? "at the sites on the internet" : "at the sites on one computer"}. ${site ? "The sites paid for the model: each page asked its own site, and that site's server asked the model with its own key." : `The key of a visitor went from the browser to ${new URL(router).host} and to no other address.`}`,
     `**${worked} of ${all.length} talks worked.** Each one was checked by a program: ${"[`e2e/model.ts`](../e2e/model.ts)"} says what for.`,
     ["| Talk | Worked | Seconds | Calls to the model | What went wrong |", "|---|---|---|---|---|", ...results.map(({ name, runs }) => `| ${name} | ${runs.filter(({ wrong }) => !wrong.length).length} of ${runs.length} | ${runs.map(({ seconds }) => seconds).join(", ")} | ${runs.map(({ calls }) => calls).join(", ")} | ${[...new Set(runs.flatMap(({ wrong }) => wrong))].join("; ")} |`)].join("\n"),
-    `The times include a pause between two calls, because this key allowed ${PER_MINUTE} calls in a minute.`,
+    ...site ? [] : [`The times include a pause between two calls, because this key allowed ${PER_MINUTE} calls in a minute.`],
     "## What was said", "The first run of every talk, and every run that failed.",
     ...results.flatMap(({ name, runs }) => runs.flatMap(({ wrong, words }, n) => n && !wrong.length ? [] : [`### ${name}, run ${n + 1}${wrong.length ? ": failed" : ""}`, quoted(words)])),
   ].join("\n\n") + "\n");

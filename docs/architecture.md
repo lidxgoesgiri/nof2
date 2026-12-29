@@ -90,11 +90,12 @@ On the front page the stylesheet does the moving, and a small script only measur
 | A letter stops halfway | "The letter is on its way to both homes." at the desk; both homes show nothing, or the asking home shows its letter | The desk and the nightly round finish it. Until then nobody can send another one |
 | The parent takes the question back at that moment | The question is gone | Both doors close and keep no letter |
 | The visitor has no AI key | "A script on this site answers.", with a button for each question it knows | A script on the site plays the agents with their real tools ([`script.ts`](../backend/src/llm/script.ts)). Every step also has a button |
-| The model does not answer, or a limit is reached | A sentence that says so | Every step also has a button |
+| A site pays for a model, and that is busy, silent for 20 seconds, or used up for the day | "A script answers for now." | The script takes over at the beginning of an agent's turn. It cannot finish what a model began, so in the middle of a turn the chat says to try again ([`proxy.ts`](../backend/src/llm/proxy.ts)) |
+| The model behind a visitor's own key does not answer, or a limit is reached | A sentence that says so | Every step also has a button |
 | The site itself does not answer | After 15 seconds at most: "This site did not answer.", with what to do next | The page keeps what was ticked and typed, and the same button works again |
 | A script or a file of a page never comes | After 8 seconds: "This site did not answer.", and a button that loads the page again | The words are in the page from the start ([`frame.mjs`](../agents/frame.mjs)), and the one small script that runs first shows them ([`early.js`](../agents/page/early.js)) |
 
-Each row has tests: [`asks.test.ts`](../backend/tests/asks.test.ts), [`interruptions.test.ts`](../backend/tests/interruptions.test.ts), [`family.spec.ts`](../e2e/family.spec.ts), [`desk.spec.ts`](../e2e/desk.spec.ts), [`pages.spec.ts`](../e2e/pages.spec.ts) and [`assistant.spec.ts`](../e2e/assistant.spec.ts).
+Each row has tests: [`asks.test.ts`](../backend/tests/asks.test.ts), [`interruptions.test.ts`](../backend/tests/interruptions.test.ts), [`model-proxy.test.ts`](../backend/tests/model-proxy.test.ts), [`family.spec.ts`](../e2e/family.spec.ts), [`desk.spec.ts`](../e2e/desk.spec.ts), [`pages.spec.ts`](../e2e/pages.spec.ts) and [`assistant.spec.ts`](../e2e/assistant.spec.ts).
 
 ## One site online
 

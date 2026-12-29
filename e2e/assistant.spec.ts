@@ -163,7 +163,7 @@ test("where a site pays for a model, the page always says whether that model ans
     busy = now;
     await askFromPage(page, "What happened to my question?");
     await expect(talk(page).locator(".ns-msg.bot").last()).toContainText(busy ? "You have not asked anything yet." : "Hello from a model.");
-    await (busy ? who("A script answers for now.", "⚠ MOCK LLM — no real model", "The script knows these 5 questions") : who("A language model answers.", "● real LLM (a-model-with-a-long-name)", "Suggested questions"));
+    await (busy ? who("A script answers for now.", "⚠ A script, no real model", "The script knows these 5 questions") : who("A language model answers.", "● A real model (a-model-with-a-long-name)", "Suggested questions"));
   }
   await expect(page.getByText("This site's language model is not available right now.")).toBeVisible();
 });
