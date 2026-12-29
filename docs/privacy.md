@@ -37,6 +37,8 @@ A family that heard "we may have somebody" and then nothing would be worse off t
 
 The key to a family's door travels as private data that the runtime keeps out of every model call. A [test](../e2e/agents.spec.ts) reads every request to the model and fails if one holds a key. Each courier can pass on the key to one door only. Agents know questions and pairs by short names such as `A1` and `P1`, and no action gives them the name of a child. [More about the agents](../agents/README.md#what-stays-out-of-the-model).
 
+The agents on the parent's page do read the story, and one of them could be talked into passing it on. The page stops every request to another site that holds five words of it in a row. [What it stops, and what it does not](security.md).
+
 No agent can give a verdict, open a contact or send a letter. Sending a question and taking one back open a dialog first. It shows the exact signs and registries.
 
 ## Who answers in the chat

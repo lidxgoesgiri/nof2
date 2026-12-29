@@ -35,6 +35,7 @@ test("another site may open the bridge in a hidden frame, and nothing else", () 
 });
 
 test("only the files that describe an agent are open to every site", () => {
+  // The host online opens every other public file as well. Those are the same for everybody, and an answer of the API is never opened.
   const open = (path: string) => headersFor(path, "production").some(([name, value]) => name === "Access-Control-Allow-Origin" && value === "*");
   for (const folder of FOLDERS) for (const file of ["agent-manifest.json", "family_helper.network.json", "links.json", "agent-mcp.json", ".well-known/nsdeploy.json"]) assert.ok(open(folder + file), folder + file);
   for (const path of ["/", "/index.html", "/samples.json", "/page/home.js", "/bridge/bridge-actions.js", "/api/v1/policy", "/api/v1/desk"]) assert.ok(!open(path), path);

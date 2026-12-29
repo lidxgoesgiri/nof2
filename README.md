@@ -4,7 +4,7 @@
 
 **Helps parents of a child without a diagnosis ask many patient registries at once: is there another child like mine? The child's story never goes to a registry or to another family.**
 
-**[Open the demo](https://n-of-2.vercel.app)** · [How it works](docs/architecture.md) · [Who sees what](docs/privacy.md) · [Limits](docs/limits.md) · [Data](docs/data.md) · [API](contract)
+**[Open the demo](https://n-of-2.vercel.app)** · [How it works](docs/architecture.md) · [Who sees what](docs/privacy.md) · [Security](docs/security.md) · [Limits](docs/limits.md) · [Data](docs/data.md) · [API](contract)
 
 > Status: all eight sites are online, and the whole way from a question to a letter works there, with buttons and with agents. The agents have only been tested with a script in place of a real model.
 
@@ -44,9 +44,10 @@ Every family and every registry is a site of its own, with its own agents, addre
 | [Agentic web specification](https://github.com/cognizant-ai-labs/agentic-web) | Sixteen public pages with nine agent networks | The contest's checker [passes all sixteen online](evidence/conformance.json) |
 | Calls between sites | The parent's helper asks each registry's own agent about its rules. Two couriers carry a proposal to the doors of two homes | [`agents.spec.ts`](e2e/agents.spec.ts) |
 | Consent | The page asks before another site's agent is called. When six are wanted at once, one card names each site, its address and the words it gets. The exact signs are shown before a question is sent, with the wishes by which the page later answers a registry | [`agents.spec.ts`](e2e/agents.spec.ts), [`consent.test.ts`](agents/page/consent.test.ts) |
+| Hostile text | A registry could write orders to the model into its rules. The page itself stops a request that holds words of the story, or that goes to a site it does not know, before anybody is asked. [What else could go wrong](docs/security.md) | [`guard.spec.ts`](e2e/guard.spec.ts) plays a model that works for somebody else |
 | Private data between agents | The key to a family's door never reaches a model | [`agents.spec.ts`](e2e/agents.spec.ts) reads every request to the model |
 | The contest's runtime and builder | Used as published | [Fingerprints are compared](agents/official.test.ts) |
-| The visitor's own AI key | It goes straight from the browser to the provider, by default [Otari](https://otari.ai). Without a key, a script on the site plays the same agents and says so | [`model.ts`](e2e/model.ts), [`agents.spec.ts`](e2e/agents.spec.ts), [`model-proxy.test.ts`](backend/tests/model-proxy.test.ts). No real model has been called yet |
+| The visitor's own AI key | It goes straight from the browser to the provider, by default [Otari](https://otari.ai). Without a key, a script on the site plays the same agents and says so | [`guard.spec.ts`](e2e/guard.spec.ts), [`agents.spec.ts`](e2e/agents.spec.ts), [`model-proxy.test.ts`](backend/tests/model-proxy.test.ts). No real model has been called yet |
 
 [More about the agents](agents/README.md).
 

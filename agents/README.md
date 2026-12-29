@@ -9,7 +9,7 @@ Every site publishes its agents in the open format of the [agentic web specifica
 | Registry, `/` | `aster_front` … `fern_front` | Explains the registry's rules, section by section | None |
 | Registry, `/desk/` | `coordinator_desk` | Shows which pairs wait, writes a note about a pair, settles the terms of a first contact | The doors of the two homes |
 
-The page asks on a card before an agent of another site is called. Sending a question and taking one back open a dialog that shows the exact words first. A verdict, a contact and a letter are buttons that no agent can press.
+The page asks on a card before an agent of another site is called, and stops some requests before that ([`guard.js`](page/guard.js), [why](../docs/security.md)). Sending a question and taking one back open a dialog that shows the exact words first. A verdict, a contact and a letter are buttons that no agent can press.
 
 ## Who plays the agents
 
