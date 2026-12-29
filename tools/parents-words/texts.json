@@ -1,0 +1,322 @@
+[
+  {
+    "child": "a girl of three",
+    "of": ["", "HP:0000750", "HP:0001252", "HP:0000316", "not HP:0001250", "HP:0001508", "HP:0002020"],
+    "en": [
+      "She is three and loves the neighbours' dog.",
+      "Other children her age talk in sentences; she has four words.",
+      "When you pick her up she slips through your hands like a rag doll.",
+      "Her eyes sit far apart.",
+      "They always ask about seizures: she has never had one.",
+      "She eats, but she hardly puts on any weight.",
+      "After every meal some of it comes back up into her mouth, and she cries because it burns."
+    ],
+    "id": [
+      "Umurnya tiga tahun dan ia senang sekali pada anjing tetangga.",
+      "Anak lain seumurnya sudah bicara dalam kalimat; ia baru punya empat kata.",
+      "Kalau digendong, badannya lemas seperti boneka kain dan merosot dari tangan.",
+      "Jarak kedua matanya lebar.",
+      "Dokter selalu bertanya soal kejang: ia belum pernah mengalaminya.",
+      "Ia mau makan, tapi berat badannya hampir tidak naik.",
+      "Setiap habis makan, sebagian makanannya naik lagi ke mulut, dan ia menangis karena rasanya perih."
+    ],
+    "es": [
+      "Tiene tres años y adora al perro de los vecinos.",
+      "Otros niños de su edad ya hablan con frases; ella tiene cuatro palabras.",
+      "Cuando la coges en brazos se te escurre como una muñeca de trapo.",
+      "Tiene los ojos muy separados.",
+      "Siempre nos preguntan por las convulsiones: nunca ha tenido ninguna.",
+      "Come, pero casi no gana peso.",
+      "Después de cada comida le vuelve una parte a la boca, y llora porque le quema."
+    ],
+    "fr": [
+      "Elle a trois ans et elle adore le chien des voisins.",
+      "Les autres enfants de son âge font des phrases ; elle a quatre mots.",
+      "Quand on la prend dans les bras, elle glisse comme une poupée de chiffon.",
+      "Ses yeux sont très écartés.",
+      "On nous demande toujours si elle fait des convulsions : elle n'en a jamais eu.",
+      "Elle mange, mais elle ne prend presque pas de poids.",
+      "Après chaque repas, une partie lui remonte dans la bouche, et elle pleure parce que ça brûle."
+    ]
+  },
+  {
+    "child": "a boy of six",
+    "of": ["", "HP:0001249", "HP:0004322", "HP:0005280", "HP:0000369", "not HP:0000486", "HP:0001763"],
+    "en": [
+      "He is six and starts school this autumn.",
+      "He understands things and learns like a child of three.",
+      "He is a head shorter than everybody else his age.",
+      "Between his eyes his nose is flat, so glasses don't stay on.",
+      "His ears sit low, below the line of his eyes.",
+      "His cousin squints; his own eyes are straight.",
+      "He has flat feet."
+    ],
+    "id": [
+      "Umurnya enam tahun dan tahun ini ia masuk sekolah.",
+      "Ia memahami sesuatu dan belajar seperti anak tiga tahun.",
+      "Ia sekepala lebih pendek daripada semua anak seumurnya.",
+      "Di antara kedua matanya hidungnya rata, jadi kacamata tidak mau menempel.",
+      "Telinganya terletak rendah, di bawah garis matanya.",
+      "Sepupunya juling; matanya sendiri lurus.",
+      "Ia punya kaki datar."
+    ],
+    "es": [
+      "Tiene seis años y este otoño empieza el colegio.",
+      "Entiende las cosas y aprende como un niño de tres.",
+      "Es una cabeza más bajo que todos los de su edad.",
+      "Entre los ojos tiene la nariz plana, y las gafas no se le sujetan.",
+      "Tiene las orejas bajas, por debajo de la línea de los ojos.",
+      "Su primo es bizco; él tiene los ojos rectos.",
+      "Tiene los pies planos."
+    ],
+    "fr": [
+      "Il a six ans et il entre à l'école cet automne.",
+      "Il comprend les choses et il apprend comme un enfant de trois ans.",
+      "Il a une tête de moins que tous les enfants de son âge.",
+      "Entre les yeux, son nez est plat, et les lunettes ne tiennent pas.",
+      "Ses oreilles sont basses, en dessous de la ligne des yeux.",
+      "Son cousin louche ; lui, il a les yeux droits.",
+      "Il a les pieds plats."
+    ]
+  },
+  {
+    "child": "a boy of four",
+    "of": ["", "HP:0001250", "HP:0000252", "HP:0000494", "HP:0002376", "HP:0000639", "not HP:0000365"],
+    "en": [
+      "He is four and our second child.",
+      "Twice a month he goes stiff, jerks all over and does not hear us, and afterwards he sleeps for hours.",
+      "At every check-up they say that his head is far too small.",
+      "The outer corners of his eyes point down.",
+      "At two he walked and said a few words; he has lost both since.",
+      "His eyes keep trembling from side to side, he can't hold them still.",
+      "He hears well, that was tested."
+    ],
+    "id": [
+      "Umurnya empat tahun, anak kedua kami.",
+      "Dua kali sebulan badannya menjadi kaku, tersentak-sentak, dan ia tidak mendengar kami, lalu ia tidur berjam-jam.",
+      "Di setiap pemeriksaan kepalanya dibilang jauh terlalu kecil.",
+      "Sudut luar matanya mengarah ke bawah.",
+      "Waktu dua tahun ia sudah berjalan dan mengucapkan beberapa kata; sejak itu keduanya hilang.",
+      "Matanya terus bergetar ke kiri dan ke kanan, ia tidak bisa menahannya diam.",
+      "Pendengarannya baik, itu sudah diperiksa."
+    ],
+    "es": [
+      "Tiene cuatro años y es nuestro segundo hijo.",
+      "Dos veces al mes se pone rígido, se sacude entero y no nos oye, y después duerme durante horas.",
+      "En cada revisión nos dicen que su cabeza es demasiado pequeña.",
+      "Las esquinas de fuera de los ojos le apuntan hacia abajo.",
+      "Con dos años caminaba y decía unas palabras; desde entonces ha perdido las dos cosas.",
+      "Los ojos le tiemblan todo el tiempo de un lado a otro, no puede tenerlos quietos.",
+      "Oye bien, eso se lo han mirado."
+    ],
+    "fr": [
+      "Il a quatre ans et c'est notre deuxième enfant.",
+      "Deux fois par mois, il se raidit, il a des secousses dans tout le corps et ne nous entend plus, puis il dort pendant des heures.",
+      "À chaque visite, on nous dit que sa tête est beaucoup trop petite.",
+      "Les coins extérieurs de ses yeux descendent.",
+      "À deux ans, il marchait et disait quelques mots ; depuis, il a perdu les deux.",
+      "Ses yeux tremblent sans arrêt d'un côté à l'autre, il n'arrive pas à les tenir immobiles.",
+      "Il entend bien, cela a été vérifié."
+    ]
+  },
+  {
+    "child": "a girl of five",
+    "of": ["", "HP:0000347", "HP:0011968", "HP:0000175", "HP:0000508", "not HP:0001629", "HP:0001382"],
+    "en": [
+      "She is five and wants to be a vet.",
+      "Her lower jaw is much too small for her face.",
+      "Every meal is an hour of struggle, and some days all she takes is half a cup of soup.",
+      "She was born with a cleft palate, and it was closed when she was one.",
+      "Her right eyelid hangs halfway over the eye.",
+      "Her sister was born with a hole in the heart; hers is fine.",
+      "She can bend her fingers back to her wrist, and her knees bend the wrong way too."
+    ],
+    "id": [
+      "Umurnya lima tahun dan ia ingin jadi dokter hewan.",
+      "Rahang bawahnya terlalu kecil untuk wajahnya.",
+      "Setiap makan adalah perjuangan satu jam, dan kadang sehari ia hanya menghabiskan setengah cangkir sup.",
+      "Ia lahir dengan langit-langit mulut yang sumbing, dan itu ditutup waktu umurnya satu tahun.",
+      "Kelopak mata kanannya menggantung sampai separuh mata.",
+      "Kakaknya lahir dengan jantung bocor; jantungnya sendiri sehat.",
+      "Jari-jarinya bisa ia tekuk ke belakang sampai pergelangan tangan, dan lututnya juga bisa menekuk ke arah sebaliknya."
+    ],
+    "es": [
+      "Tiene cinco años y quiere ser veterinaria.",
+      "La mandíbula de abajo es demasiado pequeña para su cara.",
+      "Cada comida es una hora de pelea, y hay días en que solo toma media taza de sopa.",
+      "Nació con el paladar hendido, y se lo cerraron con un año.",
+      "El párpado derecho le cuelga hasta la mitad del ojo.",
+      "Su hermana nació con un agujero en el corazón; el suyo está bien.",
+      "Puede doblar los dedos hacia atrás hasta la muñeca, y las rodillas también se le doblan al revés."
+    ],
+    "fr": [
+      "Elle a cinq ans et veut devenir vétérinaire.",
+      "Sa mâchoire du bas est bien trop petite pour son visage.",
+      "Chaque repas est une heure de lutte, et certains jours elle ne prend qu'une demi-tasse de soupe.",
+      "Elle est née avec une fente du palais, refermée quand elle avait un an.",
+      "Sa paupière droite pend jusqu'à la moitié de l'œil.",
+      "Sa sœur est née avec un trou dans le cœur ; le sien va bien.",
+      "Elle peut plier ses doigts en arrière jusqu'au poignet, et ses genoux aussi plient dans le mauvais sens."
+    ]
+  },
+  {
+    "child": "a girl of eight",
+    "of": ["", "HP:0007663", "HP:0000218", "HP:0000463", "HP:0000664", "not HP:0002360", "HP:0001156"],
+    "en": [
+      "She is eight and plays the drums.",
+      "Even with glasses she can't read the board from the front row.",
+      "The roof of her mouth is like a church vault, and food gets stuck up there.",
+      "Her nose turns up, so that you look straight into her nostrils.",
+      "Her eyebrows meet in the middle.",
+      "She sleeps well, all night through.",
+      "Her fingers and toes are short and stubby, and gloves never fit."
+    ],
+    "id": [
+      "Umurnya delapan tahun dan ia main drum.",
+      "Walau pakai kacamata, ia tidak bisa membaca papan tulis dari baris paling depan.",
+      "Langit-langit mulutnya seperti kubah, dan makanan tersangkut di atas sana.",
+      "Hidungnya mendongak, jadi lubang hidungnya langsung kelihatan.",
+      "Kedua alisnya menyambung di tengah.",
+      "Tidurnya nyenyak, sepanjang malam.",
+      "Jari tangan dan kakinya pendek dan gemuk, dan sarung tangan tidak pernah pas."
+    ],
+    "es": [
+      "Tiene ocho años y toca la batería.",
+      "Ni con gafas puede leer la pizarra desde la primera fila.",
+      "El cielo de la boca es como la bóveda de una iglesia, y la comida se le queda pegada arriba.",
+      "Tiene la nariz hacia arriba, y se le ven los agujeros de frente.",
+      "Las cejas se le juntan en el medio.",
+      "Duerme bien, toda la noche.",
+      "Tiene los dedos de las manos y de los pies cortos y gorditos, y nunca le valen los guantes."
+    ],
+    "fr": [
+      "Elle a huit ans et joue de la batterie.",
+      "Même avec des lunettes, elle n'arrive pas à lire le tableau depuis le premier rang.",
+      "Le haut de sa bouche est comme une voûte d'église, et la nourriture y reste coincée.",
+      "Son nez est retroussé, on voit directement dans ses narines.",
+      "Ses sourcils se rejoignent au milieu.",
+      "Elle dort bien, toute la nuit.",
+      "Ses doigts et ses orteils sont courts et trapus, et les gants ne lui vont jamais."
+    ]
+  },
+  {
+    "child": "a boy of nine",
+    "of": ["", "HP:0001260", "HP:0000486", "not HP:0002099", "HP:0000341", "HP:0000767", "HP:0002015"],
+    "en": [
+      "He is nine and collects train tickets.",
+      "He knows what he wants to say, but his mouth can't form the sounds, and strangers don't understand him.",
+      "His eyes don't look in the same direction.",
+      "His father has asthma; he doesn't.",
+      "His forehead is narrow, as if pinched at the temples.",
+      "His breastbone sinks in so far that water stays in the hollow when he lies in the bath.",
+      "When he swallows, food gets stuck in his throat, and he drinks after every bite."
+    ],
+    "id": [
+      "Umurnya sembilan tahun dan ia mengoleksi karcis kereta.",
+      "Ia tahu apa yang mau ia katakan, tapi mulutnya tidak bisa membentuk bunyinya, dan orang lain tidak mengerti.",
+      "Kedua matanya tidak melihat ke arah yang sama.",
+      "Ayahnya punya asma; ia tidak.",
+      "Dahinya sempit, seperti terjepit di pelipis.",
+      "Tulang dadanya cekung ke dalam, sampai air menggenang di situ waktu ia berbaring di bak mandi.",
+      "Waktu menelan, makanan tersangkut di tenggorokannya, dan ia minum setiap habis satu suap."
+    ],
+    "es": [
+      "Tiene nueve años y colecciona billetes de tren.",
+      "Sabe lo que quiere decir, pero su boca no consigue formar los sonidos, y los extraños no le entienden.",
+      "Sus ojos no miran en la misma dirección.",
+      "Su padre tiene asma; él no.",
+      "Tiene la frente estrecha, como pellizcada en las sienes.",
+      "El esternón se le hunde tanto que el agua se queda en el hueco cuando está tumbado en la bañera.",
+      "Al tragar, la comida se le queda atascada en la garganta, y bebe después de cada bocado."
+    ],
+    "fr": [
+      "Il a neuf ans et collectionne les billets de train.",
+      "Il sait ce qu'il veut dire, mais sa bouche n'arrive pas à former les sons, et les inconnus ne le comprennent pas.",
+      "Ses yeux ne regardent pas dans la même direction.",
+      "Son père a de l'asthme ; lui non.",
+      "Son front est étroit, comme pincé aux tempes.",
+      "Son sternum s'enfonce tellement que l'eau reste dans le creux quand il est allongé dans le bain.",
+      "Quand il avale, la nourriture reste coincée dans sa gorge, et il boit après chaque bouchée."
+    ]
+  },
+  {
+    "child": "a girl of two",
+    "of": ["", "HP:0008897", "HP:0000219", "HP:0003196", "not HP:0010442", "HP:0000527", "HP:0002553"],
+    "en": [
+      "She is two and was born in the middle of a storm.",
+      "At birth she was a normal size, but since then she has grown far too slowly.",
+      "Her upper lip is only a thin line.",
+      "Her nose is very short.",
+      "They looked for extra fingers: she has ten, like everybody.",
+      "Strangers stop us because of her eyelashes, they are that long.",
+      "Her eyebrows curve up so high that she always looks surprised."
+    ],
+    "id": [
+      "Umurnya dua tahun dan ia lahir di tengah badai.",
+      "Waktu lahir ukurannya normal, tapi sejak itu ia tumbuh jauh terlalu lambat.",
+      "Bibir atasnya hanya segaris tipis.",
+      "Hidungnya pendek sekali.",
+      "Mereka mencari jari tambahan: jarinya sepuluh, seperti semua orang.",
+      "Orang sampai berhenti di jalan karena bulu matanya begitu panjang.",
+      "Alisnya melengkung tinggi sekali, sampai ia selalu tampak kaget."
+    ],
+    "es": [
+      "Tiene dos años y nació en plena tormenta.",
+      "Al nacer tenía un tamaño normal, pero desde entonces crece demasiado despacio.",
+      "El labio de arriba es solo una línea fina.",
+      "Tiene la nariz muy corta.",
+      "Le buscaron dedos de más: tiene diez, como todo el mundo.",
+      "La gente nos para por la calle por sus pestañas, de lo largas que son.",
+      "Las cejas se le curvan tan arriba que siempre parece sorprendida."
+    ],
+    "fr": [
+      "Elle a deux ans et elle est née en pleine tempête.",
+      "À la naissance, elle avait une taille normale, mais depuis elle grandit beaucoup trop lentement.",
+      "Sa lèvre du haut n'est qu'un trait fin.",
+      "Son nez est très court.",
+      "On a cherché des doigts en plus : elle en a dix, comme tout le monde.",
+      "Des inconnus nous arrêtent à cause de ses cils, tellement ils sont longs.",
+      "Ses sourcils montent si haut en arc qu'elle a toujours l'air surprise."
+    ]
+  },
+  {
+    "child": "a boy of seven",
+    "of": ["", "HP:0000256", "HP:0000358", "HP:0000431", "not HP:0001596", "HP:0000286", "HP:0000470"],
+    "en": [
+      "He is seven and knows every bus line.",
+      "His head has always been far too big; at one he needed a hat for grown-ups.",
+      "His ears are tilted backwards.",
+      "His nose is broad at the top, between the eyes.",
+      "His grandfather lost all his hair at twenty; he still has all of his.",
+      "A small fold of skin covers the inner corner of each eye.",
+      "He has almost no neck, his head seems to sit right on his shoulders."
+    ],
+    "id": [
+      "Umurnya tujuh tahun dan ia hafal semua jalur bus.",
+      "Kepalanya dari dulu terlalu besar; umur satu tahun ia sudah butuh topi orang dewasa.",
+      "Telinganya miring ke belakang.",
+      "Hidungnya lebar di bagian atas, di antara kedua mata.",
+      "Kakeknya kehilangan semua rambut umur dua puluh; rambutnya sendiri masih utuh.",
+      "Ada lipatan kulit kecil yang menutupi sudut dalam setiap mata.",
+      "Ia hampir tidak punya leher, kepalanya seperti langsung duduk di atas bahu."
+    ],
+    "es": [
+      "Tiene siete años y se sabe todas las líneas de autobús.",
+      "Su cabeza siempre ha sido demasiado grande; con un año ya necesitaba un gorro de adulto.",
+      "Tiene las orejas inclinadas hacia atrás.",
+      "Tiene la nariz ancha por arriba, entre los ojos.",
+      "Su abuelo perdió todo el pelo a los veinte; él lo conserva todo.",
+      "Un pequeño pliegue de piel le tapa la esquina de dentro de cada ojo.",
+      "Casi no tiene cuello, parece que la cabeza se apoya directamente en los hombros."
+    ],
+    "fr": [
+      "Il a sept ans et connaît toutes les lignes de bus.",
+      "Sa tête a toujours été beaucoup trop grosse ; à un an, il lui fallait déjà un bonnet d'adulte.",
+      "Ses oreilles sont inclinées vers l'arrière.",
+      "Son nez est large en haut, entre les yeux.",
+      "Son grand-père a perdu tous ses cheveux à vingt ans ; lui, il a tous les siens.",
+      "Un petit pli de peau couvre le coin intérieur de chaque œil.",
+      "Il n'a presque pas de cou, sa tête semble posée directement sur ses épaules."
+    ]
+  }
+]

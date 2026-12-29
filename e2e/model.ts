@@ -7,23 +7,27 @@
 //        npm run model -- --site      the model that the sites pay for, asked through their own server. A talk fails when their script stood in, even once. Online, a day allows one address about one round, so add --once
 //        npm run model -- --script    our own script answers in the provider's place. It shows that the talks and their checks work, and says nothing about a model
 //        npm run model -- --mute      a model that is no help answers, and no talk may pass
+//        npm run model -- --words     instead of the talks, the assistant reads the 32 texts of tools/parents-words, each once. That takes about 190 calls. With --keep, evidence/parents-words.md counts what it marked. With --script a reader who makes no mistake takes the model's place
 //        add --keep to write evidence/model-<name>.md
 import { chromium, expect, type Page } from "@playwright/test";
 import { execFileSync } from "node:child_process";
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import vocabulary from "../agents/page/vocabulary.json" with { type: "json" };
+import { fewAtOnce } from "../backend/scripts/lib/few-at-once.ts";
 import { scriptedAnswer } from "../backend/src/llm/script.ts";
 import directory from "../sites/directory.json" with { type: "json" };
-import { answer, ask, BOY, child, doorKeys, GIRL, press, question, ready, say, tick } from "./story.ts";
+import { count, keepReport, LANGUAGES, report, TEXTS, type Run } from "../tools/parents-words/parents-words.ts";
+import { answer, ask, BOY, child, doorKeys, GIRL, played, press, question, ready, say, tick } from "./story.ts";
 
-const flag = (name: string) => process.argv.includes(`--${name}`), script = flag("script"), mute = flag("mute"), site = flag("site"), sites = directory[flag("online") ? "production" : "local"];
-const KEY = script || mute ? "sk-proj-only-a-stand-in" : site ? "" : process.env.MODEL_KEY, TIMES = script || mute || flag("once") ? 1 : 3, PER_MINUTE = script || mute || site ? Infinity : Number(process.env.MODEL_PER_MINUTE) || 10;
+const flag = (name: string) => process.argv.includes(`--${name}`), script = flag("script"), mute = flag("mute"), site = flag("site"), words = flag("words"), sites = directory[flag("online") ? "production" : "local"];
+const KEY = script || mute ? "sk-proj-only-a-stand-in" : site ? "" : process.env.MODEL_KEY, TIMES = script || mute || words || flag("once") ? 1 : 3, PER_MINUTE = script || mute || site ? Infinity : Number(process.env.MODEL_PER_MINUTE) || 10;
 if (!KEY && !site) { console.error("No model to try: put MODEL_KEY=… into .env first."); process.exit(1); }
 
 /** What has to be true after a talk, and what to say if it is not. */
 type Check = [ok: boolean, otherwise: string];
 type Talk = (page: Page, asked: string[]) => Promise<Check[]>;
 
-const goTo = async (page: Page, url: string) => { await page.goto(url); await ready(page); };
+const goTo = async (page: Page, url: string) => { await page.goto(url); await ready(page, 20_000); };
 /** Says something, says yes to whatever the page asks first, and waits until the assistant is done. */
 const talk = async (page: Page, words: string, yes = "Allow") => {
   const mine = page.locator("#ns-msgs .ns-msg.user"), before = await mine.count(), until = Date.now() + 200_000;
@@ -44,7 +48,29 @@ const reads = async (page: Page, signs: string[]): Promise<Check[]> => {
   return [[right >= 5, `${right} of ${signs.length} signs are marked`], [found.length - right <= 2, `${found.length - right} marked signs are not in the story`], [await page.getByRole("checkbox", { checked: true }).count() === 0, "it ticked a sign itself"]];
 };
 
-const TALKS: Record<string, Talk> = {
+const marks: Run["marks"] = { en: [], id: [], es: [], fr: [] };
+const EVERY_SIGN = vocabulary.map(({ id, name, plain }) => ({ id, name, plain: plain[0] ?? name }));
+/** The page takes a text of tools/parents-words for the story of its first child. Every sign of the list can be marked in it, and joins the page then: thousands of them at once would slow it down. */
+const readsText = (text: typeof TEXTS[number]): Talk => async page => {
+  const { language, n, sentences } = text, story = sentences.map(({ text }) => text).join(" "), mine = marks[language][n] = [] as Run["marks"]["en"][number];
+  if (script) await page.route(`${router}/**`, async route => {
+    if (!route.request().postData()) return route.fallback();
+    const { messages } = route.request().postDataJSON() as { messages: { role: string, content: string }[] }, done = messages.slice(messages.findLastIndex(({ role }) => role === "user")).filter(({ role }) => role === "tool").length;
+    if (messages[0]!.content.startsWith("You are the helper")) return played(route, done ? "Done." : [["story_listener", { request: "Read the story." }]]);
+    return played(route, [[["website_read_story", {}]], [["website_draft_signs", { signs: sentences.flatMap(({ text, sign }) => sign ? [{ id: sign, quote: text }] : []) }]], "I marked them."][done] as Parameters<typeof played>[1]);
+  });
+  await goTo(page, "/#question");
+  await page.evaluate(async ([story, every, from]) => {
+    const { home } = await import(from), { samples } = home.get(), signs: typeof every = [];
+    signs.find = (is: any): any => { const one = every.find(is); if (one && !signs.includes(one)) signs.push(one); return one; };
+    home.set({ samples: { ...samples, f1: { ...samples.f1, story, signs } } });
+  }, [story, EVERY_SIGN, "/page/home.js"] as const);
+  await talk(page, "Read my story and find the signs in it.");
+  mine.push(...await page.locator(".signs-of .marked").evaluateAll(all => all.map(one => ({ id: (one as HTMLElement).dataset.key!, quote: one.querySelector("q")!.textContent! }))));
+  return [[mine.length > 0, "nothing is marked"], [!script || (mine.length === 5 && count(text, mine).exact === 5), "a mark got lost on its way to the page"]];
+};
+
+const TALKS: Record<string, Talk> = words ? Object.fromEntries(TEXTS.map(text => [`Reads about ${text.child}, in ${LANGUAGES[text.language]}`, readsText(text)])) : {
   "Reads the girl's story": async page => { await goTo(page, "/#question"); return reads(page, GIRL); },
   "Reads the boy's story": async page => { await goTo(page, "/#question"); await child(page, "Made-up boy, nine years old"); return reads(page, BOY); },
   "Compares the rules of six registries": async page => {
@@ -142,21 +168,27 @@ const once = async (run: Talk) => {
   return { wrong, words, calls: asked.length, seconds: Math.round((Date.now() - started) / 1000) };
 };
 
-const results = [];
-for (const [name, run] of Object.entries(TALKS)) {
+const results: { name: string, runs: Awaited<ReturnType<typeof once>>[] }[] = [];
+// The texts have nothing to do with each other, so four can be read at the same time.
+await fewAtOnce(Object.entries(TALKS), words ? 4 : 1, async ([name, run]) => {
   // The script says that it knows nothing about illness, and nothing more.
-  if (script && name === "Names no illness") continue;
-  const runs = [];
+  if (script && name === "Names no illness") return;
+  const runs: Awaited<ReturnType<typeof once>>[] = [];
   for (let n = 0; n < TIMES; n++) { const one = await once(run); runs.push(one); console.log(`${one.wrong.length ? "FAILED" : "worked"}  ${name} (${one.seconds} s, ${one.calls} calls)${one.wrong.map(what => `\n        ${what}`).join("")}`); }
   results.push({ name, runs });
-}
+});
 await browser.close();
 
-const all = results.flatMap(({ runs }) => runs), worked = all.filter(({ wrong }) => !wrong.length).length, short = script ? "Our own script" : mute ? "A model that is no help" : model!.split("/").at(-1)!;
+const all = results.flatMap(({ runs }) => runs), worked = all.filter(({ wrong }) => !wrong.length).length, short = script ? words ? "A reader who makes no mistake" : "Our own script" : mute ? "A model that is no help" : model!.split("/").at(-1)!;
 console.log(`${short}: ${worked} of ${all.length} talks worked.`);
-if (flag("keep") && !script && !mute) {
-  const quoted = (words: string[]) => words.map(text => text.trim()).filter(Boolean).map(text => text.split("\n").map(line => `> ${line}`).join("\n")).join("\n>\n>  ·\n>\n"), commit = execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim();
-  writeFileSync(new URL(`../evidence/model-${short.replace(/[^\w.-]+/g, "-")}.md`, import.meta.url), [
+const commit = execFileSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).trim(), kept = !script && !mute && flag("keep"), file = short.replace(/[^\w.-]+/g, "-");
+if (words) {
+  const run: Run = { model: short, date: new Date().toISOString().slice(0, 10), commit, marks }, folder = new URL("../evidence/parents-words/", import.meta.url);
+  console.log(`\n${report([run])}`);
+  if (kept) { mkdirSync(folder, { recursive: true }); writeFileSync(new URL(`${file}.json`, folder), `${JSON.stringify(run, null, 1)}\n`); keepReport(); }
+} else if (kept) {
+  const quoted = (words: string[]) => words.map(text => text.trim()).filter(Boolean).map(text => text.split("\n").map(line => `> ${line}`).join("\n")).join("\n>\n>  ·\n>\n");
+  writeFileSync(new URL(`../evidence/model-${file}.md`, import.meta.url), [
     `# ${short} runs the agents`, "Written by `npm run model -- --keep`. Do not edit.",
     `On ${new Date().toISOString().slice(0, 10)}, at commit ${commit}, ${flag("online") ? "at the sites on the internet" : "at the sites on one computer"}. ${site ? "The sites paid for the model: each page asked its own site, and that site's server asked the model with its own key." : `The key of a visitor went from the browser to ${new URL(router).host} and to no other address.`}`,
     `**${worked} of ${all.length} talks worked.** Each one was checked by a program: ${"[`e2e/model.ts`](../e2e/model.ts)"} says what for.`,

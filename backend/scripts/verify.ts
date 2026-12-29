@@ -25,7 +25,7 @@ try {
   await all(
     check("types", "npm run typecheck"),
     check("tests", "npm test"),
-    check("the data files and the contract are what the scripts write", "npm run reference -- --check && npm run measure -- --check && npm run contract -- --check"),
+    check("the data files and the contract are what the scripts write", "npm run reference -- --check && npm run measure -- --check && npm run contract -- --check && npm run words -- --check"),
   );
   await all(check("an empty database for every site", "npm run reset"));
   // Without a key a script answers instead of a model, so every run sees the same answers.
@@ -35,6 +35,7 @@ try {
   await all(check("one visit over plain HTTP", "npm run smoke"));
   await all(check("whole stories in Chrome", "npm run e2e"));
   await all(check("the talks for a real model, with a script in its place", "npm run model -- --script"));
+  await all(check("the texts for a real model, with a reader who makes no mistake in its place", "npm run model -- --words --script"));
   await all(check("the contest's own checker", "npm run conformance"));
 } finally { sites?.kill(); }
 // Alone, because it measures time.

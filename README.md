@@ -45,6 +45,7 @@ Every family and every registry is a site of its own, with its own agents, addre
 | Calls between sites | The parent's helper asks each registry's own agent about its rules. Two couriers carry a proposal to the doors of two homes | [`agents.spec.ts`](e2e/agents.spec.ts) |
 | Consent | The page asks before another site's agent is called. When six are wanted at once, one card names each site, its address and the words it gets. The exact signs are shown before a question is sent, with the wishes by which the page later answers a registry | [`agents.spec.ts`](e2e/agents.spec.ts), [`consent.test.ts`](agents/page/consent.test.ts) |
 | Hostile text | A registry could write orders to the model into its rules. The page itself stops a request that holds words of the story, or that goes to a site it does not know, before anybody is asked. [What else could go wrong](docs/security.md) | [`guard.spec.ts`](e2e/guard.spec.ts) plays a model that works for somebody else |
+| Reading a story | Parents don't speak in the names of signs. The page's own search finds 17 of 40 signs when a parent's English sentences are typed in, and at most one in Indonesian, Spanish or French. The others need somebody who understands the words: that is the agent's part | [The texts and the numbers](evidence/parents-words.md). No real model has read them yet |
 | Private data between agents | The key to a family's door never reaches a model | [`agents.spec.ts`](e2e/agents.spec.ts) reads every request to the model |
 | The contest's runtime and builder | Used as published | [Fingerprints are compared](agents/official.test.ts) |
 | The visitor's own AI key | It goes straight from the browser to the provider, by default [Otari](https://otari.ai). Without a key, a script on the site plays the same agents and says so | [`guard.spec.ts`](e2e/guard.spec.ts), [`agents.spec.ts`](e2e/agents.spec.ts), [`model-proxy.test.ts`](backend/tests/model-proxy.test.ts). No real model has been called yet |
@@ -89,14 +90,16 @@ npm run dev      # http://localhost:4101 to http://localhost:4108
 | `npm run e2e` | Whole stories in Chrome, with buttons, with agents, and with the keyboard alone |
 | `npm run conformance` | The contest's own checker, fetched at the commit in [`agents/official.json`](agents/official.json) |
 | `npm run leak` | Whether an answer gives away that there is a match. [How it works](tools/leak-check/README.md), last run [on one computer](evidence/leak.json) and [online](evidence/leak-online.json) |
-| `npm run model` | The agents with a real language model: seven talks, each checked by a program, with your own `MODEL_KEY` in `.env`. **Not run yet.** `npm run model -- --script` tries the talks themselves, with our script in the model's place |
+| `npm run model` | The agents with a real language model: seven talks, each checked by a program, with your own `MODEL_KEY` in `.env`. **Not run yet.** `npm run model -- --script` tries the talks themselves, with our script in the model's place. With `--words` the model reads 32 made-up texts in four languages instead, and the signs it finds are counted |
+| `npm run words` | How many signs the page's search finds in the same texts without a model. [The numbers](evidence/parents-words.md) |
 | `npm run speed` | How fast and how smooth the front page is on a middling phone, as far as one computer can play that. The sites have to run. [Last run](evidence/speed.json) |
 | `npm run measure` | How often the matching rule is right, beside other rules and with growing lists. [The numbers](evidence/matching.md) |
 
-## Two tools to take along
+## Three tools to take along
 
 - [`leak-check`](tools/leak-check/README.md) finds out whether a web service gives a hidden fact away by the words, headers or timing of its answers. It is one file without packages, for any site of your own.
 - [`registry-kit`](tools/registry-kit/README.md) turns a spreadsheet of published children into one more sample registry on your computer, with a site, rules, a desk and agents of its own.
+- [`parents-words`](tools/parents-words/README.md) is a set of 32 short texts in four languages, in which parents describe a child in their own words, with the medical signs that each sentence tells. It counts how well a program finds them.
 
 ## What is real and what is made up
 
