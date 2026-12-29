@@ -5,6 +5,7 @@ import { execSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
+import { setTimeout as wait } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import pg from "pg";
 import { loadConfig } from "../src/platform/config.ts";
@@ -24,6 +25,8 @@ if (!onlyBuild) {
   if (run("git rev-parse HEAD") !== run("git rev-parse origin/main")) throw new Error("Only the newest commit of main can be released.");
   // The server's own check: a wrong or missing secret stops here and not online.
   for (const id of SITE_IDS) loadConfig({ ...secretsOf(id), VERCEL: "1" });
+  // A sign-in lasts eight hours. Whichever program comes next renews it, and on Windows several at once stop each other.
+  await vercel("whoami");
 }
 
 const work = mkdtempSync(path.join(tmpdir(), "nof2-release-"));
@@ -49,8 +52,9 @@ try {
     });
     await each("eight deployments", (_, copy) => vercel(`deploy --prebuilt --prod --yes --env COMMIT_SHA=${commit}`, { cwd: copy }));
     await each("every site runs this commit", async id => {
-      const { origin } = DIRECTORY.production[id], health = await (await fetch(`${origin}/api/v1/health`)).json() as { commit: string };
-      if (health.commit !== commit) throw new Error(`${origin} runs ${health.commit}, not ${commit}`);
+      const { origin } = DIRECTORY.production[id], running = async () => (await (await fetch(`${origin}/api/v1/health`)).json() as { commit: string }).commit;
+      // An address can lead to the deployment before this one for some seconds more.
+      for (let tries = 1, now; (now = await running()) !== commit; tries++) { if (tries === 10) throw new Error(`${origin} runs ${now}, not ${commit}`); await wait(3000); }
     });
     console.log(run("npm run --silent smoke -- --online"));
   }
