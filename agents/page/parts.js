@@ -88,6 +88,8 @@ const showWhatCame = (id, part) => {
 const running = new Map();
 /** The buttons whose press waits for another step, or for a yes. @type {Set<string>} */
 const waiting = new Set();
+/** How often somebody went on with Tab. */
+let tabs = 0;
 let redraw = () => {};
 /** What the page says while somebody waits. Afterwards it is no longer true. */
 const SLOW = `Still working. This can take up to ${LONGEST / 1_000} seconds.`, NEXT = "The page is still busy with the last step. This one comes next.";
@@ -105,7 +107,7 @@ const press = async id => {
   const yes = !step.first || await step.first();
   waiting.delete(id);
   if (!yes) { if (step.no) tell(step.no); return; }
-  const part = document.getElementById(id)?.closest("li, article") ?? null, { promise: over, resolve: end } = Promise.withResolvers(), slow = step.free ? undefined : setTimeout(() => tell(SLOW), 3_000);
+  const part = document.getElementById(id)?.closest("li, article") ?? null, { promise: over, resolve: end } = Promise.withResolvers(), here = tabs, slow = step.free ? undefined : setTimeout(() => tell(SLOW), 3_000);
   running.set(id, { over, free: step.free });
   wrong = { id: "", words: "" };
   tell("");
@@ -123,7 +125,8 @@ const press = async id => {
     running.delete(id);
     end(undefined);
     redraw();
-    showWhatCame(id, part);
+    // The page can show the answer before the step is over. Who has gone on with Tab by then keeps in sight what they reached.
+    if (tabs === here) showWhatCame(id, part);
   }
 };
 /** Lets the buttons and the boxes of this page work. @param {() => void} show Draws the page again. */
@@ -134,6 +137,7 @@ export const listen = show => {
     const at = event.detail < 2 && event.target instanceof Element ? event.target.closest("button[id]") : null;
     if (at) press(at.id);
   });
+  document.addEventListener("keydown", ({ key }) => { if (key === "Tab") tabs += 1; });
   document.addEventListener("change", ({ target }) => {
     const run = target instanceof Element && CHOICES.get(target.id);
     if (!run) return;
