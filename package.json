@@ -13,6 +13,7 @@
     "reference": "node backend/scripts/reference.ts",
     "measure": "node backend/scripts/measure.ts",
     "contract": "node backend/scripts/contract.ts",
+    "words": "node tools/parents-words/parents-words.ts",
     "registry": "node tools/registry-kit/registry-kit.ts",
     "verify": "node backend/scripts/verify.ts",
     "typecheck": "node backend/node_modules/typescript/bin/tsc -p backend && node backend/node_modules/typescript/bin/tsc -p e2e",

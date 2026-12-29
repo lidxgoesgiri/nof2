@@ -15,7 +15,7 @@ Two children with the same signs can have different diseases, and children with 
 
 These numbers come from published case reports, asked with at most eight everyday signs ([how they were measured](../evidence/matching.md)). Real families may describe their children in other ways. Some of the people in the reports were adults by then, and a small child may not show every sign yet.
 
-The list of signs is in English. An agent may be able to read a story in another language and look for the English words, but nobody has tried that yet. Without a model, a visitor ticks the signs in English.
+The list of signs is in English. We typed the sentences of 32 made-up texts into its search. In English that brought up 17 of 40 signs, and in Indonesian, Spanish and French at most one ([the texts and the numbers](../evidence/parents-words.md)). An agent may be able to read such a story and look for the English words, but nobody has tried that with a real model yet. Without a model, a visitor ticks the signs in English.
 
 ## Without an AI key, the assistant is a script
 

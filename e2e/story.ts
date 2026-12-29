@@ -17,7 +17,7 @@ export const says = (page: Page, words: string | RegExp) => expect(page.locator(
 export const lookAgain = (page: Page) => page.evaluate(() => window.dispatchEvent(new Event("focus")));
 
 /** The chat is there, and somebody can type. */
-export const ready = (page: Page) => expect(page.getByPlaceholder("Type a request…")).toBeVisible();
+export const ready = (page: Page, timeout?: number) => expect(page.getByPlaceholder("Type a request…")).toBeVisible({ timeout });
 export const say = async (page: Page, words: string) => {
   await page.getByPlaceholder("Type a request…").fill(words);
   await page.getByRole("button", { name: "Send", exact: true }).click();
@@ -37,8 +37,10 @@ export const cards = (page: Page) => page.getByRole("group", { name: /on your be
 export const played = (route: Route, said: string | [string, object][]) => {
   const model = "@cf/played/a-model-with-a-long-name", calls = typeof said === "string" ? [] : said, finish_reason = calls.length ? "tool_calls" : "stop", choice = (rest: object) => `data: ${JSON.stringify({ model, choices: [{ index: 0, ...rest }] })}\n\n`;
   const message = { role: "assistant", content: calls.length ? "" : said, ...(calls.length && { tool_calls: calls.map(([name, given], index) => ({ index, id: `call-${index}`, type: "function", function: { name, arguments: JSON.stringify(given) } })) }) };
-  return route.request().postDataJSON().stream ? route.fulfill({ contentType: "text/event-stream", body: `${choice({ delta: message })}${choice({ delta: {}, finish_reason })}data: [DONE]\n\n` })
-    : route.fulfill({ json: { model, choices: [{ index: 0, message, finish_reason }] } });
+  // A provider answers pages of every address.
+  const headers = { "Access-Control-Allow-Origin": "*" };
+  return route.request().postDataJSON().stream ? route.fulfill({ headers, contentType: "text/event-stream", body: `${choice({ delta: message })}${choice({ delta: {}, finish_reason })}data: [DONE]\n\n` })
+    : route.fulfill({ headers, json: { model, choices: [{ index: 0, message, finish_reason }] } });
 };
 
 /** Reads the story, asks every registry, and goes to the desk of the one that has a pair. */
