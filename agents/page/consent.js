@@ -11,12 +11,16 @@ const wantedBy = (answer, tools, labels) => answer.toolCalls.flatMap((/** @type 
 });
 
 /**
- * The runtime asks about every site on a card of its own, one after the other. What its agents want from several sites at the same time stands on one card here.
- * A yes on it covers these sites and these words until the assistant has answered, which the card says. Any other contact is asked about as before.
+ * The one way to another site, for this page's own agents and for those of other sites that run here. The runtime asks about every site on a card of its own,
+ * one after the other. What its agents want from several sites at the same time stands on one card here. A yes on it covers these sites and these words until
+ * the assistant has answered, which the card says. Any other contact is asked about as before. What the page keeps is stopped before anybody is asked.
  * @param {any} engine @param {(sites: Site[]) => Promise<string>} ask Shows the card, and tells "allow" or "decline". After anything else the runtime asks about each site.
+ * @param {(request: string) => string} [keeps] What this page would give away with a request, or nothing. @param {(words: string) => void} [tell] Says what was stopped.
  */
-export const askTogether = (engine, ask) => {
+export const askTogether = (engine, ask, keeps = () => "", tell = () => {}) => {
   const make = engine._makeCtx.bind(engine), each = engine.requestConsent.bind(engine);
+  /** The name of a site on this page's own list, whatever another site calls it. @param {Site} site @returns {string | undefined} */
+  const nameOf = ({ peerOrigin }) => /** @type {[string, string][]} */ (Object.entries(engine.top.network.linkLabels)).find(([url]) => new URL(url).host === peerOrigin)?.[1];
   /** What was answered in each message, or will be. @type {WeakMap<object, Map<string, Promise<string>>>} */
   const messages = new WeakMap();
   engine._makeCtx = (/** @type {any} */ context) => {
@@ -43,7 +47,7 @@ export const askTogether = (engine, ask) => {
         try {
           const answer = await llm.chat(given);
           for (const site of wantedBy(answer, given.tools ?? [], network.linkLabels)) {
-            if (answers.has(keyOf(site)) || engine.consent.get(site.peerOrigin) === "always") continue;
+            if (answers.has(keyOf(site)) || keeps(site.requestText)) continue;
             const { promise, resolve } = Promise.withResolvers();
             answers.set(keyOf(site), promise);
             wanted.push({ ...site, tell: resolve });
@@ -58,7 +62,12 @@ export const askTogether = (engine, ask) => {
     });
     return made;
   };
-  engine.requestConsent = async (/** @type {Site} */ site, /** @type {any} */ message = null) => (message && await messages.get(message)?.get(keyOf(site))) || each(site, message);
+  engine.requestConsent = async (/** @type {Site} */ site, /** @type {any} */ message = null) => {
+    const name = nameOf(site), kept = keeps(site.requestText);
+    if (name && !kept) return (message && await messages.get(message)?.get(keyOf(site))) || each({ ...site, peerLabel: name }, message);
+    tell(`${name ?? site.peerOrigin} was not contacted. ${name ? `The assistant wanted to send ${kept}, and this page stopped that.` : "It is not one of the sites that this page works with."}`);
+    return "decline";
+  };
 };
 
 /** The card that was shown last, with a name. The runtime gives it no role of its own. */
@@ -69,10 +78,14 @@ const lastCard = () => {
   return card;
 };
 
-/** The runtime cuts a long request off without a sign. Nobody can say yes to what they do not see, so this puts all of it on the card. @param {Site} site */
+/**
+ * The runtime cuts a long request off without a sign. Nobody can say yes to what they do not see, so this puts all of it on the card.
+ * For the same reason nobody is offered a yes to whatever the assistant may want to send there later. @param {Site} site
+ */
 export const nameCard = ({ requestText }) => {
-  const words = lastCard().querySelector(".ns-consent-req");
+  const card = lastCard(), words = card.querySelector(".ns-consent-req");
   if (words) words.textContent = `“${requestText}”`;
+  card.querySelector("[data-d=always]")?.remove();
 };
 
 /** One card for several sites: the runtime's own, filled in with all of them. @param {Site[]} sites @param {(site: Site, complete: () => void) => Promise<string>} show */

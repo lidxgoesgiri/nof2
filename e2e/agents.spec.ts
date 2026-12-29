@@ -1,14 +1,13 @@
 import { expect, test, type Page } from "@playwright/test";
-import { answer, child, doorKeys, GIRL, letter, press, question, ready, room, say, says, send } from "./story.ts";
+import { answer, atTheDesk, cards, child, doorKeys, GIRL, letter, openContact, press, question, ready, room, say, says, send } from "./story.ts";
 
 // The agents, tools, consent cards and dialogs here are the real ones. Only the model is a script (backend/src/llm/script.ts), as online for a visitor without a key.
 const NAMES = ["Aster", "Birch", "Cedar", "Dahlia", "Elm", "Fern"];
 
 /** The one card for all the sites that are wanted at the same moment. */
 const together = (page: Page, sites: number) => page.getByRole("group", { name: `Contact ${sites} sites on your behalf?` }).last();
-const cards = (page: Page) => page.getByRole("group", { name: /on your behalf\?$/ });
 /** Answers the cards that ask about one site each, in whatever order they come. */
-const answerCards = (page: Page, answers: Record<string, "Allow" | "Always allow" | "Decline">) => Promise.all(Object.entries(answers).map(([partner, choice]) =>
+const answerCards = (page: Page, answers: Record<string, "Allow" | "Decline">) => Promise.all(Object.entries(answers).map(([partner, choice]) =>
   page.getByRole("group", { name: `Contact ${partner} on your behalf?` }).last().getByRole("button", { name: choice, exact: true }).click()));
 /** The signs the assistant marked, each with the words it came from. */
 const marked = (page: Page) => page.getByRole("checkbox", { name: / from / });
@@ -168,15 +167,14 @@ test("whoever wants to choose is asked about each registry, and no registry is c
   await say(page, "I don't want companies to read this. Which registries fit?");
   await together(page, 6).getByRole("button", { name: "Choose" }).click();
   await expect(together(page, 6)).toContainText("You choose for each of them.");
-  await answerCards(page, { "Aster registry": "Decline", "Birch registry": "Always allow", ...Object.fromEntries(others.map(name => [`${name} registry`, "Allow" as const])) });
+  await answerCards(page, { "Aster registry": "Decline", "Birch registry": "Allow", ...Object.fromEntries(others.map(name => [`${name} registry`, "Allow" as const])) });
   await expect(answer(page)).toContainText("These 5 fit: Birch (section B4)");
   await expect(answer(page)).toContainText("You did not let me ask Aster.");
   expect([...read].sort()).toEqual(["4104", "4105", "4106", "4107", "4108"]);
-  // Birch is always allowed now, so the next card names the other five.
+  // A yes was for that answer. The next one is asked about from the start.
   await say(page, "I don't want companies to read this. Which registries fit?");
-  await together(page, 5).getByRole("button", { name: "Decline" }).click();
-  await expect(answer(page)).toContainText("Birch fits (section B4).");
-  await expect(answer(page)).toContainText("You did not let me ask Aster, Cedar, Dahlia, Elm and Fern.");
+  await together(page, 6).getByRole("button", { name: "Decline" }).click();
+  await expect(answer(page)).toContainText("You did not let me ask Aster, Birch, Cedar, Dahlia, Elm and Fern.");
 });
 
 test("wishes for a first contact are put on the page, and only the parent keeps them", async ({ page }) => {
@@ -191,25 +189,6 @@ test("wishes for a first contact are put on the page, and only the parent keeps 
   await expect(page.getByRole("button", { name: "Voice call", exact: true })).toHaveAttribute("aria-pressed", "false");
   await expect(page.getByText("These changes are not kept yet.")).toBeVisible();
 });
-
-/** Reads the story, asks every registry, and goes to the desk of the one that has a pair. */
-const atTheDesk = async (page: Page) => {
-  await page.goto("/#question");
-  await ready(page);
-  await say(page, "Read my story and find the signs in it.");
-  await expect(answer(page)).toContainText("I marked 7 signs.");
-  for (const step of ["Tick the 7 marked signs", "Tick all 6 registries", "Ask 6 registries about 7 signs"]) await press(page, step);
-  await letter(page).getByRole("button", { name: "Send the signs" }).click();
-  await press(page, "Sit at Dahlia's desk");
-  await expect(page).toHaveURL("http://localhost:4106/desk/");
-  await ready(page);
-};
-/** Decides on the open pair and opens a contact, which only the coordinator's own buttons can do. */
-const openContact = async (page: Page) => {
-  await page.getByRole("button", { name: "Look closer" }).click();
-  await page.getByRole("button", { name: "Open a contact" }).click();
-  await expect(page.getByText("Both doors are open.")).toBeVisible();
-};
 
 test("a home the coordinator does not want to call is left alone, and nothing is settled without it", async ({ page }) => {
   await atTheDesk(page);

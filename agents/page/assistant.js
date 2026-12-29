@@ -63,11 +63,18 @@ const startWith = (queries, script) => {
   };
 };
 
+/** An answer can hold words of another site, and a link can carry off whatever its address holds. One that leads away from the sites of this page becomes text, with all of its address in sight. @param {string[]} sites */
+const keepLinks = sites => {
+  const log = find("#ns-msgs");
+  new MutationObserver(() => { for (const link of log.querySelectorAll("a")) if (link.href && !sites.includes(link.origin)) link.replaceWith(`${link.textContent} (${link.href})`); }).observe(log, { childList: true, subtree: true });
+};
+
 /**
  * Puts the contest's runtime into this page. Its own page template does the same with a class; this is the part these pages need.
  * @param {string} greeting What the assistant can do here. @param {Record<string, (args: any) => import("./parts.js").Asking>} dialogs What to ask before an action that cannot be undone. @param {boolean} [rest] Whether the page itself works.
+ * @param {(request: string) => string} [keeps] What this page would give away with a request to another site, or nothing.
  */
-export const startAssistant = async (greeting, dialogs = {}, rest = true) => {
+export const startAssistant = async (greeting, dialogs = {}, rest = true, keeps = undefined) => {
   const box = find("#assistant"), folder = new URL("../", import.meta.url), ours = (/** @type {any} */ item) => item.origin === folder.origin && Object.hasOwn(dialogs, item.action);
   try {
     // Loaded here, so that a runtime that is missing is reported too.
@@ -91,7 +98,8 @@ export const startAssistant = async (greeting, dialogs = {}, rest = true) => {
       return decision;
     };
     engine.onConsent = (/** @type {import("./consent.js").Site} */ site) => showCard(site, () => nameCard(site));
-    askTogether(engine, sites => askAbout(sites, showCard));
+    askTogether(engine, sites => askAbout(sites, showCard), keeps, words => find("#ns-msgs").append(Object.assign(document.createElement("div"), { className: "ns-msg bot ns-consent", textContent: words })));
+    keepLinks([folder.origin, ...Object.keys(engine.top.network.linkLabels).map(url => new URL(url).origin)]);
     note.hidden = false;
     find(".ns-settings-body").prepend(note);
     // What it can do on this page, action by action. The runtime puts this list above the conversation, where it takes the room of a message.
