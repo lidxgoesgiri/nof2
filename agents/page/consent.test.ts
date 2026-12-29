@@ -61,6 +61,12 @@ test("two agents that think for different times still share one card, in every r
   assert.deepEqual([await say(), cards], [["asker", "asker", "listed", "listed"], [all(HOMES)]]);
 });
 
+test("a card names the sites in the order of the page, whichever agent was ready first", async () => {
+  const turned = HOMES.toReversed(), { cards, say } = page(turned, [call("courier_Asker", "courier_Listed")], ["allow"], true);
+  await say();
+  assert.deepEqual(cards, [all(turned)]);
+});
+
 test("whoever wants to choose is asked about each site on a card of its own", async () => {
   const some = SIX.slice(0, 3), { cards, say } = page(some, [contact(some)], ["choose", "allow", "decline", "always"]);
   assert.deepEqual(await say(), ["aster", "cedar"]);

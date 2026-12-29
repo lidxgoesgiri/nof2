@@ -27,7 +27,8 @@ export const askTogether = (engine, ask) => {
     const look = async () => {
       // Whoever still thinks may want to contact a site too.
       if (thinking || !wanted.length) return;
-      const sites = wanted;
+      // In the order of the page, whichever agent was ready first.
+      const names = Object.values(network.linkLabels), sites = wanted.sort((a, b) => names.indexOf(a.peerLabel) - names.indexOf(b.peerLabel));
       wanted = [];
       const answer = sites.length > 1 && await engine.askVisitor(() => ask(sites), composition).catch(() => {});
       for (const site of sites) {
