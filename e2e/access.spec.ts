@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { press, review, WAY } from "./story.ts";
+import { ask, GIRL, press, review, says, WAY } from "./story.ts";
 
 // Whether somebody who cannot see well, or who has only a keyboard, gets through the whole demo.
 const ready = (page: Page) => expect(page.getByPlaceholder("Type a request…")).toBeVisible();
@@ -52,6 +52,25 @@ for (const [width, height] of [[1440, 900], [320, 256]] as const) test(`the whol
   for (const step of WAY) await go("button", step);
   await expect(page.getByRole("heading", { name: "A letter from the Dahlia registry" })).toBeVisible();
   expect([...wrong]).toEqual([]);
+});
+
+test("whoever goes on with Tab while the page still finishes a step is not pulled away from there", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/#question");
+  await ask(page, GIRL);
+  await press(page, "Sit at Dahlia's desk");
+  await press(page, "Open P1");
+  await page.setViewportSize({ width: 320, height: 256 });
+  // The desk reads its list again after every step. Here that takes a second.
+  await page.route("**/api/v1/desk", async route => { await new Promise(done => setTimeout(done, 1_000)); await route.continue(); });
+  await press(page, "Look closer");
+  await expect(page.getByRole("button", { name: "Open a contact" })).toBeVisible();
+  await page.keyboard.press("Tab");
+  const here = page.getByRole("button", { name: "Change the verdict" });
+  await expect(here).toBeFocused();
+  await expect(here).toBeInViewport({ ratio: 1 });
+  await says(page, "Decided: Look closer.");
+  await expect(here).toBeInViewport({ ratio: 1 });
 });
 
 // The last parts of the front page are laid out only when somebody comes near, and its scenes stand still while the page moves on.

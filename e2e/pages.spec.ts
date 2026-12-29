@@ -116,12 +116,14 @@ test("a registry promises in its own language, with the English words beside it"
 });
 
 test("a site that never answers is given up after eight seconds, and the page says what to do", async ({ page }) => {
-  await page.route("**/api/v1/seats", () => {});
+  let answers = false;
+  await page.route("**/api/v1/seats", route => answers ? route.continue() : undefined);
   await page.goto("http://localhost:4104/desk/");
   await expect(page.getByText("Opening the desk…")).toBeVisible();
   await expect(page.getByRole("heading", { name: "This site did not answer." })).toBeVisible({ timeout: 9_500 });
   await expect(page.getByText("Check your connection, then load the page again.")).toBeVisible();
-  await page.unroute("**/api/v1/seats");
+  // Without its route the request that hangs would be answered at once. Where the page's own limit has not run out yet, the desk would then open by itself, without this button.
+  answers = true;
   await page.getByRole("button", { name: "Load the page again" }).click();
   await expect(page.getByRole("button", { name: /^Open P/ }).first()).toBeVisible();
 });
