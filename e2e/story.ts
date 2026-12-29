@@ -31,6 +31,35 @@ export const doorKeys = (page: Page): Promise<string[]> => page.evaluate(async (
   return [asker, listed].map(({ door }) => door.split(".")[1]);
 });
 
+/** Every card that asks before another site is contacted. */
+export const cards = (page: Page) => page.getByRole("group", { name: /on your behalf\?$/ });
+/** Answers in the place of a language model, because there is none on this computer: with words, or with the tools it calls and what it gives them. */
+export const played = (route: Route, said: string | [string, object][]) => {
+  const model = "@cf/played/a-model-with-a-long-name", calls = typeof said === "string" ? [] : said, finish_reason = calls.length ? "tool_calls" : "stop", choice = (rest: object) => `data: ${JSON.stringify({ model, choices: [{ index: 0, ...rest }] })}\n\n`;
+  const message = { role: "assistant", content: calls.length ? "" : said, ...(calls.length && { tool_calls: calls.map(([name, given], index) => ({ index, id: `call-${index}`, type: "function", function: { name, arguments: JSON.stringify(given) } })) }) };
+  return route.request().postDataJSON().stream ? route.fulfill({ contentType: "text/event-stream", body: `${choice({ delta: message })}${choice({ delta: {}, finish_reason })}data: [DONE]\n\n` })
+    : route.fulfill({ json: { model, choices: [{ index: 0, message, finish_reason }] } });
+};
+
+/** Reads the story, asks every registry, and goes to the desk of the one that has a pair. */
+export const atTheDesk = async (page: Page) => {
+  await page.goto("/#question");
+  await ready(page);
+  await say(page, "Read my story and find the signs in it.");
+  await expect(answer(page)).toContainText("I marked 7 signs.");
+  for (const step of ["Tick the 7 marked signs", "Tick all 6 registries", "Ask 6 registries about 7 signs"]) await press(page, step);
+  await letter(page).getByRole("button", { name: "Send the signs" }).click();
+  await press(page, "Sit at Dahlia's desk");
+  await expect(page).toHaveURL("http://localhost:4106/desk/");
+  await ready(page);
+};
+/** Decides on the open pair and opens a contact, which only the coordinator's own buttons can do. */
+export const openContact = async (page: Page) => {
+  await page.getByRole("button", { name: "Look closer" }).click();
+  await page.getByRole("button", { name: "Open a contact" }).click();
+  await expect(page.getByText("Both doors are open.")).toBeVisible();
+};
+
 /** Goes to another room of a home, by its tab. */
 export const room = (page: Page, name: RegExp | string) => page.getByRole("navigation", { name: "This home" }).getByRole("link", { name }).click();
 export const child = (page: Page, label: string) => page.getByRole("combobox", { name: "Whose page is this?" }).selectOption({ label });

@@ -56,11 +56,11 @@ const ending = (page, opened) => html`${motionButton()}${page.get().seat.role !=
 
 /**
  * @param {Page} page
- * @param {{ view?: () => import("./html.js").Markup, greeting: string | (() => string), dialogs?: Parameters<typeof startAssistant>[1], opened?: string, arrived?: () => string, begin?: () => void, drawn?: () => void }} looks
- *   `view`: left out when the page says everything without a script. `opened`: what a new visit reads first. `arrived`: what somebody reads who changed seats.
+ * @param {{ view?: () => import("./html.js").Markup, greeting: string | (() => string), dialogs?: Parameters<typeof startAssistant>[1], keeps?: Parameters<typeof startAssistant>[3], opened?: string, arrived?: () => string, begin?: () => void, drawn?: () => void }} looks
+ *   `view`: left out when the page says everything without a script. `keeps`: what never goes to another site, see guard.js. `opened`: what a new visit reads first. `arrived`: what somebody reads who changed seats.
  *   `begin`: what happens once the page has its seat, before it is drawn. `drawn`: what follows every drawing.
  */
-export const startPage = async (page, { view, greeting, dialogs, opened, arrived, begin, drawn }) => {
+export const startPage = async (page, { view, greeting, dialogs, keeps, opened, arrived, begin, drawn }) => {
   const box = at("#panel"), pass = passFromLink();
   if (pass) at(".place").classList.add("arrives");
   const show = () => {
@@ -90,7 +90,7 @@ export const startPage = async (page, { view, greeting, dialogs, opened, arrived
   const first = firstWords() ?? (page.get().seat.is_new ? opened : undefined);
   if (first && !page.get().trouble) tell(first, { withPage: true });
   // Whoever reviews blindly decides alone.
-  const alone = page.get().seat.role === "reviewer", assistant = alone ? undefined : startAssistant(typeof greeting === "string" ? greeting : greeting(), dialogs, page.get().seat.ok || Boolean(page.get().shown));
+  const alone = page.get().seat.role === "reviewer", assistant = alone ? undefined : startAssistant(typeof greeting === "string" ? greeting : greeting(), dialogs, page.get().seat.ok || Boolean(page.get().shown), keeps);
   if (alone) at("#assistant").remove();
   await started;
   const { trouble, seat, shown } = page.get(), withPage = true;

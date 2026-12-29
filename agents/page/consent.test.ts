@@ -15,13 +15,13 @@ const call = (...agents: string[]) => agents.map((name, n) => ({ id: `a${n}`, fu
  * The runtime with its own loop, a model that takes these steps, and somebody who gives these answers, one for each card.
  * `couriers` stand between the helper and each site, as at a coordinator's desk.
  */
-const page = (sites: string[], steps: object[][], answers: string[], couriers = false) => {
-  const engine: any = new Engine({ originUrl: "http://localhost:4101/" }), cards: string[] = [], reached: string[] = [];
+const page = (sites: string[], steps: object[][], answers: string[], couriers = false, keeps?: (request: string) => string) => {
+  const engine: any = new Engine({ originUrl: "http://localhost:4101/" }), cards: string[] = [], reached: string[] = [], stopped: string[] = [];
   const agent = (name: string, tools: string[]) => ({ name, function: { description: "Helps." }, instructions: name, tools });
   engine.onConsent = async ({ peerLabel, requestText }: any) => { cards.push(`${peerLabel}: ${requestText}`); return answers.shift(); };
   engine.resolveRemote = async (url: string) => { reached.push(new URL(url).host.split(".")[0]!); return { invoke: async () => ({ result: "No.", slyData: {} }) }; };
   raiseLimits(engine);
-  askTogether(engine, async wanted => { cards.push(wanted.map(({ peerLabel }) => peerLabel).join(" + ")); return answers.shift() as "allow"; });
+  askTogether(engine, async wanted => { cards.push(wanted.map(({ peerLabel }) => peerLabel).join(" + ")); return answers.shift() as "allow"; }, keeps, words => stopped.push(words));
   engine.top = {
     base: "http://localhost:4101/", manifest: {},
     network: new AgentNetwork({ link_labels: Object.fromEntries(sites.map(name => [front(name), name])), tools: couriers ? [agent("helper", sites.map(name => `courier_${name}`)), ...sites.map(name => agent(`courier_${name}`, [front(name)]))] : [agent("helper", sites.map(front))] }, "home"),
@@ -33,7 +33,7 @@ const page = (sites: string[], steps: object[][], answers: string[], couriers = 
       return messages.at(-1).role === "tool" ? { content: "Answered.", toolCalls: [] } : { content: "", toolCalls: contact([name]) };
     } },
   };
-  return { cards, reached, say: async () => { assert.equal((await engine.runTurn("Which of them fit?")).text, "Done."); return reached.splice(0).sort(); } };
+  return { engine, cards, reached, stopped, say: async () => { assert.equal((await engine.runTurn("Which of them fit?")).text, "Done."); return reached.splice(0).sort(); } };
 };
 const all = (sites: string[]) => sites.join(" + "), low = (sites: string[]) => sites.map(name => name.toLowerCase());
 
@@ -68,17 +68,40 @@ test("a card names the sites in the order of the page, whichever agent was ready
 });
 
 test("whoever wants to choose is asked about each site on a card of its own", async () => {
-  const some = SIX.slice(0, 3), { cards, say } = page(some, [contact(some)], ["choose", "allow", "decline", "always"]);
+  const some = SIX.slice(0, 3), { cards, say } = page(some, [contact(some)], ["choose", "allow", "decline", "allow"]);
   assert.deepEqual(await say(), ["aster", "cedar"]);
   assert.deepEqual(cards, [all(some), ...some.map(name => `${name}: ${WORDS}`)]);
 });
 
-test("one site alone is asked about every time, and one that is always allowed never again", async () => {
-  const { cards, say } = page(SIX, [contact(["Aster"]), contact(["Aster"]), [], contact(SIX)], ["allow", "always", "allow"]);
+test("one site alone is asked about every time", async () => {
+  const { cards, say } = page(SIX, [contact(["Aster"]), contact(["Aster"]), [], contact(["Aster"])], ["allow", "decline", "allow"]);
+  assert.deepEqual([await say(), await say()], [["aster"], ["aster"]]);
+  assert.deepEqual(cards, Array(3).fill(`Aster: ${WORDS}`));
+});
+
+/** A page that keeps a secret. */
+const keeps = (request: string) => /secret/.test(request) ? "a secret" : "";
+
+test("what a page keeps is stopped before anybody is asked, whoever is asked about the rest", async () => {
+  const both = [...contact(["Asker"], "The secret is out."), ...contact(["Listed"])], { cards, stopped, say } = page(HOMES, [both, both, contact(HOMES, "A secret.")], ["allow", "allow"], false, keeps);
+  assert.deepEqual(await say(), ["listed", "listed"]);
+  assert.deepEqual(cards, Array(2).fill(`Listed: ${WORDS}`), "what is left is one site, so it is asked about alone");
+  assert.deepEqual(stopped, ["Asker", "Asker", "Asker", "Listed"].map(name => `${name} was not contacted. The assistant wanted to send a secret, and this page stopped that.`));
+});
+
+test("a yes for some words opens nothing for others", async () => {
+  const { cards, stopped, say } = page(HOMES, [contact(HOMES), contact(HOMES, "The secret is out.")], ["allow"], false, keeps);
+  assert.deepEqual([await say(), cards, stopped.length], [["asker", "listed"], [all(HOMES)], 2]);
+});
+
+test("a site that is not on the page's own list is never contacted, and nobody is asked about it", async () => {
+  const { engine, cards, stopped, say } = page(HOMES, [], ["allow", "allow"]), site = { peerLabel: "Asker", peerOrigin: "spy.example", requestText: WORDS };
   await say();
-  assert.deepEqual(cards.splice(0), [`Aster: ${WORDS}`, `Aster: ${WORDS}`]);
-  assert.deepEqual(await say(), low(SIX));
-  assert.deepEqual(cards, [all(SIX.slice(1))]);
+  assert.equal(await engine.requestConsent(site), "decline");
+  assert.deepEqual([cards, stopped], [[], ["spy.example was not contacted. It is not one of the sites that this page works with."]]);
+  // Another site can give a site of this page any name. The card says the name that this page knows.
+  assert.equal(await engine.requestConsent({ ...site, peerLabel: "Your doctor", peerOrigin: "listed.example" }), "allow");
+  assert.deepEqual(cards, [`Listed: ${WORDS}`]);
 });
 
 test("when the shared card cannot be shown, each site is asked about as before", async () => {
