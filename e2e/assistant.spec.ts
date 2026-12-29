@@ -1,4 +1,5 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page, type Route } from "@playwright/test";
+import { changed } from "./story.ts";
 
 // Where the conversation stands on a page: a column beside it, or a bar at the bottom with a sheet behind it. What the assistant can do is in agents.spec.ts.
 const message = (page: Page) => page.getByPlaceholder("Type a request…"), send = (page: Page) => page.getByRole("button", { name: "Send", exact: true });
@@ -11,6 +12,12 @@ const askFromPage = (page: Page, words: string) => page.evaluate(text => { docum
 const COMPANIES = "I don't want companies to read this. Which registries fit?";
 /** The card that asks before other sites are contacted, about six at once or about one. */
 const card = (page: Page, whom = "6 sites") => page.getByRole("group", { name: `Contact ${whom} on your behalf?` });
+/** Answers in the place of a language model, because there is none on this computer. */
+const played = (route: Route, content: string) => {
+  const model = "@cf/played/a-model-with-a-long-name", choice = (rest: object) => `data: ${JSON.stringify({ model, choices: [{ index: 0, ...rest }] })}\n\n`;
+  return route.request().postDataJSON().stream ? route.fulfill({ contentType: "text/event-stream", body: `${choice({ delta: { role: "assistant", content } })}${choice({ delta: {}, finish_reason: "stop" })}data: [DONE]\n\n` })
+    : route.fulfill({ json: { model, choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }] } });
+};
 /** What somebody sees in the one colour that asks for a person. */
 const marigold = (page: Page) => page.evaluate(() => [...document.querySelectorAll("button, a")].filter(one => getComputedStyle(one).backgroundColor === "rgb(249, 178, 51)" && one.checkVisibility({ visibilityProperty: true })).map(one => one.textContent));
 
@@ -130,11 +137,7 @@ test("in the column, all three answers to a question about another site are in s
 test("an answer with lists, a table and a word that never ends fits into the conversation", async ({ page }) => {
   // The script writes little more than sentences. A real model formats what it says, so here one is played.
   const content = ["1. **Birch** keeps a question for 90 days.", "2. **Cedar** never uses a question in research, and that line is longer than the column is wide.", "", "| Registry | Fits | Section | Keeps it |", "|---|---|---|---|", "| Aster | No, it shares questions with companies | A4 | five years |", "", `See https://example.org/${"rules".repeat(20)}`].join("\n");
-  await page.route("**/chat/completions", route => {
-    const model = "played", choice = (rest: object) => `data: ${JSON.stringify({ model, choices: [{ index: 0, ...rest }] })}\n\n`;
-    return route.request().postDataJSON().stream ? route.fulfill({ contentType: "text/event-stream", body: `${choice({ delta: { role: "assistant", content } })}${choice({ delta: {}, finish_reason: "stop" })}data: [DONE]\n\n` })
-      : route.fulfill({ json: { model, choices: [{ index: 0, message: { role: "assistant", content }, finish_reason: "stop" }] } });
-  });
+  await page.route("**/chat/completions", route => played(route, content));
   for (const [width, height] of [[1440, 900], [1024, 768], [375, 812]] as const) {
     await visit(page, width, height);
     await askFromPage(page, COMPANIES);
@@ -146,6 +149,23 @@ test("an answer with lists, a table and a word that never ends fits into the con
     expect(await talk(page).getByRole("list").evaluate(list => [getComputedStyle(list).listStyleType, parseFloat(getComputedStyle(list).paddingLeft) >= 20]), "its numbers can be read").toEqual(["decimal", true]);
     await expect(table).toHaveCSS("font-size", "15px");
   }
+});
+
+test("where a site pays for a model, the page always says whether that model answered or the script in its place", async ({ page }) => {
+  let busy = false;
+  await page.route("**/agent-manifest.json", changed(({ llm_router, ...rest }) => ({ ...rest, llm_router: { ...llm_router, mock: false, publisher_funded: true } })));
+  // While the model is busy, our server answers from its script.
+  await page.route("**/chat/completions", route => busy ? route.continue() : played(route, "Hello from a model."));
+  const who = async (words: string, badge: string, questions: string) => { for (const one of [words, badge, questions]) await expect(page.getByText(one, { exact: true })).toBeVisible(); };
+  await visit(page, 1440, 900);
+  await who("A language model answers.", "LLM configured — awaiting verification", "Suggested questions");
+  for (const now of [true, false, true]) {
+    busy = now;
+    await askFromPage(page, "What happened to my question?");
+    await expect(talk(page).locator(".ns-msg.bot").last()).toContainText(busy ? "You have not asked anything yet." : "Hello from a model.");
+    await (busy ? who("A script answers for now.", "⚠ MOCK LLM — no real model", "The script knows these 5 questions") : who("A language model answers.", "● real LLM (a-model-with-a-long-name)", "Suggested questions"));
+  }
+  await expect(page.getByText("This site's language model is not available right now.")).toBeVisible();
 });
 
 test("a long answer is read from its first words, also when the conversation was closed while it came", async ({ page }) => {
