@@ -18,7 +18,7 @@ before(async () => {
   sites = await startSites(["home-a", "home-b", "reg-1"], id => ({
     fetch: async (input, init) => { const request = new Request(input as string, init); calls.push(request); return provider(request); },
     limits: { ...LOCAL_LIMITS },
-    model: { baseUrl: "https://provider.test/v1", apiKey: id === "home-b" ? "" : "the key of this site" },
+    model: { baseUrl: "https://provider.test/v1", apiKey: id === "home-b" ? "" : "the key of this site", name: MODEL, startSeconds: 20 },
   }));
 });
 beforeEach(() => { calls = []; provider = streamed; });
@@ -48,6 +48,12 @@ test("a call goes out with the site's key and only the fields the site forwards"
   assert.equal(calls[0]!.headers.get("authorization"), "Bearer the key of this site");
   assert.equal(calls[0]!.headers.get("cookie"), null);
   assert.deepEqual(await asked(), { ...HELLO, tools, tool_choice: "auto", max_tokens: 1200 });
+});
+
+test("the site decides which model answers, and adds what that model needs", async () => {
+  const { model } = sites.sites["home-a"].site.config, visitor = await seated("home-a");
+  try { model.name = "@cf/google/gemma-4-26b-a4b-it"; await visitor.post(PATH, HELLO); } finally { model.name = MODEL; }
+  assert.deepEqual(await asked(), { ...HELLO, model: "@cf/google/gemma-4-26b-a4b-it", max_tokens: 1200, chat_template_kwargs: { enable_thinking: false } });
 });
 
 test("a conversation in which the model used a tool is passed on untouched", async () => {
@@ -103,19 +109,64 @@ test("the limits stop a visitor and then the whole site, in words a visitor can 
   assert.ok(3 * LIMITS.modelPerHour.max < LIMITS.modelRegistryPerDay.max, "three addresses cannot use up a site's day in one hour");
 });
 
-test("what goes wrong at the provider is never shown", async () => {
+const STORY = { ...HELLO, messages: [{ role: "system", content: "You are the helper on the page of a home." }, { role: "user", content: "Read my story." }], tools: [{ type: "function", function: { name: "story_listener" } }] };
+/** The same conversation after an agent has used its tool under this number. */
+const midway = (id: string) => ({ ...STORY, messages: [...STORY.messages,
+  { role: "assistant", content: null, tool_calls: [{ id, type: "function", function: { name: "story_listener", arguments: "{}" } }] },
+  { role: "tool", tool_call_id: id, name: "story_listener", content: "I marked 7 signs." }] });
+const scripted = ({ status, text }: Answer) => { assert.equal(status, 200, text); assert.match(text, /^data: \{"model":"neuro-san-mock-n-of-2"/); return JSON.parse(text.slice(6, text.indexOf("\n"))).choices[0].delta; };
+
+test("when the model fails, the script answers a new request. What went wrong is never shown", async () => {
   const visitor = await seated("home-a"), secret = "Incorrect API key provided: sk-abc. Budget left: $0.12";
+  const says = async (ours: number) => {
+    const fresh = await visitor.post(PATH, STORY), halfway = await visitor.post(PATH, midway("c1"));
+    assert.equal(scripted(fresh).tool_calls[0].function.name, "story_listener");
+    // The script does not know what a model was about to do, so it finishes nothing that a model began.
+    refused(halfway, ours, /every step works without a model/);
+    for (const { text } of [fresh, halfway]) assert.doesNotMatch(text, /sk-|Budget left|Incorrect/);
+  };
   for (const [status, ours] of [[401, 502], [402, 502], [404, 502], [500, 502], [429, 429], [204, 502], [302, 502]] as const) {
     provider = () => new Response(status === 204 ? null : secret, { status, headers: { "Retry-After": "7", Location: "https://elsewhere.test" } });
-    const answer = await visitor.post(PATH, HELLO);
-    refused(answer, ours, /every step works without a model/);
-    assert.doesNotMatch(answer.text, /sk-|Budget left|Incorrect/);
+    await says(ours);
   }
   provider = () => { throw new TypeError("fetch failed"); };
-  refused(await visitor.post(PATH, HELLO), 502, /every step works without a model/);
+  await says(502);
 });
 
-const STORY = { ...HELLO, messages: [{ role: "system", content: "You are the helper on the page of a home." }, { role: "user", content: "Read my story." }], tools: [{ type: "function", function: { name: "story_listener" } }] };
+test("what the script began it also finishes, when the model is back too", async () => {
+  const visitor = await seated("home-a");
+  provider = () => new Response(null, { status: 500 });
+  const [{ id }] = scripted(await visitor.post(PATH, STORY)).tool_calls;
+  provider = streamed;
+  calls = [];
+  assert.equal(scripted(await visitor.post(PATH, midway(id))).content, "I marked 7 signs. Please tick the ones that are right.");
+  assert.equal(calls.length, 0);
+  assert.equal((await visitor.post(PATH, STORY)).text, STREAM, "the next request goes to the model again");
+});
+
+test("a model that does not begin in time is stopped, and the script answers. One that has begun may take longer", { timeout: 5000 }, async () => {
+  const { model } = sites.sites["home-a"].site.config, usual = model.startSeconds, visitor = await seated("home-a"), from = sites.log.length;
+  try {
+    model.startSeconds = 0.05;
+    provider = ({ signal }) => new Promise((_, reject) => signal.addEventListener("abort", () => reject(signal.reason)));
+    scripted(await visitor.post(PATH, STORY));
+    assert.ok(sites.log.slice(from).some(line => line.includes('"status":"timeout"')));
+    provider = () => new Response(new ReadableStream({ start: async line => { for (const part of ["data: 1\n\n", "data: 2\n\n"]) { line.enqueue(new TextEncoder().encode(part)); await wait(100); } line.close(); } }), { headers: { "Content-Type": "text/event-stream" } });
+    assert.equal((await visitor.post(PATH, STORY)).text, "data: 1\n\ndata: 2\n\n");
+  } finally { model.startSeconds = usual; }
+});
+
+test("an address that has used its share of the model gets the script", async () => {
+  const { limits } = sites.sites["home-a"].site.config, usual = limits.paidPerDay, visitor = await seated("home-a");
+  try {
+    limits.paidPerDay = { max: 0, seconds: 86400 };
+    scripted(await visitor.post(PATH, STORY));
+    refused(await visitor.post(PATH, midway("c1")), 429, /today.*your own AI key/s);
+  } finally { limits.paidPerDay = usual; }
+  assert.equal(calls.length, 0);
+  assert.ok(LIMITS.paidPerDay.max >= 5 * 29, "five full visits a day from one address: the longer half of one takes 29 calls at one site");
+  assert.ok(LIMITS.paidPerDay.max < LIMITS.modelPerDay.max, "the script goes on after that");
+});
 
 test("a site without a key answers from a script that uses the page's tools, under a name the page shows as no real model", async () => {
   const visitor = await seated("home-b"), { status, headers, text } = await visitor.post(PATH, STORY);

@@ -1,3 +1,4 @@
+import { ASKED_FOR } from "../llm/models.ts";
 import { DIRECTORY, isSiteId, type Directory, type Environment, type SiteId } from "./directory.ts";
 import { LOCAL_SITE_KEY, siteKeys } from "./keys.ts";
 import { LIMITS, LOCAL_LIMITS, type Limits } from "./limits.ts";
@@ -8,7 +9,8 @@ export type Config = {
   databaseUrl: string;
   siteKey: Buffer;
   cronSecret: string;
-  model: { baseUrl: string; apiKey: string };
+  /** what this site pays for. An answer that has not begun after `startSeconds` comes from the script */
+  model: { baseUrl: string; apiKey: string; name: string; startSeconds: number };
   commit: string;
   directory: Directory;
   limits: Limits;
@@ -35,7 +37,7 @@ export const loadConfig = (env: Record<string, string | undefined>, directory: D
   return {
     siteId, environment, siteKey, cronSecret, directory,
     databaseUrl: env.DATABASE_URL,
-    model: { baseUrl: env.LLM_BASE_URL || "https://api.otari.ai/api/v1", apiKey: env.LLM_API_KEY ?? "" },
+    model: { baseUrl: env.LLM_BASE_URL || "https://api.otari.ai/api/v1", apiKey: env.LLM_API_KEY ?? "", name: env.LLM_MODEL || ASKED_FOR, startSeconds: 20 },
     commit: env.COMMIT_SHA || "dev",
     limits: online ? LIMITS : LOCAL_LIMITS,
     registryCacheSeconds: 60,

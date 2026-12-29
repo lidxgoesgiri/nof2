@@ -14,7 +14,7 @@ import { AgentNetwork } from "./runtime/kernel.js";
 import { buildToolTable } from "./runtime/runner.js";
 
 let out: string;
-before(async () => { out = await mkdtemp(path.join(tmpdir(), "nof2-")); await Promise.all(SITE_IDS.map(id => build(id, "local", path.join(out, id)))); });
+before(async () => { out = await mkdtemp(path.join(tmpdir(), "nof2-")); await Promise.all(SITE_IDS.map(id => build(id, "local", path.join(out, id), false))); });
 after(() => { rmSync(out, { recursive: true, force: true }); });
 
 const FOLDERS = SITE_IDS.flatMap(id => [[id, ""], [id, DIRECTORY.sites[id].kind === "home" ? "door" : "desk"]] as [SiteId, string][]);
@@ -65,11 +65,12 @@ test("the visitor's own key goes to the provider, and the site itself only answe
   const online = path.join(out, "online"), paid = path.join(out, "paid"), byok_router = "https://api.otari.ai/api/v1";
   // Marked as no real model: a script answers.
   assert.deepEqual(router(at("reg-4", "desk")), { base_url: `${origin("reg-4")}/api/llm/v1`, mock: true, byok_router });
-  await Promise.all([build("home-a", "production", online), build("home-a", "production", paid, true)]);
+  await Promise.all([build("home-a", "production", online, false), build("home-a", "production", paid, "Cloudflare")]);
   assert.deepEqual(router(online), { base_url: "https://n-of-2.vercel.app/api/llm/v1", mock: true, byok_router });
   assert.deepEqual(router(paid), { base_url: "https://n-of-2.vercel.app/api/llm/v1", mock: false, publisher_funded: true, byok_router });
+  assert.equal(networksOf("home-a", "production")[0]!.router.mock, !DIRECTORY.site_pays, "what is deployed follows the directory");
   assert.match(note(online), /a script on this site answers.*With your own key.*straight to the provider/);
-  assert.match(note(paid), /a language model that this site pays for.*With your own key.*straight to the provider/);
+  assert.match(note(paid), /your messages go to a language model at Cloudflare that this site pays for, and a script on this site answers when that one does not\. With your own key.*straight to the provider/);
   assert.ok(!files(online).some(file => !file.includes(`${path.sep}runtime${path.sep}`) && readFileSync(file, "utf8").includes("localhost")), "nothing online points at this computer");
 });
 

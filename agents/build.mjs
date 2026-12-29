@@ -26,13 +26,13 @@ const SIGNS = new Map(vocabulary.map(({ id, name, plain }) => [id, { id, name, p
 export const samplesFor = site => Object.fromEntries(Object.entries(samples).filter(([, { home }]) => home === site).map(([id, { source, label, pmid, story, can_ask, signs, also_ok }]) =>
   [id, { source, label, pmid, story, can_ask, signs: [...signs, ...also_ok].map(sign => SIGNS.get(sign)) }]));
 
-/** @param {string} id @param {"local" | "production"} environment @param {boolean} [pays] Whether this site has a key for visitors who have none. */
+/** @param {string} id @param {"local" | "production"} environment @param {string | false} [pays] Who runs the model that this site pays for, for visitors without a key. False when a script answers them. */
 export const networksOf = (id, environment, pays = directory.site_pays) => {
   const { sites } = directory, place = id => ({ id, name: sites[id].name, slug: sites[id].slug, origin: directory[environment][id].origin }), site = place(id);
   const of = kind => Object.keys(sites).filter(id => sites[id].kind === kind).map(place), where = { site, homes: of("home"), registries: of("registry"), asks: Object.values(samples).some(({ home, can_ask }) => home === id && can_ask) };
   // A visitor's own key goes straight to the provider. Without one, the page asks this site: it passes the call on with its own key, or a script answers.
   const router = { base_url: `${site.origin}/api/llm/v1`, ...(pays ? { mock: false, publisher_funded: true } : { mock: true }), byok_router: OTARI };
-  return (sites[id].kind === "home" ? [familyHelper, familyDoor] : [registryFront, coordinatorDesk]).map(network => ({ ...network(where), site_name: network === registryFront || network === coordinatorDesk ? `${site.name} registry` : site.name, router, site, first_home: where.homes[0].origin }));
+  return (sites[id].kind === "home" ? [familyHelper, familyDoor] : [registryFront, coordinatorDesk]).map(network => ({ ...network(where), site_name: network === registryFront || network === coordinatorDesk ? `${site.name} registry` : site.name, router, pays, site, first_home: where.homes[0].origin }));
 };
 /** @typedef {ReturnType<typeof networksOf>[number]} Published */
 
@@ -97,7 +97,7 @@ export const registerActions = actions => register(actions, ${shares.list}(BROWS
   return stdout.split("\n").filter(line => line.startsWith("WARNING"));
 };
 
-/** @param {string} id @param {"local" | "production"} environment @param {string} out @param {boolean} [pays] */
+/** @param {string} id @param {"local" | "production"} environment @param {string} out @param {string | false} [pays] */
 export const build = async (id, environment, out, pays) => {
   await rm(out, { recursive: true, force: true });
   const networks = networksOf(id, environment, pays), warnings = await Promise.all(networks.map(network => writeFolder(path.join(out, network.folder), network)));

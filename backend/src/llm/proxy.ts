@@ -8,11 +8,10 @@ import { MODEL_BODY_BYTES } from "../platform/limits.ts";
 import { addressOf, countUse } from "../platform/rate.ts";
 import { seatOf } from "../platform/seats.ts";
 import type { Site } from "../platform/site.ts";
-import { scriptedAnswer } from "./script.ts";
+import { ASKED_FOR, MODELS } from "./models.ts";
+import { isFromScript, scriptedAnswer } from "./script.ts";
 
-/** The models this site pays for, and what the server adds to a call. A model that can reason also needs its reasoning turned off here. */
-export const MODELS = { "alibaba/qwen3.8-flash": { max_tokens: 1200 } } as const;
-const SECONDS = 90;
+const SECONDS = 90, MAX_TOKENS = 1200;
 
 const BUTTONS = "the buttons on the page: every step works without a model.";
 const OWN_KEY = `You can add your own AI key under "AI model settings", or use ${BUTTONS}`;
@@ -43,7 +42,7 @@ const Message = z.looseObject({ role: z.string(), content: z.string().nullable()
   .refine(({ role, content, tool_calls }) => content !== null || (role === "assistant" && !!tool_calls?.length));
 const FunctionTool = z.looseObject({ type: z.literal("function"), function: Named });
 const Asked = z.object({
-  model: z.enum(Object.keys(MODELS) as (keyof typeof MODELS)[]),
+  model: z.literal(ASKED_FOR),
   messages: z.array(Message).min(1),
   tools: z.array(FunctionTool).optional(),
   tool_choice: z.union([z.enum(["auto", "none", "required"]), FunctionTool]).optional(),
@@ -61,6 +60,7 @@ async function* counted(answer: AsyncIterable<Uint8Array>, done: (whole: boolean
 
 /**
  * What answers a visitor without a key: the page calls this address, and the site's own key goes out from here. A site that has none answers from its script.
+ * So does one whose model does not answer, or whose visitor has used their share of it, but only from the beginning of an agent's turn.
  * The browser's Authorization header and cookies stay here. A visitor's own key never comes by: the page sends it to the provider.
  */
 export const modelProxy = (site: Site) => {
@@ -86,26 +86,32 @@ export const modelProxy = (site: Site) => {
         const wait = await countUse(site, `${limit}:${who}`, config.limits[limit]);
         if (wait !== undefined) return refuse(c, why, wait);
       }
-      if (!config.model.apiKey) return scriptedAnswer(asked);
+      const turn = asked.messages.slice(asked.messages.findLastIndex(({ role }) => role === "user") + 1);
+      if (!config.model.apiKey || turn.some(isFromScript)) return scriptedAnswer(asked);
+      const { baseUrl, apiKey, name, startSeconds } = config.model, visitor = c.req.raw.signal;
+      /** The script cannot know what a model was about to do, so it finishes nothing that a model began. */
+      const without = (why: keyof typeof SAYS, retryAfter?: number) => turn.length || visitor.aborted ? refuse(c, why, retryAfter) : scriptedAnswer(asked);
+      const wait = await countUse(site, `paidPerDay:${address}`, config.limits.paidPerDay);
+      if (wait !== undefined) return without("used", wait);
 
-      const started = performance.now(), visitor = c.req.raw.signal, late = AbortSignal.timeout(SECONDS * 1000);
+      const started = performance.now(), slow = new AbortController(), begins = setTimeout(() => slow.abort(), startSeconds * 1000), late = AbortSignal.any([slow.signal, AbortSignal.timeout(SECONDS * 1000)]);
       const note = (status: number | undefined, bytes: number) => config.log(JSON.stringify({
-        time: new Date().toISOString(), request_id: c.get("requestId"), site: site.id, to: "model", model: asked.model,
+        time: new Date().toISOString(), request_id: c.get("requestId"), site: site.id, to: "model", model: name,
         status: status ?? (visitor.aborted ? "left" : late.aborted ? "timeout" : "lost"), ms: Math.round(performance.now() - started), bytes,
       }));
       let answer: Response;
       try {
-        answer = await config.fetch(`${config.model.baseUrl}/chat/completions`, {
+        answer = await config.fetch(`${baseUrl}/chat/completions`, {
           method: "POST", redirect: "error", signal: AbortSignal.any([visitor, late]),
-          headers: { "Content-Type": "application/json", Authorization: `Bearer ${config.model.apiKey}` },
-          body: JSON.stringify({ ...asked, ...MODELS[asked.model] }),
+          headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+          body: JSON.stringify({ ...asked, model: name, max_tokens: MAX_TOKENS, ...MODELS[name] }),
         });
-      } catch { note(undefined, 0); return refuse(c, "lost"); }
+      } catch { note(undefined, 0); return without("lost"); } finally { clearTimeout(begins); }
       if (answer.status !== 200 || !answer.body) {
         // What the provider says here can hold part of the key, the account's name or its budget.
         await answer.body?.cancel();
         note(answer.status, 0);
-        return refuse(c, answer.status === 429 ? "busy" : "lost");
+        return without(answer.status === 429 ? "busy" : "lost");
       }
       const passed = Readable.toWeb(Readable.from(counted(answer.body, (whole, bytes) => note(whole ? 200 : undefined, bytes)))) as ReadableStream;
       return c.body(passed, 200, { "Content-Type": answer.headers.get("content-type") ?? "text/event-stream" });

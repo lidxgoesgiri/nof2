@@ -42,24 +42,25 @@ export const sendToAssistant = async words => {
   return began && await turn(false, 120_000);
 };
 
-/** Who answers here, first in one sentence, then the rest of it for where there is room. @param {any} engine @returns {[string, string?]} */
-const whoAnswers = engine => engine.mockLLM ? ["A script on this site answers."]
-  : engine.publisherFundedLLM ? ["A language model that this site pays for answers."]
+/** Who answers here, first in one sentence, then the rest of it for where there is room. @param {any} engine @param {boolean} [standsIn] Whether the script answered in the place of the model that this site pays for. @returns {[string, string?]} */
+const whoAnswers = (engine, standsIn) => standsIn ? ["A script answers for now.", "This site's language model is not available right now."]
+  : engine.mockLLM ? ["A script on this site answers."]
+  : engine.publisherFundedLLM ? ["A language model answers.", "This site pays for it."]
   : engine.byokKey && engine.byokKey !== "demo" ? ["Your own AI key answers.", "Your messages go straight to the provider you chose."]
   : ["The assistant needs your own AI provider key.", "Add it under AI model settings. Everything else on this page works without it."];
 /** @param {string} now */
-const say = (now, rest = "") => { find(".t-now").textContent = now; find(".t-rest").textContent = rest; };
+const say = (now, rest = "") => { patch(find(".t-now"), html`${now}`); patch(find(".t-rest"), html`${rest}`); };
 
 /** The questions this network suggests. A press on one asks it. @param {string[]} queries @param {boolean} script */
 const startWith = (queries, script) => {
   const box = find(".t-knows");
   patch(box, html`<summary>${script ? html`<span class="long">The script knows ${queries.length === 1 ? "this question" : `these ${queries.length} questions`}</span><span class="short">What it knows</span>` : "Suggested questions"}${icon("down")}</summary><div class="suggestions" role="group" aria-label="Questions to start with">${queries.map(words => html`<button type="button">${words}</button>`)}</div>`);
   box.hidden = false;
-  box.addEventListener("click", ({ target }) => {
+  box.onclick = ({ target }) => {
     if (!(target instanceof HTMLButtonElement)) return;
     /** @type {HTMLDetailsElement} */ (box).open = false;
     ask(target.textContent);
-  });
+  };
 };
 
 /**
@@ -70,7 +71,7 @@ export const startAssistant = async (greeting, dialogs = {}, rest = true) => {
   const box = find("#assistant"), folder = new URL("../", import.meta.url), ours = (/** @type {any} */ item) => item.origin === folder.origin && Object.hasOwn(dialogs, item.action);
   try {
     // Loaded here, so that a runtime that is missing is reported too.
-    const { boot } = await import("../runtime/index.js"), { engine } = await boot("#agent-app", { originUrl: folder.href, sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", folder).href });
+    const { boot } = await import("../runtime/index.js"), { engine, trace } = await boot("#agent-app", { originUrl: folder.href, sandboxWorkerUrl: new URL("runtime/sandbox-worker.js", folder).href });
     const review = engine.onActionConfirm, consent = engine.onConsent, script = engine.mockLLM, first = document.querySelector("#ns-msgs .ns-msg.bot"), note = find(".assistant-note");
     raiseLimits(engine);
     engine.onActionConfirm = async (/** @type {any[]} */ items) => {
@@ -99,7 +100,18 @@ export const startAssistant = async (greeting, dialogs = {}, rest = true) => {
     const somebody = Boolean(engine.mockLLM || engine.publisherFundedLLM || (engine.byokKey && engine.byokKey !== "demo"));
     if (somebody) {
       if (first) first.textContent = greeting;
-      startWith(engine.top.manifest.networks[0].sample_queries, script);
+      const queries = engine.top.manifest.networks[0].sample_queries;
+      startWith(queries, script);
+      // Where a site pays for a model, its script stands in when that does not answer. The runtime would call that a mistake, for good, so the page says after every call which of the two it was.
+      if (engine.publisherFundedLLM) trace.addEventListener("event", (/** @type {any} */ { detail: { kind, phase, status, mock, respModel } }) => {
+        if (kind !== "model_call" || phase !== "end" || status !== "ok") return;
+        const badge = find(".ns-llmbadge"), name = respModel?.split("/").at(-1);
+        badge.className = `ns-llmbadge ${mock ? "mock" : "real"}`;
+        badge.title = mock ? "The script of this site gave the last answer." : "This model gave the last answer.";
+        badge.textContent = mock ? "⚠ A script, no real model" : `● A real model${name ? ` (${name})` : ""}`;
+        say(...whoAnswers(engine, mock));
+        startWith(queries, mock);
+      });
     }
     startDock();
     delete box.dataset.state;

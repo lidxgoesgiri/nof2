@@ -22,7 +22,9 @@ export const LIMITS = {
   deepHealth: { max: 30, seconds: MINUTE },
   /** wrong signatures and wrong door secrets, by address */
   refused: { max: 60, seconds: MINUTE },
-  /** model calls, by address and for the whole site */
+  /** calls to the model this site pays for, by address. After that the script answers. A visit takes about 30 at one site */
+  paidPerDay: { max: 150, seconds: DAY },
+  /** calls that a model or the script answers, by address and for the whole site */
   modelPerHour: { max: 400, seconds: HOUR },
   modelPerDay: { max: 1200, seconds: DAY },
   modelHomePerDay: { max: 3000, seconds: DAY },

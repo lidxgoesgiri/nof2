@@ -71,7 +71,8 @@
 
 /* The sheet */
 .talk[data-open="true"] .t-name { grid-row: 1; align-self: center; }
-.talk[data-open="true"] .t-who { grid-area: 1 / 1 / 2 / 4; align-self: center; padding-left: 88px; }
+/* On its right the sentence leaves room for what the runtime says about the model. */
+.talk[data-open="true"] .t-who { grid-area: 1 / 1 / 2 / 4; align-self: center; padding: 0 190px 0 88px; }
 .talk .t-warn { grid-area: 2 / 1 / 3 / 4; padding-top: 4px; color: var(--pine-soft); }
 .talk .t-knows {
   grid-area: 3 / 1 / 4 / 4; padding-block: 8px;
@@ -175,7 +176,7 @@
 /* Phones and tablets: one column, and the bar is Show, the message, Send. Where room is short, the agents give way before the conversation does. */
 @media (width < 900px) {
   .talk { --sheet: max(80svh, 540px); }
-  #agent-app { grid-template: 22px 22px auto auto auto minmax(0, auto) minmax(120px, 1fr) auto auto var(--bar) / 64px minmax(0, 1fr) 72px; column-gap: 8px; padding-top: 12px; }
+  #agent-app { grid-template: 22px auto auto auto auto minmax(0, auto) minmax(120px, 1fr) auto auto var(--bar) / 64px minmax(0, 1fr) 72px; column-gap: 8px; padding-top: 12px; }
   .talk #agent-app :is(.t-show, .ns-input, .ns-send) { grid-row: 10; }
   .talk .t-show { grid-column: 1; font-size: 15px; }
   .talk[data-open="false"] #agent-app :is(.t-name, .t-who, [data-ns-slot="settings"]) { visibility: hidden; }
@@ -197,7 +198,7 @@
   .talk #agent-app {
     .ns-input { grid-column: 2; }
     .ns-send { grid-column: 3; }
-    .ns-devtoggle { grid-area: 1 / 2 / 3 / 4; }
+    .ns-devtoggle { grid-area: 1 / 2 / 2 / 4; margin-block: -11px; }
     .ns-llmbadge { grid-area: 3 / 1 / 4 / -1; justify-self: start; margin-top: 6px; }
     [data-ns-slot="agents"] { grid-area: 6 / 1 / 7 / -1; min-height: auto; padding: 8px 0 0; }
     .ns-agents { height: auto; min-height: auto; overflow: visible; }
@@ -234,7 +235,7 @@
 }
 @media (width < 900px) and (height < 700px) {
   .talk[data-open="true"] #agent-app {
-    grid-template-rows: 22px 22px auto auto auto auto minmax(min(var(--least), 100svh - 130px), 1fr) auto auto var(--bar);
+    grid-template-rows: 22px auto auto auto auto auto minmax(min(var(--least), 100svh - 130px), 1fr) auto auto var(--bar);
     #ns-newchat { grid-row: 8; position: relative; bottom: auto; z-index: auto; }
     [data-ns-slot="settings"] { grid-row: 9; position: relative; bottom: auto; z-index: auto; }
   }

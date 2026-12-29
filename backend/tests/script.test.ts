@@ -12,7 +12,7 @@ const hears = ({ agent: { instructions, tools } }: typeof HELPER, words: string,
   { role: "system", content: instructions }, { role: "user", content: words },
   ...answers.flatMap(([name, answer], n) => [{ role: "assistant", content: null, tool_calls: [{ id: `c${n}`, function: { name } }] }, { role: "tool", tool_call_id: `c${n}`, content: typeof answer === "string" ? answer : JSON.stringify({ text: "", result: answer }) }]),
 ], tools);
-const LOST = /a script answers.*only knows.*your own key.*buttons/s;
+const LOST = /^A script answers here, not a language model\. .*only knows.*your own key.*buttons/s;
 
 test("the script knows every question a page suggests", () => {
   for (const one of [HELPER, SECOND_HOME, DOOR, FRONT_DESK, CLERK]) for (const words of one.sample_queries) assert.doesNotMatch(JSON.stringify(hears(one, words)), LOST, `${one.name}: ${words}`);
@@ -51,6 +51,12 @@ test("it says which registries fit, which do not, and whom it could not ask", ()
     "Tick the ones you want under The registries.",
   ].join("\n\n"));
   assert.equal(asked(["aster_front", "The user declined to contact localhost:4103."]), "You did not let me ask Aster.\n\nThe table under The registries shows the rules of each one too.");
+  // A language model may have answered for a registry, in words of its own. They are quoted, not judged.
+  assert.equal(asked(no("Birch", "B4"), ["aster_front", "Yes, with partner companies (A4)."]), [
+    "**Birch fits** (section B4). It shares questions with nobody outside.",
+    "**Aster** answered: “Yes, with partner companies (A4).”",
+    "Tick the ones you want under The registries.",
+  ].join("\n\n"));
 });
 
 test("it says what became of a question in words, not in the names of states, and then what the page expects next", () => {
@@ -74,6 +80,11 @@ test("the clerk names the terms, and what is in the way, in the words of the pag
   assert.equal(asked({ ...more, settled: false, none_left: "Language", in_words: [] }), 'The two families have nothing in common under "Language", so no letter can go out.');
   const late = { ...more, settled: false, none_left: null, waiting_for: ["listed"] };
   assert.equal(hears(CLERK, "Settle the contact terms for this pair.", [["website_draft_package", late], ["courier_listed", "The home did not answer."], ["website_draft_package", late]]), "The listed family's home did not answer. Ask me again in a moment.");
+});
+
+test("the clerk stops at the coordinator's no, in whatever words a courier brings it", () => {
+  const drafted: [string, object] = ["website_draft_package", { ok: true, settled: false, none_left: null, waiting_for: ["asker", "listed"], in_words: [] }];
+  for (const words of ["The coordinator did not allow this call.", "This call was not allowed by the coordinator.", "The coordinator didn't allow it."]) assert.equal(hears(CLERK, "Settle the contact terms for this pair.", [drafted, ["courier_asker", words]]), "You did not allow a call, so nothing was settled.", words);
 });
 
 test("a no is answered in one sentence, and what a program says about itself never reaches a person", () => {

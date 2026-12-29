@@ -7,7 +7,7 @@ import { createSite, type Site } from "../src/platform/site.ts";
 import { signedHeaders } from "../src/platform/signature.ts";
 import { migrate } from "../scripts/lib/migrate.ts";
 import { seedChildren } from "../scripts/lib/seed.ts";
-import { MODELS } from "../src/llm/proxy.ts";
+import { MODELS } from "../src/llm/models.ts";
 import { PROBLEMS } from "../src/platform/problem.ts";
 import pg from "pg";
 import { z } from "zod";

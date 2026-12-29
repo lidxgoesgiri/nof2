@@ -15,6 +15,8 @@ The page asks on a card before an agent of another site is called. Sending a que
 
 The page sends every step of an agent to a model: its instructions, its tools and what they answered. With a visitor's own AI key that is the provider they chose. Without one it is a script on the site ([`script.ts`](../backend/src/llm/script.ts)). The manifest marks it with `mock: true`, so the page shows that no real model answers. The script recognises each agent by the first words of its instructions, calls the same tools, and knows the questions in `sample_queries`.
 
+A site with a key of its own asks a model for those visitors. Its manifest says `publisher_funded: true` then. When that model does not answer, the script stands in, and after every answer the page says which of the two gave it ([`assistant.js`](page/assistant.js)).
+
 ## What stays out of the model
 
 - The key to a family's door. It travels as `sly_data`, which the runtime keeps away from the model. Each courier carries the key to one door only.

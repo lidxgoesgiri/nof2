@@ -1,8 +1,10 @@
-// What answers a visitor when this site has no model key and the visitor has none either. It plays the agents of the networks from fixed rules, with their own tools.
+// What answers a visitor without a key when this site has none either, or when its model does not answer. It plays the agents of the networks from fixed rules, with their own tools.
 /** The runtime marks an answer from a model with this name as "no real model", so nobody takes it for one. */
 const NAME = "neuro-san-mock-n-of-2";
 /** For whatever it does not know. It must not look as if somebody had understood. */
-const UNKNOWN = "No AI key is set, so a script answers. It only knows the questions suggested on this page. To ask anything else, add your own key under AI model settings. Every step also works with the buttons.";
+const UNKNOWN = "A script answers here, not a language model. It only knows the questions suggested on this page. To ask anything else, add your own key under AI model settings. Every step also works with the buttons.";
+/** How the script numbers the tools it calls. */
+const OWN = "script-";
 
 type Message = { role: string, content: string | null, tool_calls?: { id?: string | undefined, function: { name: string } }[] | undefined, tool_call_id?: string | undefined };
 type Asked = { messages: Message[], tools?: { function: { name: string } }[] | undefined, stream?: boolean | undefined };
@@ -20,7 +22,7 @@ const STORIES: [quote: string, phrase: string][] = [
 ];
 /** Every registry numbers its rules in the same order. */
 const RULES: [about: RegExp, number: string][] = [[/compan|share/i, "4"], [/research/i, "3"], [/take.*back/i, "6"], [/\bcontact/i, "5"], [/who.*read/i, "2"], [/how long|keep/i, "1"]];
-const LETTERS = /letters only/i, REFUSED = "The coordinator did not allow this call.";
+const LETTERS = /letters only/i, REFUSED = "The coordinator did not allow this call.", NO_ANSWER = /^(Skipped|Error|$)/;
 /** Longer than the piece of a request that the runtime puts on a consent card by itself. */
 const COMPANIES = "Do you share questions with companies? A parent does not want a company to read a child's signs. Please name the section of your rules that says so.";
 /** What is in the way, by the reason an action gives. */
@@ -42,10 +44,12 @@ const names = (all: string[]) => new Intl.ListFormat("en-GB").format(all);
 /** Who fits a parent who wants no companies, who does not, and whom the helper could not ask. */
 const compared = (answers: Turn["answers"]): string => {
   const told = answers.map(({ tool, text }) => ({ name: tool[0]!.toUpperCase() + tool.slice(1, -"_front".length), text, rule: /section (\w+): (Yes|No)\. (.+)$/s.exec(text) ?? [] }));
-  const saying = (word: string) => told.filter(({ rule }) => rule[2] === word), fit = saying("No"), refused = told.filter(({ text }) => text.startsWith("The user declined")), silent = told.filter(one => !one.rule[2] && !refused.includes(one));
+  const saying = (word: string) => told.filter(({ rule }) => rule[2] === word), fit = saying("No"), refused = told.filter(({ text }) => text.startsWith("The user declined")), silent = told.filter(({ text }) => NO_ANSWER.test(text));
   return [
     ...fit.length > 1 ? [`**These ${fit.length} fit:** ${names(fit.map(({ name, rule }) => `${name} (section ${rule[1]})`))}. They share questions with nobody outside.`] : fit.map(({ name, rule }) => `**${name} fits** (section ${rule[1]}). It shares questions with nobody outside.`),
     ...saying("Yes").map(({ name, rule }) => `**${name} does not fit.** Its section ${rule[1]} says: “${rule[3]}”`),
+    // A language model may have answered there, in words of its own.
+    ...told.filter(one => !one.rule[2] && !refused.includes(one) && !silent.includes(one)).map(({ name, text }) => `**${name}** answered: “${text.trim()}”`),
     ...refused.length ? [`You did not let me ask ${names(refused.map(({ name }) => name))}.`] : [],
     ...silent.length ? [`${names(silent.map(({ name }) => name))} did not answer.`] : [],
     fit.length ? "Tick the ones you want under The registries." : "The table under The registries shows the rules of each one too.",
@@ -100,7 +104,7 @@ const AGENTS: Record<string, (turn: Turn) => Reply> = {
     if (/note/i.test(said) && pair) return last ? last.text : [["pair_reader", { request: `Read ${pair} and write a note.` }]];
     if (!/terms|my eyes/i.test(said)) return UNKNOWN;
     if (!/terms/i.test(said)) return !last ? [["website_read_desk"]] : trouble(last) ?? `${last.result.pairs.map((one: { pair: string, same: number, close: number }) => `${one.pair}: ${one.same} the same, ${one.close} close.`).join(" ") || "No pair waits."} Sealed questions: ${last.result.sealed}.`;
-    if (answers.some(({ text }) => text === REFUSED)) return "You did not allow a call, so nothing was settled.";
+    if (answers.some(({ text }) => /n[o'’]t allow/i.test(text))) return "You did not allow a call, so nothing was settled.";
     if (last?.tool !== "website_draft_package") return [["website_draft_package", !last && LETTERS.test(said) ? { prefer: { channel: "letters" } } : {}]];
     const { settled, none_left, waiting_for = [], in_words = [] } = last.result ?? {}, tries = answers.filter(({ result }) => result?.waiting_for?.length).length;
     if (trouble(last)) return trouble(last)!;
@@ -121,7 +125,7 @@ const AGENTS: Record<string, (turn: Turn) => Reply> = {
       ...near ? [{ text: `These two are only close: ${near.asked}, and ${near.listed}.`, refs: [near.ref] }] : [],
     ] }]];
   },
-  "You are the courier": ({ tools, answers: [reply] }) => !reply ? [[tools[0]!, { request: "Does this package suit your family?" }]] : reply.text.startsWith("The user declined") ? REFUSED : /^(Skipped|Error|$)/.test(reply.text) ? "The home did not answer." : "The home answered.",
+  "You are the courier": ({ tools, answers: [reply] }) => !reply ? [[tools[0]!, { request: "Does this package suit your family?" }]] : reply.text.startsWith("The user declined") ? REFUSED : NO_ANSWER.test(reply.text) ? "The home did not answer." : "The home answered.",
   "You keep the door": ({ answers: [checked] }) => !checked ? [["website_check_proposal"]] : trouble(checked) ? "This door has no answer to give." : checked.result.all_ok ? "All of it suits the family." : "Not all of it suits the family.",
 };
 
@@ -135,10 +139,13 @@ export const play = (messages: Message[], tools: string[]): Reply => {
   return script?.({ said: messages[from]?.content ?? "", tools, answers }) ?? UNKNOWN;
 };
 
+/** Whether the script made this step of a conversation. */
+export const isFromScript = ({ tool_calls }: Message) => !!tool_calls?.some(({ id }) => id?.startsWith(OWN));
+
 /** Answers in the OpenAI format. */
 export const scriptedAnswer = ({ messages, tools = [], stream }: Asked): Response => {
   const reply = play(messages, tools.map(tool => tool.function.name)), said = typeof reply === "string";
-  const message = said ? { role: "assistant", content: reply } : { role: "assistant", content: "", tool_calls: reply.map(([name, args = {}], index) => ({ index, id: `call-${crypto.randomUUID()}`, type: "function", function: { name, arguments: JSON.stringify(args) } })) };
+  const message = said ? { role: "assistant", content: reply } : { role: "assistant", content: "", tool_calls: reply.map(([name, args = {}], index) => ({ index, id: `${OWN}${crypto.randomUUID()}`, type: "function", function: { name, arguments: JSON.stringify(args) } })) };
   const finish_reason = said ? "stop" : "tool_calls";
   if (!stream) return Response.json({ model: NAME, choices: [{ index: 0, message, finish_reason }] });
   const line = (choice: object) => `data: ${JSON.stringify({ model: NAME, choices: [{ index: 0, ...choice }] })}\n\n`;
