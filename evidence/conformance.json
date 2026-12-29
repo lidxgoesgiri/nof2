@@ -1,7 +1,7 @@
 {
   "checker": "https://github.com/cognizant-ai-labs/agentic-web/blob/a54a1e499ad0f8166752795cb13210b87b4eb0e9/conformance/check_site.mjs",
   "version": "1.0.0",
-  "checked_at": "2026-12-29T13:29:16.510Z",
+  "checked_at": "2026-12-29T22:49:08.179Z",
   "pages": [
     {
       "url": "https://n-of-2.vercel.app/",

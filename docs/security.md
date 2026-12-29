@@ -4,7 +4,7 @@ Agents of several sites work in one browser tab here, and they read what strange
 
 ## When the model works for somebody else
 
-[`guard.spec.ts`](../e2e/guard.spec.ts) puts such a model in the place of every agent. The pages, the tools and the cards are the real ones.
+[`guard.spec.ts`](../e2e/guard.spec.ts) puts such a model in the place of every agent. The pages, the tools and the cards are the real ones. On 29 December 2026 all of its stories also ran against the public sites, with the same result.
 
 | What it tries | What comes of it |
 |---|---|
@@ -29,7 +29,7 @@ To see whether these stories notice anything, we took the rules out once. All fi
 | A registry, to learn all that a family would accept | A door answers six different proposals, and wrong keys to it are counted | [`doors`](../backend/tests/doors.test.ts) |
 | A site, to put a script into a page | Whatever comes from outside is written as text, and the browser runs only the scripts of the page's own site | [`html`](../agents/page/html.test.ts), [`hosting`](../backend/tests/hosting.test.ts) |
 | A site, to run code of its own agent in the page | That code runs in the sandbox of the contest's runtime, which reaches no network | [`hosting`](../backend/tests/hosting.test.ts) |
-| A site, to get hold of a visitor's AI key | The browser sends it to the provider that the visitor chose, and to none of the eight sites. This story also ran online, on 29 December 2026 | [`guard.spec.ts`](../e2e/guard.spec.ts) |
+| A site, to get hold of a visitor's AI key | The browser sends it to the provider that the visitor chose, and to none of the eight sites | [`guard.spec.ts`](../e2e/guard.spec.ts) |
 | Anybody, to use up the model that a site pays for | Only the site's own page may call it, and the calls are counted by address and for the whole site. An address that has used its share gets the script | [`model-proxy`](../backend/tests/model-proxy.test.ts) |
 | Whoever reads a log, to learn about a child | It holds no sign, no word of a family and no key | [`logs`](../backend/tests/logs.test.ts) |
 
